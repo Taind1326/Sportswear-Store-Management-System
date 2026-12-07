@@ -1,44 +1,182 @@
 ﻿(function () {
     "use strict";
 
-    // ===== Hiện/ẩn mật khẩu (đăng nhập + đăng ký) =====
-    document.querySelectorAll("[data-toggle-password]").forEach(function (nut) {
-        nut.addEventListener("click", function () {
-            var o = nut.closest(".auth-input").querySelector("input");
-            var hien = o.type === "password";
-            o.type = hien ? "text" : "password";
-            nut.querySelector("i").className = hien ? "bi bi-eye-slash" : "bi bi-eye";
-            nut.setAttribute("aria-label", hien ? "Ẩn mật khẩu" : "Hiện mật khẩu");
+    function datLoi(form, ten, thongBao) {
+        var input = form.elements[ten];
+        var span = form.querySelector(
+            '[data-valmsg-for="' + ten + '"]'
+        );
+
+        if (span) {
+            span.textContent = thongBao || "";
+            span.classList.toggle(
+                "field-validation-error",
+                !!thongBao
+            );
+            span.classList.toggle(
+                "field-validation-valid",
+                !thongBao
+            );
+        }
+
+        if (input && input.classList) {
+            input.classList.toggle(
+                "input-validation-error",
+                !!thongBao
+            );
+            input.setAttribute(
+                "aria-invalid",
+                thongBao ? "true" : "false"
+            );
+
+            var khung = input.closest(".auth-input");
+
+            if (khung) {
+                khung.classList.toggle(
+                    "is-invalid",
+                    !!thongBao
+                );
+            }
+        }
+
+        return !thongBao;
+    }
+
+    function focusLoi(form) {
+        var input = form.querySelector(
+            ".input-validation-error"
+        );
+
+        if (input) input.focus();
+    }
+
+    function khoaNutGui(form) {
+        var nut = form.querySelector(
+            'button.auth-submit[type="submit"]'
+        );
+
+        window.setTimeout(function () {
+            if (nut) nut.disabled = true;
+        }, 0);
+    }
+
+    // Khi quay lại bằng nút Back, cho phép gửi form lại.
+    window.addEventListener("pageshow", function () {
+        document.querySelectorAll(
+            '.auth-card button.auth-submit[type="submit"]'
+        ).forEach(function (nut) {
+            nut.disabled = false;
         });
     });
 
-    // ===== Nút Google / Facebook: chưa hỗ trợ =====
-    document.querySelectorAll("[data-social]").forEach(function (nut) {
+    // Hiện / ẩn mật khẩu.
+    document.querySelectorAll(
+        "[data-toggle-password]"
+    ).forEach(function (nut) {
         nut.addEventListener("click", function () {
-            var ghiChu = document.getElementById("authSocialNote");
+            var khung = nut.closest(".auth-input");
+            var input = khung && khung.querySelector("input");
+
+            if (!input) return;
+
+            var hien = input.type === "password";
+            input.type = hien ? "text" : "password";
+
+            var icon = nut.querySelector("i");
+
+            if (icon) {
+                icon.className = hien
+                    ? "bi bi-eye-slash"
+                    : "bi bi-eye";
+            }
+
+            nut.setAttribute(
+                "aria-label",
+                hien ? "Ẩn mật khẩu" : "Hiện mật khẩu"
+            );
+        });
+    });
+
+    // Thông báo ngay dưới nhóm nút mạng xã hội.
+    document.querySelectorAll(
+        "[data-social]"
+    ).forEach(function (nut) {
+        nut.addEventListener("click", function () {
+            var ghiChu = document.getElementById(
+                "authSocialNote"
+            );
+
             if (!ghiChu) return;
-            ghiChu.textContent = "Đăng nhập bằng " + nut.getAttribute("data-social") +
+
+            ghiChu.textContent =
+                "Đăng nhập bằng " +
+                nut.getAttribute("data-social") +
                 " chưa được hỗ trợ. Vui lòng dùng email.";
+
             ghiChu.hidden = false;
         });
     });
 
-    // ===== Link chưa có trang (điều khoản, chính sách) =====
-    document.querySelectorAll("[data-chua-co]").forEach(function (a) {
-        a.addEventListener("click", function (e) { e.preventDefault(); });
+    document.querySelectorAll(
+        "[data-chua-co]"
+    ).forEach(function (link) {
+        link.addEventListener("click", function (event) {
+            event.preventDefault();
+        });
     });
 
-    // ===== Chống bấm đúp nút gửi ở trang đăng nhập =====
-    var formDangNhap = document.getElementById("formDangNhap");
+    // Đăng nhập.
+    var formDangNhap = document.getElementById(
+        "formDangNhap"
+    );
+
     if (formDangNhap) {
-        formDangNhap.addEventListener("submit", function () {
-            var nut = formDangNhap.querySelector(".auth-submit");
-            if (nut) setTimeout(function () { nut.disabled = true; }, 0);
-        });
+        formDangNhap.addEventListener(
+            "submit",
+            function (event) {
+                var email = formDangNhap.elements[
+                    "TenDangNhap"
+                ].value.trim();
+
+                var matKhau = formDangNhap.elements[
+                    "MatKhau"
+                ].value;
+
+                // Vẫn cho phép tên đăng nhập của admin.
+                var emailHopLe = datLoi(
+                    formDangNhap,
+                    "TenDangNhap",
+                    !email
+                        ? "Vui lòng nhập email."
+                        : email.length > 254
+                            ? "Giá trị nhập quá dài."
+                            : ""
+                );
+
+                var matKhauHopLe = datLoi(
+                    formDangNhap,
+                    "MatKhau",
+                    !matKhau.trim()
+                        ? "Vui lòng nhập mật khẩu."
+                        : ""
+                );
+
+                if (!emailHopLe || !matKhauHopLe) {
+                    event.preventDefault();
+                    focusLoi(formDangNhap);
+                    return;
+                }
+
+                if (event.defaultPrevented) return;
+
+                khoaNutGui(formDangNhap);
+            }
+        );
     }
 
-    // ===== Wizard đăng ký 3 bước =====
+    // Đăng ký theo ba bước.
     var form = document.getElementById("formDangKy");
+
     if (!form) return;
 
     var panes = form.querySelectorAll("[data-pane]");
@@ -48,50 +186,74 @@
     var chu = document.getElementById("meterText");
     var hienTai = 1;
 
-    var NHAN_DO_MANH = ["", "Yếu", "Trung bình", "Mạnh", "Rất mạnh \uD83D\uDCAA"];
-
-    var QUY_TAC_MK = {
-        len: function (s) { return s.length >= 8; },
-        upper: function (s) { return /[A-Z]/.test(s); },
-        digit: function (s) { return /\d/.test(s); },
-        special: function (s) { return /[^A-Za-z0-9]/.test(s); }
+    var quyTac = {
+        len: function (s) {
+            return s.length >= 8;
+        },
+        upper: function (s) {
+            return /[A-Z]/.test(s);
+        },
+        digit: function (s) {
+            return /\d/.test(s);
+        },
+        special: function (s) {
+            return /[^A-Za-z0-9]/.test(s);
+        }
     };
 
-    function o(ten) { return form.elements[ten]; }
-
-    function datLoi(ten, thongBao) {
-        var span = form.querySelector('[data-valmsg-for="' + ten + '"]');
-        if (span) {
-            span.textContent = thongBao || "";
-            span.className = "auth-error " + (thongBao ? "field-validation-error" : "field-validation-valid");
-        }
-        var phanTu = o(ten);
-        var khung = phanTu && phanTu.closest ? phanTu.closest(".auth-input") : null;
-        if (khung) khung.classList.toggle("is-invalid", !!thongBao);
-        return !thongBao;
+    function o(ten) {
+        return form.elements[ten];
     }
 
-    function demQuyTac(mk) {
-        var d = 0;
-        for (var k in QUY_TAC_MK) { if (QUY_TAC_MK[k](mk)) d++; }
-        return d;
+    function loi(ten, thongBao) {
+        return datLoi(form, ten, thongBao);
+    }
+
+    function demQuyTac(matKhau) {
+        return Object.keys(quyTac).filter(function (ten) {
+            return quyTac[ten](matKhau);
+        }).length;
     }
 
     function capNhatDoManh() {
-        var mk = o("MatKhau").value;
-        var dat = 0;
+        var matKhau = o("MatKhau").value;
+        var soQuyTac = demQuyTac(matKhau);
+        var nhan = [
+            "",
+            "Yếu",
+            "Trung bình",
+            "Mạnh",
+            "Rất mạnh"
+        ];
 
-        document.querySelectorAll("[data-rule]").forEach(function (li) {
-            var ok = QUY_TAC_MK[li.getAttribute("data-rule")](mk);
-            li.classList.toggle("is-met", ok);
-            li.querySelector("i").className = ok ? "bi bi-check-circle-fill" : "bi bi-circle";
-            if (ok) dat++;
+        form.querySelectorAll(
+            "[data-rule]"
+        ).forEach(function (dong) {
+            var ten = dong.getAttribute("data-rule");
+            var dat = quyTac[ten](matKhau);
+
+            dong.classList.toggle("is-met", dat);
+
+            var icon = dong.querySelector("i");
+
+            if (icon) {
+                icon.className = dat
+                    ? "bi bi-check-circle-fill"
+                    : "bi bi-circle";
+            }
         });
 
-        thanh.style.width = (dat * 25) + "%";
-        thanh.className = "auth-meter-bar level-" + dat;
-        chu.className = "auth-meter-text level-" + dat;
-        chu.textContent = NHAN_DO_MANH[dat];
+        if (thanh) {
+            thanh.style.width = (soQuyTac * 25) + "%";
+            thanh.className =
+                "auth-meter-bar level-" + soQuyTac;
+        }
+
+        if (chu) {
+            chu.className =
+                "auth-meter-text level-" + soQuyTac;
+            chu.textContent = nhan[soQuyTac];
+        }
     }
 
     function kiemTraBuoc1() {
@@ -100,121 +262,224 @@
         var email = o("Email").value.trim();
         var sdt = o("SoDienThoai").value.trim();
 
-        var a = datLoi("Ho", !ho ? "Vui lòng nhập họ." : (ho.length > 45 ? "Họ tối đa 45 ký tự." : ""));
-        var b = datLoi("Ten", !ten ? "Vui lòng nhập tên." : (ten.length > 45 ? "Tên tối đa 45 ký tự." : ""));
-        var c = datLoi("Email", !email ? "Vui lòng nhập email."
-            : (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? "Email không hợp lệ." : ""));
-        var d = datLoi("SoDienThoai", !sdt ? "Vui lòng nhập số điện thoại."
-            : (!/^(0\d{9}|\+84\d{9})$/.test(sdt) ? "Số điện thoại không hợp lệ (ví dụ 0987654321)." : ""));
+        var a = loi(
+            "Ho",
+            !ho
+                ? "Vui lòng nhập họ."
+                : ho.length > 45
+                    ? "Họ tối đa 45 ký tự."
+                    : ""
+        );
+
+        var b = loi(
+            "Ten",
+            !ten
+                ? "Vui lòng nhập tên."
+                : ten.length > 45
+                    ? "Tên tối đa 45 ký tự."
+                    : ""
+        );
+
+        var c = loi(
+            "Email",
+            !email
+                ? "Vui lòng nhập email."
+                : email.length > 254
+                    ? "Email tối đa 254 ký tự."
+                    : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+                        ? "Email không hợp lệ."
+                        : ""
+        );
+
+        var d = loi(
+            "SoDienThoai",
+            !sdt
+                ? "Vui lòng nhập số điện thoại."
+                : !/^(0\d{9}|\+84\d{9})$/.test(sdt)
+                    ? "Số điện thoại không hợp lệ (ví dụ 0987654321)."
+                    : ""
+        );
 
         return a && b && c && d;
     }
 
     function kiemTraBuoc2() {
-        var mk = o("MatKhau").value;
-        var xn = o("XacNhanMatKhau").value;
+        var matKhau = o("MatKhau").value;
+        var xacNhan = o("XacNhanMatKhau").value;
 
-        var a = datLoi("MatKhau", !mk ? "Vui lòng nhập mật khẩu."
-            : (demQuyTac(mk) < 4 ? "Mật khẩu chưa đủ mạnh. Hãy đáp ứng đủ các yêu cầu bên dưới." : ""));
-        var b = datLoi("XacNhanMatKhau", !xn ? "Vui lòng nhập lại mật khẩu."
-            : (xn !== mk ? "Mật khẩu nhập lại không khớp." : ""));
+        var a = loi(
+            "MatKhau",
+            !matKhau.trim()
+                ? "Vui lòng nhập mật khẩu."
+                : demQuyTac(matKhau) < 4
+                    ? "Mật khẩu từ 8 ký tự, gồm chữ hoa, chữ số và ký tự đặc biệt."
+                    : ""
+        );
+
+        var b = loi(
+            "XacNhanMatKhau",
+            !xacNhan.trim()
+                ? "Vui lòng nhập lại mật khẩu."
+                : xacNhan !== matKhau
+                    ? "Mật khẩu nhập lại không khớp."
+                    : ""
+        );
 
         return a && b;
     }
 
     function kiemTraBuoc3() {
-        return datLoi("DongYDieuKhoan",
-            o("DongYDieuKhoan").checked ? "" : "Bạn cần đồng ý với điều khoản để tiếp tục.");
+        return loi(
+            "DongYDieuKhoan",
+            o("DongYDieuKhoan").checked
+                ? ""
+                : "Vui lòng đồng ý với điều khoản để tiếp tục."
+        );
     }
 
-    var kiemTra = { 1: kiemTraBuoc1, 2: kiemTraBuoc2, 3: kiemTraBuoc3 };
+    var kiemTra = {
+        1: kiemTraBuoc1,
+        2: kiemTraBuoc2,
+        3: kiemTraBuoc3
+    };
 
     function dienTomTat() {
-        var hoTen = (o("Ho").value.trim() + " " + o("Ten").value.trim()).trim();
-        document.getElementById("sumTen").textContent = hoTen;
-        document.getElementById("sumEmail").textContent = o("Email").value.trim();
-        document.getElementById("sumSdt").textContent = o("SoDienThoai").value.trim();
+        document.getElementById("sumTen").textContent =
+            (o("Ho").value.trim() + " " +
+                o("Ten").value.trim()).trim();
+
+        document.getElementById("sumEmail").textContent =
+            o("Email").value.trim();
+
+        document.getElementById("sumSdt").textContent =
+            o("SoDienThoai").value.trim();
     }
 
-    function hienBuoc(n, khoiTao) {
-        hienTai = n;
+    function hienBuoc(soBuoc, khoiTao) {
+        hienTai = soBuoc;
 
-        panes.forEach(function (p) {
-            p.hidden = Number(p.getAttribute("data-pane")) !== n;
+        panes.forEach(function (pane) {
+            pane.hidden =
+                Number(pane.getAttribute("data-pane")) !== soBuoc;
         });
 
-        steps.forEach(function (s) {
-            var i = Number(s.getAttribute("data-step"));
-            s.classList.toggle("is-done", i < n);
-            s.classList.toggle("is-active", i === n);
+        steps.forEach(function (step) {
+            var so = Number(step.getAttribute("data-step"));
+
+            step.classList.toggle("is-done", so < soBuoc);
+            step.classList.toggle("is-active", so === soBuoc);
         });
 
-        lines.forEach(function (l, idx) {
-            l.classList.toggle("is-done", idx + 1 < n);
+        lines.forEach(function (line, index) {
+            line.classList.toggle(
+                "is-done",
+                index + 1 < soBuoc
+            );
         });
 
-        if (n === 3) dienTomTat();
+        if (soBuoc === 3) dienTomTat();
 
         if (!khoiTao) {
-            var pane = form.querySelector('[data-pane="' + n + '"]');
-            var dau = pane ? pane.querySelector("input:not([type=hidden])") : null;
-            if (dau) dau.focus();
+            var pane = form.querySelector(
+                '[data-pane="' + soBuoc + '"]'
+            );
+
+            var input = pane && pane.querySelector(
+                "input:not([type=hidden])"
+            );
+
+            if (input) input.focus();
         }
     }
 
-    function tiep() {
-        if (kiemTra[hienTai]() && hienTai < 3) hienBuoc(hienTai + 1);
+    function tiepTheo() {
+        if (!kiemTra[hienTai]()) {
+            focusLoi(form);
+            return;
+        }
+
+        if (hienTai < 3) hienBuoc(hienTai + 1);
     }
 
-    form.querySelectorAll("[data-next]").forEach(function (nut) {
-        nut.addEventListener("click", tiep);
+    form.querySelectorAll(
+        "[data-next]"
+    ).forEach(function (nut) {
+        nut.addEventListener("click", tiepTheo);
     });
 
-    form.querySelectorAll("[data-back]").forEach(function (nut) {
+    form.querySelectorAll(
+        "[data-back]"
+    ).forEach(function (nut) {
         nut.addEventListener("click", function () {
             if (hienTai > 1) hienBuoc(hienTai - 1);
         });
     });
 
-    // Enter ở bước 1, 2: chuyển bước thay vì gửi form
-    form.addEventListener("keydown", function (e) {
-        if (e.key === "Enter" && hienTai < 3 && e.target.tagName === "INPUT") {
-            e.preventDefault();
-            tiep();
+    form.addEventListener("keydown", function (event) {
+        if (
+            event.key === "Enter" &&
+            hienTai < 3 &&
+            event.target.tagName === "INPUT"
+        ) {
+            event.preventDefault();
+            tiepTheo();
         }
     });
 
-    // Xóa lỗi khi người dùng sửa lại
-    form.addEventListener("input", function (e) {
-        if (e.target && e.target.name) datLoi(e.target.name, "");
-    });
-    form.addEventListener("change", function (e) {
-        if (e.target && e.target.name) datLoi(e.target.name, "");
+    form.addEventListener("input", function (event) {
+        if (event.target.name) {
+            loi(event.target.name, "");
+        }
     });
 
-    o("MatKhau").addEventListener("input", capNhatDoManh);
+    form.addEventListener("change", function (event) {
+        if (event.target.name) {
+            loi(event.target.name, "");
+        }
+    });
 
-    form.addEventListener("submit", function (e) {
+    o("MatKhau").addEventListener(
+        "input",
+        capNhatDoManh
+    );
+
+    form.addEventListener("submit", function (event) {
         var ok1 = kiemTraBuoc1();
         var ok2 = kiemTraBuoc2();
         var ok3 = kiemTraBuoc3();
 
-        if (!ok1) { e.preventDefault(); hienBuoc(1); return; }
-        if (!ok2) { e.preventDefault(); hienBuoc(2); return; }
-        if (!ok3) { e.preventDefault(); hienBuoc(3); return; }
+        var buocLoi = !ok1 ? 1 : !ok2 ? 2 : !ok3 ? 3 : 0;
 
-        var nut = form.querySelector(".auth-submit[type=submit]");
-        if (nut) setTimeout(function () { nut.disabled = true; }, 0);
+        if (buocLoi) {
+            event.preventDefault();
+            hienBuoc(buocLoi);
+            focusLoi(form);
+            return;
+        }
+
+        if (event.defaultPrevented) return;
+
+        khoaNutGui(form);
     });
 
-    // Khởi tạo: nếu server trả lỗi thì mở đúng bước chứa lỗi
+    // Server trả lỗi email trùng hoặc dữ liệu không hợp lệ:
+    // mở đúng bước chứa ô đang lỗi.
     capNhatDoManh();
 
-    var buoc = 1;
-    var loiServer = form.querySelector(".field-validation-error");
+    var buocDau = 1;
+    var loiServer = form.querySelector(
+        ".field-validation-error"
+    );
+
     if (loiServer) {
-        var pane = loiServer.closest("[data-pane]");
-        if (pane) buoc = Number(pane.getAttribute("data-pane"));
+        var paneLoi = loiServer.closest("[data-pane]");
+
+        if (paneLoi) {
+            buocDau = Number(
+                paneLoi.getAttribute("data-pane")
+            );
+        }
     }
-    hienBuoc(buoc, true);
+
+    hienBuoc(buocDau, true);
 })();
