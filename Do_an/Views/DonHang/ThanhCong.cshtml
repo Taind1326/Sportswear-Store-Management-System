@@ -7,13 +7,12 @@
     var thanhToan = ViewBag.ThanhToan as Do_an.Models.ThanhToan;
 }
 
-<div class="container py-5">
+<div class="sportix-shopping container py-5">
 
-    <div class="mx-auto text-center" style="max-width:650px;">
+    <div class="payment-panel mx-auto text-center">
 
         <div class="mb-4">
-            <i class="bi bi-check-circle-fill text-success"
-               style="font-size:65px;"
+            <i class="bi bi-check-circle-fill shopping-success-icon"
                aria-hidden="true"></i>
         </div>
 
@@ -96,7 +95,7 @@
         <div class="mt-4">
 
             <a href="@Url.Action("LichSu", "DonHang")"
-               class="btn btn-dark px-4 py-2">
+               class="btn btn-primary px-4 py-2">
                 Xem lịch sử đơn hàng
             </a>
 
@@ -110,3 +109,7 @@
     </div>
 
 </div>
+
+@section Styles {
+    <link href="@Url.Content("~/Content/mua-sam.css")" rel="stylesheet" />
+}
