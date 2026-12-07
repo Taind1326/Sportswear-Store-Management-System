@@ -5,176 +5,16 @@
     ViewBag.Title = "Giỏ hàng";
 }
 
-<style>
-    .cart-container {
-        max-width: 1100px;
-        margin: 35px auto;
-        padding: 0 15px;
-    }
 
-    .cart-title {
-        font-size: 28px;
-        font-weight: 700;
-        margin-bottom: 25px;
-    }
 
-    .cart-table {
-        width: 100%;
-        border-collapse: collapse;
-        background: #fff;
-    }
+<div class="cart-container sportix-shopping">
 
-        .cart-table th,
-        .cart-table td {
-            padding: 15px 12px;
-            border-bottom: 1px solid #e5e5e5;
-            text-align: center;
-            vertical-align: middle;
-        }
-
-        .cart-table th {
-            background: #f5f5f5;
-            font-weight: 600;
-        }
-
-    .cart-product {
-        display: flex;
-        align-items: center;
-        gap: 15px;
-        text-align: left;
-    }
-
-        .cart-product img {
-            width: 85px;
-            height: 85px;
-            object-fit: cover;
-            border-radius: 6px;
-        }
-
-    .cart-product-name {
-        font-weight: 600;
-        margin-bottom: 6px;
-    }
-
-    .cart-muted {
-        color: #777;
-        font-size: 13px;
-    }
-
-    .cart-price {
-        font-weight: 600;
-        white-space: nowrap;
-    }
-
-    .cart-quantity {
-        width: 75px;
-        padding: 7px;
-        text-align: center;
-        border: 1px solid #ccc;
-        border-radius: 5px;
-    }
-
-    .cart-btn {
-        border: none;
-        padding: 8px 13px;
-        border-radius: 5px;
-        cursor: pointer;
-        margin: 3px;
-    }
-
-    .cart-btn-update {
-        background: #198754;
-        color: white;
-    }
-
-    .cart-btn-delete {
-        background: #dc3545;
-        color: white;
-    }
-
-    .cart-btn-checkout {
-        background: #212529;
-        color: white;
-        padding: 12px 25px;
-        text-decoration: none;
-        border-radius: 5px;
-        display: inline-block;
-    }
-
-    .cart-summary {
-        margin-top: 25px;
-        padding: 22px;
-        background: #f8f9fa;
-        border-radius: 8px;
-        text-align: right;
-    }
-
-    .cart-total {
-        font-size: 23px;
-        color: #dc3545;
-        font-weight: 700;
-        margin: 12px 0 20px;
-    }
-
-    .cart-empty {
-        padding: 55px 20px;
-        text-align: center;
-        background: #f8f9fa;
-        border-radius: 8px;
-    }
-
-    .cart-alert {
-        padding: 12px 15px;
-        margin-bottom: 15px;
-        border-radius: 5px;
-    }
-
-    .cart-success {
-        background: #d1e7dd;
-        color: #0f5132;
-    }
-
-    .cart-error {
-        background: #f8d7da;
-        color: #842029;
-    }
-
-    @@media (max-width: 768px) {
-        .cart-table {
-            font-size: 13px;
-        }
-
-            .cart-table th,
-            .cart-table td {
-                padding: 9px 5px;
-            }
-
-        .cart-product {
-            display: block;
-        }
-
-            .cart-product img {
-                width: 65px;
-                height: 65px;
-            }
-    }
-</style>
-
-<div class="cart-container">
-
-    <h2 class="cart-title">GIỎ HÀNG CỦA BẠN</h2>
+    <h1 class="cart-title">Giỏ hàng của bạn</h1>
 
     @if (TempData["ThongBao"] != null)
     {
         <div class="cart-alert cart-success">
             @TempData["ThongBao"]
-        </div>
-    }
-
-    @if (TempData["ThongBaoLoi"] != null)
-    {
-        <div class="cart-alert cart-error">
-            @TempData["ThongBaoLoi"]
         </div>
     }
 
@@ -192,7 +32,7 @@
     }
     else
     {
-        <div style="overflow-x:auto;">
+        <div class="table-responsive">
 
             <table class="cart-table">
 
@@ -221,7 +61,7 @@
                                     }
                                     else
                                     {
-                                        <div style="width:85px;height:85px;background:#eee;">
+                                        <div class="cart-image-placeholder">
                                             Không có ảnh
                                         </div>
                                     }
@@ -242,7 +82,7 @@
 
                                         @if (!item.ConTheMua)
                                         {
-                                            <div style="color:#dc3545;font-size:13px;margin-top:5px;">
+                                            <div class="shopping-field-error">
                                                 Sản phẩm không đủ điều kiện mua.
                                             </div>
                                         }
@@ -273,7 +113,7 @@
                                     "CapNhat",
                                     "GioHang",
                                     FormMethod.Post,
-                                    new { style = "margin:0;" }))
+                                    new { @class = "m-0", novalidate = "novalidate" }))
                                 {
                                     @Html.AntiForgeryToken()
 
@@ -291,7 +131,7 @@
                                                max="@item.SoLuongTon"
                                                required />
 
-                                        <br />
+                                        <span class="shopping-field-error" data-quantity-error aria-live="polite"></span>
 
                                         <button type="submit"
                                                 class="cart-btn cart-btn-update">
@@ -319,7 +159,7 @@
                                     "Xoa",
                                     "GioHang",
                                     FormMethod.Post,
-                                    new { style = "margin:0;" }))
+                                    new { @class = "m-0", novalidate = "novalidate" }))
                                 {
                                     @Html.AntiForgeryToken()
 
@@ -329,7 +169,7 @@
 
                                     <button type="submit"
                                             class="cart-btn cart-btn-delete"
-                                            onclick="return confirm('Bạn có chắc muốn xóa sản phẩm này?');">
+                                            data-confirm-delete="true">
                                         Xóa
                                     </button>
                                 }
@@ -373,4 +213,17 @@
         </div>
     }
 
+    @if (TempData["ThongBaoLoi"] != null)
+    {
+        <p class="shopping-action-error" role="alert">@TempData["ThongBaoLoi"]</p>
+    }
+
 </div>
+
+@section Styles {
+    <link href="@Url.Content("~/Content/mua-sam.css")" rel="stylesheet" />
+}
+
+@section Scripts {
+    <script src="@Url.Content("~/Scripts/mua-sam.js")"></script>
+}
