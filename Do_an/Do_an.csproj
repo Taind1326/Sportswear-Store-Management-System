@@ -316,10 +316,15 @@
     <Content Include="Areas\Admin\Views\ThongBaoWebsite\Form.cshtml" />
     <Content Include="Content\admin-thong-ke.css" />
     <Content Include="Content\auth.css" />
+    <Content Include="Content\chi-tiet-san-pham.css" />
     <Content Include="Content\khuyen-mai-popup.css" />
+    <Content Include="Content\mua-sam.css" />
     <Content Include="Scripts\admin\thong-ke.js" />
     <Content Include="Scripts\auth.js" />
+    <Content Include="Scripts\chi-tiet-san-pham.js" />
     <Content Include="Scripts\khuyen-mai-popup.js" />
+    <Content Include="Scripts\mua-sam.js" />
+    <Content Include="Scripts\thanh-toan.js" />
     <Content Include="Views\ThongBaoWebsite\Index.cshtml" />
     <Content Include="Views\ThongBaoWebsite\GanDay.cshtml" />
     <Content Include="Scripts\sportix-thongbao-admin.js" />
@@ -342,7 +347,6 @@
     <Content Include="Content\bootstrap.min.css" />
     <Content Include="Content\bootstrap.rtl.css" />
     <Content Include="Content\bootstrap.rtl.min.css" />
-    <Content Include="Content\chi-tiet-san-pham.css" />
     <Content Include="Content\chinh-sach.css" />
     <Content Include="Content\gioi-thieu.css" />
     <Content Include="Content\lien-he.css" />
@@ -416,15 +420,9 @@
     <Content Include="Views\Home\GioiThieu.cshtml" />
     <Content Include="Views\Home\LienHe.cshtml" />
     <Content Include="Views\SanPham\Index.cshtml" />
-    <Content Include="Views\SanPham\ChiTiet.cshtml" />
     <Content Include="Views\TaiKhoan\DangNhap.cshtml" />
     <Content Include="Views\TaiKhoan\DangKy.cshtml" />
     <Content Include="Views\TaiKhoan\HoSo.cshtml" />
-    <Content Include="Views\GioHang\Index.cshtml" />
-    <Content Include="Views\DonHang\DatHang.cshtml" />
-    <Content Include="Views\DonHang\ThanhCong.cshtml" />
-    <Content Include="Views\DonHang\LichSu.cshtml" />
-    <Content Include="Views\DonHang\ChiTiet.cshtml" />
     <Content Include="Views\Shared\_Header.cshtml" />
     <Content Include="Views\Shared\_LogoutConfirmation.cshtml" />
     <Content Include="Views\Shared\_Footer.cshtml" />
@@ -437,7 +435,13 @@
     <Content Include="Views\TaiKhoan\DoiMatKhau.cshtml" />
     <Content Include="Views\TaiKhoan\DiaChi.cshtml" />
     <Content Include="Secrets.config" />
+    <Content Include="Views\GioHang\Index.cshtml" />
+    <Content Include="Views\DonHang\DatHang.cshtml" />
     <Content Include="Views\DonHang\ThanhToanSePay.cshtml" />
+    <Content Include="Views\DonHang\ThanhCong.cshtml" />
+    <Content Include="Views\DonHang\LichSu.cshtml" />
+    <Content Include="Views\DonHang\ChiTiet.cshtml" />
+    <Content Include="Views\SanPham\ChiTiet.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
