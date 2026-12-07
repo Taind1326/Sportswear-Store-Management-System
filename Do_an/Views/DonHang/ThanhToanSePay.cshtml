@@ -16,11 +16,11 @@
     string thanhCongUrl = ViewBag.ThanhCongUrl as string;
 }
 
-<div class="container py-5">
-    <div class="mx-auto" style="max-width:620px;">
+<div class="sportix-shopping container py-5">
+    <div class="payment-panel mx-auto">
         <div class="card shadow-sm">
 
-            <div class="card-header text-center bg-dark text-white p-4">
+            <div class="card-header text-center shopping-payment-header text-white p-4">
                 <h3 class="fw-bold mb-1">THANH TOÁN SEPAY</h3>
                 <div>Đơn hàng #@Model.MaDonHang</div>
             </div>
@@ -35,13 +35,13 @@
                     </div>
 
                     <a href="@Url.Action("ThanhCong", "DonHang", new { id = Model.MaDonHang })"
-                       class="btn btn-dark">
+                       class="btn btn-primary">
                         Xem đơn hàng
                     </a>
                 }
                 else if (string.IsNullOrWhiteSpace(qrUrl))
                 {
-                    <div class="alert alert-danger">
+                    <div class="shopping-action-error" role="alert">
                         <h5>Không thể tạo mã QR thanh toán</h5>
                         @(string.IsNullOrWhiteSpace(loiSePay)
                             ? "Vui lòng thử tải lại trang hoặc liên hệ quản trị viên."
@@ -49,7 +49,7 @@
                     </div>
 
                     <a href="@Url.Action("LichSu", "DonHang")"
-                       class="btn btn-outline-dark">
+                       class="btn btn-outline-primary">
                         Quay lại đơn hàng
                     </a>
                 }
@@ -61,7 +61,7 @@
 
                     <img src="@qrUrl"
                          alt="Mã QR thanh toán SePay"
-                         style="width:270px;max-width:100%;height:auto;" />
+                         class="payment-qr" />
 
                     <p class="mt-3">
                         Mở ứng dụng ngân hàng và quét mã QR để thanh toán.
@@ -115,12 +115,15 @@
 
                     <button type="button"
                             class="btn btn-outline-secondary mt-3"
-                            onclick="saoChepMa()">
+                            id="saoChepMa">
                         Sao chép mã đơn hàng
                     </button>
 
+                    <p id="ketQuaSaoChep" role="status" aria-live="polite"></p>
                     <div id="trangThaiThanhToan"
-                         class="alert alert-warning mt-4"
+                         data-status-url="@kiemTraUrl"
+                         data-success-url="@thanhCongUrl"
+                         class="shopping-payment-status mt-4"
                          aria-live="polite">
                         Đang chờ thanh toán...
                     </div>
@@ -135,90 +138,11 @@
     </div>
 </div>
 
-@if (Model.TrangThai != "DaThanhToan" &&
-     !string.IsNullOrWhiteSpace(qrUrl))
-{
-    <script>
-        (function () {
-            const statusUrl = @Html.Raw(
-                new System.Web.Script.Serialization.JavaScriptSerializer()
-                    .Serialize(kiemTraUrl)
-            );
 
-            const successUrl = @Html.Raw(
-                new System.Web.Script.Serialization.JavaScriptSerializer()
-                    .Serialize(thanhCongUrl)
-            );
+@section Styles {
+    <link href="@Url.Content("~/Content/mua-sam.css")" rel="stylesheet" />
+}
 
-            const statusBox =
-                document.getElementById("trangThaiThanhToan");
-
-            let dangKiemTra = false;
-
-            async function kiemTraThanhToan() {
-                if (dangKiemTra) return;
-
-                dangKiemTra = true;
-
-                try {
-                    const response = await fetch(statusUrl, {
-                        method: "GET",
-                        cache: "no-store",
-                        credentials: "same-origin"
-                    });
-
-                    if (!response.ok) {
-                        throw new Error(
-                            "Không kiểm tra được trạng thái."
-                        );
-                    }
-
-                    const data = await response.json();
-
-                    if (data.daThanhToan) {
-                        statusBox.className =
-                            "alert alert-success mt-4";
-
-                        statusBox.textContent =
-                            "Thanh toán thành công!";
-
-                        window.location.href = successUrl;
-                        return;
-                    }
-
-                    statusBox.textContent =
-                        "Đang chờ SePay xác nhận giao dịch...";
-
-                } catch (error) {
-                    statusBox.textContent =
-                        "Chưa kiểm tra được trạng thái. Hệ thống sẽ thử lại.";
-                } finally {
-                    dangKiemTra = false;
-                }
-
-                window.setTimeout(kiemTraThanhToan, 3000);
-            }
-
-            kiemTraThanhToan();
-        })();
-
-        function saoChepMa() {
-            const element =
-                document.getElementById("maChuyenKhoan");
-
-            const ma = element.textContent.trim();
-
-            if (navigator.clipboard && window.isSecureContext) {
-                navigator.clipboard.writeText(ma)
-                    .then(function () {
-                        alert("Đã sao chép mã đơn hàng.");
-                    })
-                    .catch(function () {
-                        alert("Không sao chép được. Vui lòng sao chép thủ công: " + ma);
-                    });
-            } else {
-                alert("Mã đơn hàng: " + ma);
-            }
-        }
-    </script>
+@section Scripts {
+    <script src="@Url.Content("~/Scripts/thanh-toan.js")"></script>
 }
