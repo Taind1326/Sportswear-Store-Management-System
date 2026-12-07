@@ -1,4 +1,4 @@
-@model Do_an.ViewModels.DanhSachDonHangViewModel
+﻿@model Do_an.ViewModels.DanhSachDonHangViewModel
 @using System.Linq
 @using Do_an.Services
 
@@ -8,17 +8,14 @@
         .Concat(TrangThaiDonHang.TatCa.Select(x => new { Ma = x, Ten = TrangThaiDonHang.Ten(x) }));
 }
 
-<div class="container py-4">
+<div class="sportix-shopping container py-4">
     <h1 class="h3 mb-3">Đơn hàng của tôi</h1>
 
     @if (TempData["ThanhCong"] != null)
     {
         <div class="alert alert-success" role="alert">@TempData["ThanhCong"]</div>
     }
-    @if (TempData["Loi"] != null)
-    {
-        <div class="alert alert-danger" role="alert">@TempData["Loi"]</div>
-    }
+
 
     <ul class="nav nav-pills mb-3 flex-wrap gap-1">
         @foreach (var tab in cacTab)
@@ -67,4 +64,16 @@
             }
         </ul>
     }
+    @if (TempData["Loi"] != null)
+    {
+        <div class="shopping-action-error" role="alert">@TempData["Loi"]</div>
+    }
 </div>
+
+@section Styles {
+    <link href="@Url.Content("~/Content/mua-sam.css")" rel="stylesheet" />
+}
+
+@section Scripts {
+    <script src="@Url.Content("~/Scripts/mua-sam.js")"></script>
+}
