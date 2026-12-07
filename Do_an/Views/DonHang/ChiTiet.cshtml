@@ -1,4 +1,4 @@
-@model Do_an.ViewModels.ChiTietDonHangViewModel
+﻿@model Do_an.ViewModels.ChiTietDonHangViewModel
 @using Do_an.Services
 
 @{
@@ -6,7 +6,7 @@
     ViewBag.Title = "Đơn hàng #" + d.MaDonHang;
 }
 
-<div class="container py-4">
+<div class="sportix-shopping container py-4">
     <a href="@Url.Action("Index", "DonHang", new { area = "" })">&larr; Đơn hàng của tôi</a>
     <h1 class="h3 my-3">
         Đơn hàng #@d.MaDonHang
@@ -17,10 +17,7 @@
     {
         <div class="alert alert-success" role="alert">@TempData["ThanhCong"]</div>
     }
-    @if (TempData["Loi"] != null)
-    {
-        <div class="alert alert-danger" role="alert">@TempData["Loi"]</div>
-    }
+
 
     <div class="table-responsive mb-3">
         <table class="table align-middle">
@@ -67,7 +64,7 @@
     @if (d.TrangThai == TrangThaiDonHang.ChoXacNhan)
     {
         using (Html.BeginForm("Huy", "DonHang", new { area = "" }, FormMethod.Post,
-            new { @class = "mt-4", onsubmit = "return confirm('Bạn chắc chắn muốn hủy đơn này?');" }))
+            new { @class = "mt-4", data_confirm = "Bạn chắc chắn muốn hủy đơn này?" }))
         {
             @Html.AntiForgeryToken()
             <input type="hidden" name="id" value="@d.MaDonHang" />
@@ -76,4 +73,16 @@
             <button type="submit" class="btn btn-outline-danger">Hủy đơn</button>
         }
     }
+    @if (TempData["Loi"] != null)
+    {
+        <div class="shopping-action-error" role="alert">@TempData["Loi"]</div>
+    }
 </div>
+
+@section Styles {
+    <link href="@Url.Content("~/Content/mua-sam.css")" rel="stylesheet" />
+}
+
+@section Scripts {
+    <script src="@Url.Content("~/Scripts/mua-sam.js")"></script>
+}
