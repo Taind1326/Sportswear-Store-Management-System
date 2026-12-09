@@ -1,3 +1,4 @@
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,13 +16,37 @@ namespace Do_an
         protected void Application_Start()
         {
             AreaRegistration.RegisterAllAreas();
-            GlobalConfiguration.Configure(WebApiConfig.Register);
-            FilterConfig.RegisterGlobalFilters(GlobalFilters.Filters);
-            RouteConfig.RegisterRoutes(RouteTable.Routes);
-            BundleConfig.RegisterBundles(BundleTable.Bundles);
 
+            GlobalConfiguration.Configure(
+                WebApiConfig.Register
+            );
+
+            FilterConfig.RegisterGlobalFilters(
+                GlobalFilters.Filters
+            );
+
+            RouteConfig.RegisterRoutes(
+                RouteTable.Routes
+            );
+
+            BundleConfig.RegisterBundles(
+                BundleTable.Bundles
+            );
+
+            // Khoi tao tai khoan Admin mac dinh.
             XacThucService.TaoAdminMacDinh();
+
+            // Khoi phuc dang nhap tu Cookie.
             XacThucService.KhoiPhucTuCookie();
+
+            // Khoi dong SePay API Polling moi 5 giay.
+            SePayPollingService.Start();
+        }
+
+        protected void Application_End()
+        {
+            // Dung SePay API Polling khi ung dung ket thuc.
+            SePayPollingService.Stop();
         }
     }
 }

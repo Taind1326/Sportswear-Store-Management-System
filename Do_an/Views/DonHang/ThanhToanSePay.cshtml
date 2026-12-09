@@ -14,6 +14,11 @@
 
     string kiemTraUrl = ViewBag.KiemTraUrl as string;
     string thanhCongUrl = ViewBag.ThanhCongUrl as string;
+
+    string paymentExpiresAtMs = Convert.ToString(
+        ViewBag.PaymentExpiresAtMs,
+        System.Globalization.CultureInfo.InvariantCulture
+    );
 }
 
 <div class="sportix-shopping container py-5">
@@ -43,6 +48,7 @@
                 {
                     <div class="shopping-action-error" role="alert">
                         <h5>Không thể tạo mã QR thanh toán</h5>
+
                         @(string.IsNullOrWhiteSpace(loiSePay)
                             ? "Vui lòng thử tải lại trang hoặc liên hệ quản trị viên."
                             : loiSePay)
@@ -107,7 +113,7 @@
                         @if (!string.IsNullOrWhiteSpace(expiredAt))
                         {
                             <div class="d-flex justify-content-between mt-2">
-                                <span>Thời hạn thanh toán</span>
+                                <span>Thời hạn VA SePay</span>
                                 <strong>@expiredAt</strong>
                             </div>
                         }
@@ -119,30 +125,61 @@
                         Sao chép mã đơn hàng
                     </button>
 
-                    <p id="ketQuaSaoChep" role="status" aria-live="polite"></p>
+                    <p id="ketQuaSaoChep"
+                       role="status"
+                       aria-live="polite">
+                    </p>
+
+                    <!-- TRANG THAI THANH TOAN -->
                     <div id="trangThaiThanhToan"
                          data-status-url="@kiemTraUrl"
                          data-success-url="@thanhCongUrl"
                          class="shopping-payment-status mt-4"
                          aria-live="polite">
-                        Đang chờ thanh toán...
+                        Đang chờ SePay xác nhận giao dịch...
                     </div>
 
-                    <p class="text-secondary small">
+                    <!-- DONG HO DEM NGUOC: CHI KHAI BAO MOT LAN -->
+                    <div id="demNguocThanhToan"
+                         class="alert alert-warning mt-3"
+                         data-expire-at-ms="@paymentExpiresAtMs">
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fw-semibold">
+                                Thời gian còn lại
+                            </span>
+
+                            <strong id="thoiGianConLai"
+                                    class="fs-3 text-danger"
+                                    style="font-variant-numeric: tabular-nums;">
+                                05:00
+                            </strong>
+                        </div>
+
+                        <div id="thongBaoHetHan"
+                             class="mt-2"
+                             hidden>
+                            Đã hết 5 phút chờ thanh toán.
+                            Nếu bạn đã chuyển khoản, vui lòng chờ hệ thống xác nhận.
+                            Không chuyển khoản thêm lần nữa.
+                        </div>
+                    </div>
+
+                    <p class="text-secondary small mt-3">
                         Vui lòng thanh toán đúng số tiền và giữ nguyên mã đơn hàng
                         để hệ thống đối chiếu giao dịch.
                     </p>
                 }
+
             </div>
         </div>
     </div>
 </div>
-
 
 @section Styles {
     <link href="@Url.Content("~/Content/mua-sam.css")" rel="stylesheet" />
 }
 
 @section Scripts {
-    <script src="@Url.Content("~/Scripts/thanh-toan.js")"></script>
+    <script src="@Url.Content("~/Scripts/thanh-toan.js")?v=6"></script>
 }
