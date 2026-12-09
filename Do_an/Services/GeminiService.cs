@@ -19,18 +19,35 @@ namespace Do_an.Services
 
     public class GeminiService
     {
-        private static readonly HttpClient Http = new HttpClient
+        private static readonly HttpClient Http;
+
+        // Đã thử mức suy nghĩ mà model từ chối -> các lần sau bỏ qua luôn.
+        private static volatile bool boMucSuyNghi;
+
+        static GeminiService()
         {
-            Timeout = TimeSpan.FromSeconds(25)
-        };
+            Http = new HttpClient { Timeout = TimeSpan.FromSeconds(25) };
+
+            // Không gửi "Expect: 100-continue" để đỡ mất thêm một lượt chờ mạng mỗi request.
+            Http.DefaultRequestHeaders.ExpectContinue = false;
+        }
+
+        private class KetQuaGui
+        {
+            public int Ma;
+            public string NoiDung;
+        }
 
         private readonly string apiKey;
         private readonly string model;
+        private readonly string mucSuyNghi;
 
         public GeminiService()
         {
             apiKey = ConfigurationManager.AppSettings["Gemini:ApiKey"];
             model = ConfigurationManager.AppSettings["Gemini:Model"];
+            mucSuyNghi = (ConfigurationManager.AppSettings["Gemini:ThinkingLevel"] ?? "")
+                .Trim().ToLowerInvariant();
 
             if (string.IsNullOrWhiteSpace(model)) model = "gemini-2.5-flash";
         }
@@ -43,7 +60,79 @@ namespace Do_an.Services
             if (string.IsNullOrWhiteSpace(apiKey) || apiKey.StartsWith("DAN_API_KEY"))
                 throw new GeminiException("Trợ lý AI chưa được cấu hình. Vui lòng quay lại sau.");
 
-            var body = new JObject
+            string url = "https://generativelanguage.googleapis.com/v1beta/models/"
+                + Uri.EscapeDataString(model) + ":generateContent";
+
+            bool dungMucSuyNghi = mucSuyNghi.Length > 0
+                && mucSuyNghi != "off"
+                && !boMucSuyNghi;
+
+            bool daBoVi400 = false;
+            KetQuaGui kq = null;
+
+            for (int lan = 1; lan <= 3; lan++)
+            {
+                kq = await GuiAsync(url, TaoBody(huongDan, luot, dungMucSuyNghi))
+                    .ConfigureAwait(false);
+
+                if (kq.Ma >= 200 && kq.Ma < 300)
+                {
+                    if (daBoVi400) boMucSuyNghi = true;
+                    return TrichVanBan(kq.NoiDung);
+                }
+
+                // Model không nhận cấu hình mức suy nghĩ: thử lại không kèm cấu hình.
+                if (kq.Ma == 400 && dungMucSuyNghi)
+                {
+                    Trace.TraceWarning("Gemini từ chối thinkingConfig, thử lại không kèm.");
+                    dungMucSuyNghi = false;
+                    daBoVi400 = true;
+                    continue;
+                }
+
+                // Máy chủ Google bận: chờ ngắn rồi thử lại.
+                if ((kq.Ma == 500 || kq.Ma == 503) && lan < 3)
+                {
+                    await Task.Delay(800).ConfigureAwait(false);
+                    continue;
+                }
+
+                break;
+            }
+
+            string noiDung = kq == null ? "" : (kq.NoiDung ?? "");
+            Trace.TraceError("Gemini lỗi {0}: {1}", kq == null ? 0 : kq.Ma,
+                noiDung.Length > 300 ? noiDung.Substring(0, 300) : noiDung);
+
+            if (kq != null && kq.Ma == 429)
+                throw new GeminiException(
+                    "Trợ lý AI đang quá tải. Bạn vui lòng thử lại sau ít phút.");
+
+            throw new GeminiException(
+                "Trợ lý AI đang gặp sự cố. Bạn vui lòng thử lại sau nhé.");
+        }
+
+        private JObject TaoBody(
+            string huongDan,
+            IList<KeyValuePair<string, string>> luot,
+            bool kemMucSuyNghi)
+        {
+            var cauHinh = new JObject
+            {
+                ["temperature"] = 0.4,
+                ["maxOutputTokens"] = 1024
+            };
+
+            if (kemMucSuyNghi)
+            {
+                // Gemini 2.5 dùng thinkingBudget (0 = tắt); Gemini 3 trở lên dùng thinkingLevel.
+                cauHinh["thinkingConfig"] =
+                    model.StartsWith("gemini-2.5", StringComparison.OrdinalIgnoreCase)
+                        ? new JObject { ["thinkingBudget"] = 0 }
+                        : new JObject { ["thinkingLevel"] = mucSuyNghi };
+            }
+
+            return new JObject
             {
                 ["system_instruction"] = new JObject
                 {
@@ -54,16 +143,12 @@ namespace Do_an.Services
                     ["role"] = l.Key,
                     ["parts"] = new JArray(new JObject { ["text"] = l.Value })
                 })),
-                ["generationConfig"] = new JObject
-                {
-                    ["temperature"] = 0.4,
-                    ["maxOutputTokens"] = 2048
-                }
+                ["generationConfig"] = cauHinh
             };
+        }
 
-            string url = "https://generativelanguage.googleapis.com/v1beta/models/"
-                + Uri.EscapeDataString(model) + ":generateContent";
-
+        private async Task<KetQuaGui> GuiAsync(string url, JObject body)
+        {
             using (var yeuCau = new HttpRequestMessage(HttpMethod.Post, url))
             {
                 // Khóa API đặt trong header, không đưa lên URL.
@@ -71,11 +156,18 @@ namespace Do_an.Services
                 yeuCau.Content = new StringContent(
                     body.ToString(Formatting.None), Encoding.UTF8, "application/json");
 
-                HttpResponseMessage phanHoi;
-
                 try
                 {
-                    phanHoi = await Http.SendAsync(yeuCau).ConfigureAwait(false);
+                    using (HttpResponseMessage phanHoi =
+                        await Http.SendAsync(yeuCau).ConfigureAwait(false))
+                    {
+                        return new KetQuaGui
+                        {
+                            Ma = (int)phanHoi.StatusCode,
+                            NoiDung = await phanHoi.Content.ReadAsStringAsync()
+                                .ConfigureAwait(false)
+                        };
+                    }
                 }
                 catch (TaskCanceledException)
                 {
@@ -86,27 +178,6 @@ namespace Do_an.Services
                 {
                     throw new GeminiException(
                         "Không kết nối được tới trợ lý AI. Bạn vui lòng thử lại sau nhé.");
-                }
-
-                using (phanHoi)
-                {
-                    string noiDung = await phanHoi.Content.ReadAsStringAsync().ConfigureAwait(false);
-
-                    if (!phanHoi.IsSuccessStatusCode)
-                    {
-                        int ma = (int)phanHoi.StatusCode;
-                        Trace.TraceError("Gemini lỗi {0}: {1}", ma,
-                            noiDung.Length > 300 ? noiDung.Substring(0, 300) : noiDung);
-
-                        if (ma == 429)
-                            throw new GeminiException(
-                                "Trợ lý AI đang quá tải. Bạn vui lòng thử lại sau ít phút.");
-
-                        throw new GeminiException(
-                            "Trợ lý AI đang gặp sự cố. Bạn vui lòng thử lại sau nhé.");
-                    }
-
-                    return TrichVanBan(noiDung);
                 }
             }
         }
