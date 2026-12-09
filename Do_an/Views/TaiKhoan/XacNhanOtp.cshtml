@@ -1,0 +1,152 @@
+﻿@model Do_an.ViewModels.XacNhanOtpViewModel
+@using System.Linq
+@{
+    int maQmk = Session["QMK.MaTaiKhoan"] is int ? (int)Session["QMK.MaTaiKhoan"] : 0;
+    int giayCho = maQmk > 0
+        ? Do_an.Services.QuenMatKhauService.GiayConLai(maQmk)
+        : 0;
+}
+
+@{
+    ViewBag.Title = "Nhập mã OTP";
+}
+
+@section Styles {
+    <link href="@Url.Content("~/Content/auth.css")" rel="stylesheet" />
+}
+
+<section class="auth-page">
+    <div class="auth-card auth-card-login">
+        <span class="auth-tag">VERIFY OTP</span>
+        <h1 class="auth-title">Nhập mã OTP</h1>
+        <p class="auth-sub">
+            Nếu tài khoản có số điện thoại, mã gồm 6 chữ số đã được gửi qua SMS.
+            Mã có hiệu lực trong 5 phút.
+        </p>
+
+        <div class="mt-4">
+            @if (TempData["ThanhCong"] != null)
+            {
+                <div class="alert alert-success" role="status">
+                    @TempData["ThanhCong"]
+                </div>
+            }
+
+            @if (TempData["Loi"] != null)
+            {
+                <div class="alert alert-danger" role="alert">
+                    @TempData["Loi"]
+                </div>
+            }
+
+            @if (TempData["OtpDemo"] != null)
+            {
+                <div class="alert alert-warning" role="status">
+                    <strong>Chế độ thử nghiệm:</strong> chưa gửi SMS thật.
+                    Mã OTP của bạn là <strong>@TempData["OtpDemo"]</strong>.
+                </div>
+            }
+
+            @using (Html.BeginForm(
+                "XacNhanOtp",
+                "TaiKhoan",
+                new { area = "" },
+                FormMethod.Post,
+                new { novalidate = "novalidate" }))
+            {
+                @Html.AntiForgeryToken()
+
+                <div class="auth-field">
+                    <label class="auth-label" for="Otp">Mã OTP</label>
+
+                    <div class="auth-input">
+                        <i class="bi bi-chat-dots lead" aria-hidden="true"></i>
+
+                        @Html.TextBoxFor(m => m.Otp, new
+                        {
+                            @class = "auth-otp",
+                            placeholder = "000000",
+                            maxlength = "6",
+                            inputmode = "numeric",
+                            autocomplete = "one-time-code",
+                            autofocus = "autofocus"
+                        })
+                    </div>
+
+                    @Html.ValidationMessageFor(
+                             m => m.Otp,
+                             "",
+                             new { @class = "auth-error text-danger" })
+                </div>
+
+                <button type="submit" class="auth-submit">
+                    <i class="bi bi-check2-circle" aria-hidden="true"></i>
+                    Xác nhận
+                </button>
+
+                foreach (var loi in ViewData.ModelState
+                    .Where(x => string.IsNullOrEmpty(x.Key))
+                    .SelectMany(x => x.Value.Errors))
+                {
+                    <p class="text-danger small mt-2 mb-0" role="alert">
+                        @loi.ErrorMessage
+                    </p>
+                }
+            }
+
+            @using (Html.BeginForm(
+                "GuiLaiOtp",
+                "TaiKhoan",
+                new { area = "" },
+                FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+
+                <p class="auth-foot">
+                    Chưa nhận được mã?
+                    <button type="submit"
+                            id="nutGuiLai"
+                            class="auth-link btn btn-link p-0 align-baseline"
+                            data-giay="@giayCho"
+                            @(giayCho > 0 ? "disabled" : null)>
+                        Gửi lại mã<span id="demNguoc"></span>
+                    </button>
+                </p>
+            }
+
+            <p class="auth-foot mt-2">
+                <a class="auth-link"
+                   href="@Url.Action("QuenMatKhau", "TaiKhoan", new { area = "" })">
+                    Dùng email khác
+                </a>
+            </p>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="@Url.Content("~/Scripts/auth.js")"></script>
+    <script>
+        (function () {
+            var nut = document.getElementById("nutGuiLai");
+            var dem = document.getElementById("demNguoc");
+            if (!nut || !dem) return;
+
+            var con = parseInt(nut.getAttribute("data-giay"), 10) || 0;
+
+            function capNhat() {
+                if (con > 0) {
+                    nut.disabled = true;
+                    dem.textContent = " (" + con + "s)";
+                    con--;
+                    setTimeout(capNhat, 1000);
+                } else {
+                    nut.disabled = false;
+                    dem.textContent = "";
+                }
+            }
+
+            capNhat();
+        })();
+    </script>
+}

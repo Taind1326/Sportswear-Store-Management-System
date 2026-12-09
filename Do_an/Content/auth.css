@@ -1,15 +1,11 @@
 ﻿/* Trang đăng nhập và đăng ký */
 .auth-page {
+    min-height: calc(100vh - 82px);
     padding: clamp(24px, 5vw, 64px) 16px;
     color: var(--text, #0f172a);
     font-family: 'Inter', sans-serif;
-    background:
-        radial-gradient(
-            ellipse at top left,
-            rgba(168, 232, 46, 0.12),
-            transparent 45%
-        ),
-        #f5faff;
+    background: radial-gradient( ellipse 55% 60% at 10% 20%, rgba(168, 232, 46, 0.45), transparent 70% ), radial-gradient( ellipse 50% 55% at 0% 90%, rgba(186, 225, 255, 0.95), transparent 70% ), radial-gradient( ellipse 60% 70% at 100% 100%, rgba(94, 200, 205, 0.55), transparent 70% ), linear-gradient(135deg, #8fd3f4 0%, #4aa8ff 55%, #2f93ff 100%);
+    background-attachment: fixed;
 }
 
 .auth-card {
@@ -17,10 +13,10 @@
     max-width: 680px;
     margin-inline: auto;
     padding: clamp(20px, 4vw, 40px);
-    border: 1px solid var(--border, #d9eaf8);
-    border-radius: 18px;
-    background: #fff;
-    box-shadow: 0 12px 36px rgba(17, 157, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 28px;
+    background: radial-gradient( circle 130px at 100% 0, #cdeeb0 0%, #e4f6d3 70%, transparent 71% ), rgba(255, 255, 255, 0.94);
+    box-shadow: 0 24px 60px rgba(0, 80, 160, 0.22);
 }
 
 .auth-card-login {
@@ -587,4 +583,10 @@
     .auth-social button {
         transition: none;
     }
+}
+
+.auth-input input.auth-otp {
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: 0.4em;
 }

@@ -52,6 +52,37 @@ namespace Do_an.ViewModels
         [Display(Name = "Nhập lại mật khẩu mới")]
         public string XacNhanMatKhauMoi { get; set; }
     }
+    public class QuenMatKhauViewModel
+    {
+        [Required(ErrorMessage = "Vui lòng nhập email.")]
+        [StringLength(254, ErrorMessage = "Giá trị nhập quá dài.")]
+        [Display(Name = "Email")]
+        public string TenDangNhap { get; set; }
+    }
+
+    public class XacNhanOtpViewModel
+    {
+        [Required(ErrorMessage = "Vui lòng nhập mã OTP.")]
+        [RegularExpression(@"^\d{6}$", ErrorMessage = "Mã OTP gồm 6 chữ số.")]
+        [Display(Name = "Mã OTP")]
+        public string Otp { get; set; }
+    }
+
+    public class DatLaiMatKhauViewModel
+    {
+        [Required(ErrorMessage = "Vui lòng nhập mật khẩu mới.")]
+        [RegularExpression(QuyTacNhapLieu.MatKhau,
+            ErrorMessage = "Mật khẩu từ 8 ký tự, gồm chữ hoa, chữ số và ký tự đặc biệt.")]
+        [DataType(DataType.Password)]
+        [Display(Name = "Mật khẩu mới")]
+        public string MatKhauMoi { get; set; }
+
+        [Required(ErrorMessage = "Vui lòng nhập lại mật khẩu mới.")]
+        [Compare("MatKhauMoi", ErrorMessage = "Mật khẩu nhập lại không khớp.")]
+        [DataType(DataType.Password)]
+        [Display(Name = "Nhập lại mật khẩu mới")]
+        public string XacNhanMatKhauMoi { get; set; }
+    }
 
     public class DiaChiViewModel
     {

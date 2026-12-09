@@ -169,6 +169,240 @@ namespace Do_an.Controllers
             return RedirectToAction("Index", "Home", new { area = "" });
         }
 
+        // ===================== QUÊN MẬT KHẨU (OTP QUA SMS) =====================
+
+        private const string KhoaQmkMaTk = "QMK.MaTaiKhoan";
+        private const string KhoaQmkDaXacMinh = "QMK.DaXacMinh";
+        private const string KhoaQmkHan = "QMK.HanXacMinh";
+
+        // Bước 1: nhập email / tên đăng nhập.
+        [HttpGet]
+        public ActionResult QuenMatKhau()
+        {
+            if (XacThucService.LayTaiKhoanHienTai(db) != null)
+                return RedirectToAction("DoiMatKhau");
+
+            return View(new QuenMatKhauViewModel());
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult QuenMatKhau(QuenMatKhauViewModel model)
+        {
+            if (!ModelState.IsValid) return View(model);
+
+            if (!GioiHanTanSuat.ChoPhep(
+                "quenmk-ip:" + Request.UserHostAddress, 10, TimeSpan.FromMinutes(15)))
+            {
+                ModelState.AddModelError("",
+                    "Bạn thử quá nhiều lần. Vui lòng thử lại sau vài phút.");
+                return View(model);
+            }
+
+            string dinhDanh = model.TenDangNhap.Trim();
+
+            TaiKhoan tk = db.TaiKhoans.AsNoTracking().FirstOrDefault(
+                x => x.TenDangNhap == dinhDanh || x.Email == dinhDanh);
+
+            bool coTheGui = tk != null && tk.HoatDong
+                && !string.IsNullOrWhiteSpace(tk.SoDienThoai);
+
+            string loiGui;
+            if (!GuiOtp(tk, out loiGui))
+            {
+                ModelState.AddModelError("", loiGui);
+                return View(model);
+            }
+
+            // Luôn sang bước nhập OTP dù tài khoản có tồn tại hay không,
+            // để người lạ không dò được email nào đã đăng ký.
+            Session[KhoaQmkMaTk] = coTheGui ? tk.MaTaiKhoan : 0;
+            Session.Remove(KhoaQmkDaXacMinh);
+            Session.Remove(KhoaQmkHan);
+
+            return RedirectToAction("XacNhanOtp");
+        }
+
+        // Bước 2: nhập mã OTP.
+        [HttpGet]
+        public ActionResult XacNhanOtp()
+        {
+            if (!(Session[KhoaQmkMaTk] is int)) return RedirectToAction("QuenMatKhau");
+
+            return View(new XacNhanOtpViewModel());
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult XacNhanOtp(XacNhanOtpViewModel model)
+        {
+            if (!(Session[KhoaQmkMaTk] is int)) return RedirectToAction("QuenMatKhau");
+            int ma = (int)Session[KhoaQmkMaTk];
+
+            if (!ModelState.IsValid) return View(model);
+
+            if (!GioiHanTanSuat.ChoPhep(
+                "otp-ip:" + Request.UserHostAddress, 30, TimeSpan.FromMinutes(15)))
+            {
+                ModelState.AddModelError("",
+                    "Bạn thử quá nhiều lần. Vui lòng thử lại sau vài phút.");
+                return View(model);
+            }
+
+            KetQuaOtp kq = ma == 0
+                ? KetQuaOtp.Sai
+                : QuenMatKhauService.KiemTra(ma, model.Otp.Trim());
+
+            if (kq == KetQuaOtp.QuaSoLan)
+            {
+                ModelState.AddModelError("",
+                    "Bạn đã nhập sai quá nhiều lần. Vui lòng bấm gửi lại mã để nhận mã mới.");
+                return View(model);
+            }
+
+            if (kq != KetQuaOtp.Dung)
+            {
+                ModelState.AddModelError("Otp", "Mã OTP không đúng hoặc đã hết hạn.");
+                return View(model);
+            }
+
+            Session[KhoaQmkDaXacMinh] = ma;
+            Session[KhoaQmkHan] = DateTime.Now.AddMinutes(10);
+            Session.Remove(KhoaQmkMaTk);
+
+            return RedirectToAction("DatLaiMatKhau");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult GuiLaiOtp()
+        {
+            if (!(Session[KhoaQmkMaTk] is int)) return RedirectToAction("QuenMatKhau");
+            int ma = (int)Session[KhoaQmkMaTk];
+
+            TaiKhoan tk = db.TaiKhoans.AsNoTracking()
+                .FirstOrDefault(x => x.MaTaiKhoan == ma && x.HoatDong);
+
+            if (tk == null || string.IsNullOrWhiteSpace(tk.SoDienThoai))
+                return RedirectToAction("QuenMatKhau");
+
+            string loi;
+            if (GuiOtp(tk, out loi))
+                TempData["ThanhCong"] = "Đã gửi lại mã OTP. Mã cũ không còn hiệu lực.";
+            else
+                TempData["Loi"] = loi;
+
+            return RedirectToAction("XacNhanOtp");
+        }
+
+        // Bước 3: đặt mật khẩu mới (chỉ vào được sau khi OTP đúng).
+        [HttpGet]
+        public ActionResult DatLaiMatKhau()
+        {
+            if (LayMaDaXacMinhOtp() == null) return RedirectToAction("QuenMatKhau");
+
+            return View(new DatLaiMatKhauViewModel());
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult DatLaiMatKhau(DatLaiMatKhauViewModel model)
+        {
+            int? ma = LayMaDaXacMinhOtp();
+            if (ma == null)
+            {
+                TempData["Loi"] = "Phiên đặt lại mật khẩu đã hết hạn. Vui lòng thử lại.";
+                return RedirectToAction("QuenMatKhau");
+            }
+
+            if (!ModelState.IsValid) return View(model);
+
+            int maTk = ma.Value;
+            TaiKhoan tk = db.TaiKhoans.FirstOrDefault(
+                x => x.MaTaiKhoan == maTk && x.HoatDong);
+
+            if (tk == null)
+            {
+                XoaPhienQuenMatKhau();
+                TempData["Loi"] = "Không thể đặt lại mật khẩu cho tài khoản này.";
+                return RedirectToAction("QuenMatKhau");
+            }
+
+            tk.MatKhauHash = MatKhauHelper.BamMatKhau(model.MatKhauMoi);
+            db.SaveChanges();
+
+            XoaPhienQuenMatKhau();
+            XacThucService.XoaCookieGhiNho();
+
+            TempData["ThanhCong"] =
+                "Đặt lại mật khẩu thành công. Hãy đăng nhập bằng mật khẩu mới.";
+
+            return RedirectToAction("DangNhap");
+        }
+
+        // true = đã gửi mã; false = chưa gửi, lý do nằm trong "loi".
+        private bool GuiOtp(TaiKhoan tk, out string loi)
+        {
+            loi = null;
+
+            int con = QuenMatKhauService.GiayConLai(tk.MaTaiKhoan);
+            if (con > 0)
+            {
+                loi = "Vui lòng đợi " + con + " giây nữa để gửi lại mã.";
+                return false;
+            }
+
+            // Tối đa 5 mã mỗi giờ cho một tài khoản.
+            if (!GioiHanTanSuat.ChoPhep(
+                "quenmk-tk:" + tk.MaTaiKhoan, 5, TimeSpan.FromHours(1)))
+            {
+                loi = "Bạn đã yêu cầu mã quá nhiều lần. Vui lòng thử lại sau 1 giờ.";
+                return false;
+            }
+
+            string otp = QuenMatKhauService.TaoOtp(tk.MaTaiKhoan);
+            if (otp == null)
+            {
+                loi = "Vui lòng đợi ít giây rồi thử lại.";
+                return false;
+            }
+
+            string noiDung = "SPORTIX: Ma OTP dat lai mat khau cua ban la " + otp
+                + ". Ma co hieu luc 5 phut, khong chia se cho bat ky ai.";
+
+            if (!SmsService.Gui(tk.SoDienThoai, noiDung))
+            {
+                QuenMatKhauService.Xoa(tk.MaTaiKhoan);
+                loi = "Chưa gửi được tin nhắn SMS. Vui lòng thử lại sau.";
+                return false;
+            }
+
+            if (SmsService.CheDoThu) TempData["OtpDemo"] = otp;
+
+            return true;
+        }
+
+        private int? LayMaDaXacMinhOtp()
+        {
+            if (!(Session[KhoaQmkDaXacMinh] is int) || !(Session[KhoaQmkHan] is DateTime))
+                return null;
+
+            if (DateTime.Now > (DateTime)Session[KhoaQmkHan])
+            {
+                XoaPhienQuenMatKhau();
+                return null;
+            }
+
+            return (int)Session[KhoaQmkDaXacMinh];
+        }
+
+        private void XoaPhienQuenMatKhau()
+        {
+            Session.Remove(KhoaQmkMaTk);
+            Session.Remove(KhoaQmkDaXacMinh);
+            Session.Remove(KhoaQmkHan);
+        }
+
         // ===================== HỒ SƠ =====================
 
         [HttpGet]

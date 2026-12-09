@@ -1,0 +1,86 @@
+﻿@model Do_an.ViewModels.QuenMatKhauViewModel
+@using System.Linq
+
+@{
+    ViewBag.Title = "Quên mật khẩu";
+}
+
+@section Styles {
+    <link href="@Url.Content("~/Content/auth.css")" rel="stylesheet" />
+}
+
+<section class="auth-page">
+    <div class="auth-card auth-card-login">
+        <span class="auth-tag">RESET PASSWORD</span>
+        <h1 class="auth-title">Quên mật khẩu</h1>
+        <p class="auth-sub">
+            Nhập email của bạn. Chúng tôi sẽ gửi mã OTP đến số điện thoại
+            của tài khoản.
+        </p>
+
+        <div class="mt-4">
+            @if (TempData["Loi"] != null)
+            {
+                <div class="alert alert-danger" role="alert">
+                    @TempData["Loi"]
+                </div>
+            }
+
+            @using (Html.BeginForm(
+                "QuenMatKhau",
+                "TaiKhoan",
+                new { area = "" },
+                FormMethod.Post,
+                new { novalidate = "novalidate" }))
+            {
+                @Html.AntiForgeryToken()
+
+                <div class="auth-field">
+                    <label class="auth-label" for="TenDangNhap">Email</label>
+
+                    <div class="auth-input">
+                        <i class="bi bi-person lead" aria-hidden="true"></i>
+
+                        @Html.TextBoxFor(m => m.TenDangNhap, new
+                        {
+                            placeholder = "ten@email.com",
+                            maxlength = "254",
+                            autocomplete = "username",
+                            autofocus = "autofocus"
+                        })
+                    </div>
+
+                    @Html.ValidationMessageFor(
+                             m => m.TenDangNhap,
+                             "",
+                             new { @class = "auth-error text-danger" })
+                </div>
+
+                <button type="submit" class="auth-submit">
+                    <i class="bi bi-chat-dots" aria-hidden="true"></i>
+                    Gửi mã OTP
+                </button>
+
+                foreach (var loi in ViewData.ModelState
+                    .Where(x => string.IsNullOrEmpty(x.Key))
+                    .SelectMany(x => x.Value.Errors))
+                {
+                    <p class="text-danger small mt-2 mb-0" role="alert">
+                        @loi.ErrorMessage
+                    </p>
+                }
+            }
+
+            <p class="auth-foot">
+                <a class="auth-link"
+                   href="@Url.Action("DangNhap", "TaiKhoan", new { area = "" })">
+                    Quay lại đăng nhập
+                </a>
+            </p>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="@Url.Content("~/Scripts/auth.js")"></script>
+}

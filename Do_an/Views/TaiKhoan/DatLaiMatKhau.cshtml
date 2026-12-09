@@ -1,0 +1,105 @@
+﻿@model Do_an.ViewModels.DatLaiMatKhauViewModel
+@using System.Linq
+
+@{
+    ViewBag.Title = "Đặt lại mật khẩu";
+}
+
+@section Styles {
+    <link href="@Url.Content("~/Content/auth.css")" rel="stylesheet" />
+}
+
+<section class="auth-page">
+    <div class="auth-card auth-card-login">
+        <span class="auth-tag">NEW PASSWORD</span>
+        <h1 class="auth-title">Đặt lại mật khẩu</h1>
+        <p class="auth-sub">
+            Mật khẩu từ 8 ký tự, gồm chữ hoa, chữ số và ký tự đặc biệt.
+        </p>
+
+        <div class="mt-4">
+            @using (Html.BeginForm(
+                "DatLaiMatKhau",
+                "TaiKhoan",
+                new { area = "" },
+                FormMethod.Post,
+                new { novalidate = "novalidate" }))
+            {
+                @Html.AntiForgeryToken()
+
+                <div class="auth-field">
+                    <label class="auth-label" for="MatKhauMoi">Mật khẩu mới</label>
+
+                    <div class="auth-input">
+                        <i class="bi bi-shield-lock-fill lead" aria-hidden="true"></i>
+
+                        @Html.PasswordFor(m => m.MatKhauMoi, new
+                        {
+                            placeholder = "Nhập mật khẩu mới",
+                            autocomplete = "new-password",
+                            autofocus = "autofocus"
+                        })
+
+                        <button type="button"
+                                class="auth-eye"
+                                data-toggle-password
+                                aria-label="Hiện mật khẩu">
+                            <i class="bi bi-eye" aria-hidden="true"></i>
+                        </button>
+                    </div>
+
+                    @Html.ValidationMessageFor(
+                             m => m.MatKhauMoi,
+                             "",
+                             new { @class = "auth-error text-danger" })
+                </div>
+
+                <div class="auth-field">
+                    <label class="auth-label" for="XacNhanMatKhauMoi">
+                        Xác nhận mật khẩu mới
+                    </label>
+
+                    <div class="auth-input">
+                        <i class="bi bi-shield-check lead" aria-hidden="true"></i>
+
+                        @Html.PasswordFor(m => m.XacNhanMatKhauMoi, new
+                        {
+                            placeholder = "Nhập lại mật khẩu mới",
+                            autocomplete = "new-password"
+                        })
+
+                        <button type="button"
+                                class="auth-eye"
+                                data-toggle-password
+                                aria-label="Hiện mật khẩu">
+                            <i class="bi bi-eye" aria-hidden="true"></i>
+                        </button>
+                    </div>
+
+                    @Html.ValidationMessageFor(
+                             m => m.XacNhanMatKhauMoi,
+                             "",
+                             new { @class = "auth-error text-danger" })
+                </div>
+
+                <button type="submit" class="auth-submit">
+                    <i class="bi bi-check2-circle" aria-hidden="true"></i>
+                    Lưu mật khẩu mới
+                </button>
+
+                foreach (var loi in ViewData.ModelState
+                    .Where(x => string.IsNullOrEmpty(x.Key))
+                    .SelectMany(x => x.Value.Errors))
+                {
+                    <p class="text-danger small mt-2 mb-0" role="alert">
+                        @loi.ErrorMessage
+                    </p>
+                }
+            }
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="@Url.Content("~/Scripts/auth.js")"></script>
+}
