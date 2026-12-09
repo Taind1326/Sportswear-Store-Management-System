@@ -508,19 +508,27 @@ namespace Do_an.Controllers
                             );
                     }
 
-                    // 5. Tạo bản ghi thanh toán.
+
+                    // 5. Tao ban ghi thanh toan.
                     db.ThanhToans.Add(new ThanhToan
                     {
                         MaDonHang = donHang.MaDonHang,
                         PhuongThuc = phuongThuc,
                         SoTien = tongTien,
                         TrangThai = "ChuaThanhToan",
-                        MaThamChieu = maThanhToan,
+
+                        // Tao ma duy nhat cho moi don chuyen khoan.
+                        MaThamChieu = phuongThuc == "ChuyenKhoan"
+                            ? "SPX" + Guid.NewGuid().ToString("N").ToUpperInvariant()
+                            : maThanhToan,
+
                         NgayTao = DateTime.Now,
+
                         GhiChu = phuongThuc == "ChuyenKhoan"
                             ? "Chờ xác nhận chuyển khoản SePay."
                             : null
                     });
+
 
                     // 6. Xóa các dòng giỏ hàng.
                     foreach (var dong in danhSachGioHang)
@@ -606,6 +614,16 @@ namespace Do_an.Controllers
 
                 if (thanhToan == null)
                     return HttpNotFound();
+                // Thoi diem het han dem nguoc 5 phut.
+                DateTime ngayTaoThanhToan = DateTime.SpecifyKind(
+                    thanhToan.NgayTao,
+                    DateTimeKind.Unspecified
+                );
+
+                ViewBag.PaymentExpiresAtMs = new DateTimeOffset(
+                    ngayTaoThanhToan,
+                    TimeSpan.FromHours(7)
+                ).AddMinutes(5).ToUnixTimeMilliseconds();
 
                 // Không tạo VA cho đơn đã hủy.
                 if (donHang.TrangThai == "DaHuy")
