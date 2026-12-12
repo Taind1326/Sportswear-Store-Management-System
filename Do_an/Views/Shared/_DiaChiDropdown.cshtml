@@ -1,0 +1,95 @@
+﻿
+@model Do_an.ViewModels.DatHangViewModel
+
+<div id="sportixDiaChiPicker"
+     data-api-tinh="@Url.Content("~/api/diachi/tinh-thanh")"
+     data-api-phuong-xa="@Url.Content("~/api/diachi/phuong-xa/")">
+
+    <div class="mb-3 position-relative">
+
+        <label for="TinhThanh" class="form-label">
+            Tỉnh / Thành phố
+        </label>
+
+        <input type="text"
+               id="TinhThanh"
+               name="TinhThanh"
+               class="form-control"
+               value="@Model.TinhThanh"
+               placeholder="Nhập để tìm tỉnh/thành..."
+               autocomplete="off"
+               required />
+
+        <div id="DanhSachTinhThanh"
+             class="list-group diachi-options">
+        </div>
+
+        <div id="LoiTinhThanh"
+             class="invalid-feedback">
+            Vui lòng chọn tỉnh/thành từ danh sách.
+        </div>
+
+    </div>
+
+
+    <div class="mb-3 position-relative">
+
+        <label for="PhuongXa" class="form-label">
+            Phường / Xã / Đặc khu
+        </label>
+
+        <input type="text"
+               id="PhuongXa"
+               name="PhuongXa"
+               class="form-control"
+               value="@Model.PhuongXa"
+               placeholder="Vui lòng chọn tỉnh/thành trước"
+               autocomplete="off"
+               disabled
+               required />
+
+        <div id="DanhSachPhuongXa"
+             class="list-group diachi-options">
+        </div>
+
+        <div id="LoiPhuongXa"
+             class="invalid-feedback">
+            Vui lòng chọn phường/xã từ danh sách.
+        </div>
+
+    </div>
+
+    <small class="text-secondary">
+        Nguồn dữ liệu: Địa Chỉ Việt, giấy phép CC BY 4.0.
+    </small>
+
+</div>
+
+<style>
+    .diachi-options {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        z-index: 1050;
+        max-height: 260px;
+        overflow-y: auto;
+        background: #fff;
+        box-shadow: 0 5px 18px rgba(0,0,0,.12);
+    }
+
+        .diachi-options.diachi-open {
+            display: block;
+        }
+
+        .diachi-options .list-group-item {
+            cursor: pointer;
+            text-align: left;
+            white-space: normal;
+        }
+
+            .diachi-options .list-group-item:hover {
+                background: #f5f5f5;
+            }
+</style>

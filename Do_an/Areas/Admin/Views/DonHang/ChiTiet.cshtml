@@ -1,17 +1,60 @@
+
 @model Do_an.ViewModels.ChiTietDonHangViewModel
 @using System.Linq
 @using Do_an.Services
 
 @{
     var d = Model.Don;
+
     ViewBag.Title = "Đơn hàng #" + d.MaDonHang;
+
     string tiepTheo = TrangThaiDonHang.TiepTheo(d.TrangThai);
-    string nhanNut = d.TrangThai == TrangThaiDonHang.ChoXacNhan ? "Xác nhận đơn"
-                   : d.TrangThai == TrangThaiDonHang.DaXacNhan ? "Chuyển sang đang giao"
-                   : d.TrangThai == TrangThaiDonHang.DangGiao ? "Xác nhận đã giao" : "";
+
+    string nhanNut =
+        d.TrangThai == TrangThaiDonHang.ChoXacNhan ? "Xác nhận đơn"
+        : d.TrangThai == TrangThaiDonHang.DaXacNhan ? "Chuyển sang đang giao"
+        : d.TrangThai == TrangThaiDonHang.DangGiao ? "Xác nhận đã giao"
+        : "";
+
+    var thanhToanChinh = Model.ThanhToans
+        .OrderByDescending(x => x.MaThanhToan)
+        .FirstOrDefault();
+
     var codCho = Model.ThanhToans.FirstOrDefault(x =>
         x.PhuongThuc == TrangThaiThanhToan.PhuongThucCod &&
         x.TrangThai == TrangThaiThanhToan.ChuaThanhToan);
+
+    var choHoanTien = Model.ThanhToans.FirstOrDefault(x =>
+        x.TrangThai == TrangThaiThanhToan.ChoHoanTien);
+
+    bool daCoThongTinHoanTien =
+        choHoanTien != null &&
+        !string.IsNullOrWhiteSpace(choHoanTien.NganHangHoanTien) &&
+        !string.IsNullOrWhiteSpace(choHoanTien.SoTaiKhoanHoanTien) &&
+        !string.IsNullOrWhiteSpace(choHoanTien.ChuTaiKhoanHoanTien);
+
+    bool duocTiepTuc =
+        tiepTheo != null &&
+        thanhToanChinh != null &&
+        (
+            (
+                thanhToanChinh.PhuongThuc == TrangThaiThanhToan.PhuongThucCod &&
+                (
+                    thanhToanChinh.TrangThai == TrangThaiThanhToan.ChuaThanhToan ||
+                    thanhToanChinh.TrangThai == TrangThaiThanhToan.DaThanhToan
+                )
+            )
+            ||
+            (
+                thanhToanChinh.PhuongThuc == TrangThaiThanhToan.PhuongThucChuyenKhoan &&
+                thanhToanChinh.TrangThai == TrangThaiThanhToan.DaThanhToan
+            )
+        );
+
+    bool canXacNhanHoanTien =
+        choHoanTien != null &&
+        d.TrangThai == TrangThaiDonHang.DaHuy &&
+        daCoThongTinHoanTien;
 }
 
 <div class="product-page-heading">
@@ -19,125 +62,570 @@
         <h1>Đơn hàng #@d.MaDonHang</h1>
         <p>Đặt lúc @d.NgayDat.ToString("dd/MM/yyyy HH:mm")</p>
     </div>
-    <a href="@Url.Action("Index", "DonHang", new { area = "Admin" })" class="btn btn-outline-secondary">Quay lại</a>
+
+    <a href="@Url.Action("Index", "DonHang", new { area = "Admin" })"
+       class="btn btn-outline-secondary">
+        Quay lại
+    </a>
 </div>
 
 @if (TempData["ThanhCong"] != null)
 {
-    <div class="alert alert-success" role="alert">@TempData["ThanhCong"]</div>
+    <div class="alert alert-success" role="alert">
+        @TempData["ThanhCong"]
+    </div>
 }
+
 @if (TempData["Loi"] != null)
 {
-    <div class="alert alert-danger" role="alert">@TempData["Loi"]</div>
+    <div class="alert alert-danger" role="alert">
+        @TempData["Loi"]
+    </div>
 }
 
 <div class="row g-3">
+
     <div class="col-12 col-lg-8">
+
+        <!-- THONG TIN SAN PHAM -->
+
         <div class="product-panel mb-3">
+
             <h2 class="h5 mb-3">Sản phẩm</h2>
+
             <div class="table-responsive">
                 <table class="table align-middle">
                     <thead>
-                        <tr><th>Sản phẩm</th><th>Size / Màu</th><th class="text-end">SL</th><th class="text-end">Đơn giá</th><th class="text-end">Thành tiền</th></tr>
+                        <tr>
+                            <th>Sản phẩm</th>
+                            <th>Size / Màu</th>
+                            <th class="text-end">SL</th>
+                            <th class="text-end">Đơn giá</th>
+                            <th class="text-end">Thành tiền</th>
+                        </tr>
                     </thead>
+
                     <tbody>
                         @foreach (var x in Model.Dong)
                         {
                             <tr>
-                                <td>@x.TenSanPham<br /><small class="text-secondary">@x.SKU</small></td>
-                                <td>@x.KichThuoc / @x.MauSac</td>
-                                <td class="text-end">@x.SoLuong</td>
-                                <td class="text-end">@x.DonGia.ToString("N0")đ</td>
-                                <td class="text-end">@((x.ThanhTien ?? x.DonGia * x.SoLuong).ToString("N0"))đ</td>
+                                <td>
+                                    @x.TenSanPham
+                                    <br />
+                                    <small class="text-secondary">
+                                        @x.SKU
+                                    </small>
+                                </td>
+
+                                <td>
+                                    @x.KichThuoc / @x.MauSac
+                                </td>
+
+                                <td class="text-end">
+                                    @x.SoLuong
+                                </td>
+
+                                <td class="text-end">
+                                    @x.DonGia.ToString("N0")đ
+                                </td>
+
+                                <td class="text-end">
+                                    @((x.ThanhTien ?? x.DonGia * x.SoLuong).ToString("N0"))đ
+                                </td>
                             </tr>
                         }
                     </tbody>
                 </table>
             </div>
+
             <dl class="row mb-0">
-                <dt class="col-6">Tiền hàng</dt><dd class="col-6 text-end">@d.TienHang.ToString("N0")đ</dd>
-                <dt class="col-6">Giảm giá @(string.IsNullOrEmpty(d.MaCodeDaDung) ? "" : "(" + d.MaCodeDaDung + ")")</dt><dd class="col-6 text-end">-@d.TienGiam.ToString("N0")đ</dd>
-                <dt class="col-6">Phí vận chuyển</dt><dd class="col-6 text-end">@d.PhiVanChuyen.ToString("N0")đ</dd>
-                <dt class="col-6">Tổng thanh toán</dt><dd class="col-6 text-end fw-bold">@((d.TongTien ?? 0).ToString("N0"))đ</dd>
+
+                <dt class="col-6">Tiền hàng</dt>
+
+                <dd class="col-6 text-end">
+                    @d.TienHang.ToString("N0")đ
+                </dd>
+
+                <dt class="col-6">
+                    Giảm giá @(string.IsNullOrEmpty(d.MaCodeDaDung)
+                        ? ""
+                        : "(" + d.MaCodeDaDung + ")")
+                </dt>
+
+                <dd class="col-6 text-end">
+                    -@d.TienGiam.ToString("N0")đ
+                </dd>
+
+                <dt class="col-6">Phí vận chuyển</dt>
+
+                <dd class="col-6 text-end">
+                    @d.PhiVanChuyen.ToString("N0")đ
+                </dd>
+
+                <dt class="col-6">Tổng thanh toán</dt>
+
+                <dd class="col-6 text-end fw-bold">
+                    @((d.TongTien ?? 0).ToString("N0"))đ
+                </dd>
+
             </dl>
         </div>
 
+
+        <!-- THONG TIN THANH TOAN -->
+
         <div class="product-panel">
+
             <h2 class="h5 mb-3">Thanh toán</h2>
+
             @if (Model.ThanhToans.Count == 0)
             {
-                <p class="text-secondary mb-0">Chưa có bản ghi thanh toán.</p>
-            }
-            @foreach (var t in Model.ThanhToans)
-            {
-                <p class="mb-1">
-                    @t.PhuongThuc · @t.SoTien.ToString("N0")đ ·
-                    <span class="badge bg-light text-dark">@TrangThaiThanhToan.Ten(t.TrangThai)</span>
-                    @if (t.NgayHoanTien.HasValue)
-                    {
-                        <small class="text-secondary">hoàn lúc @t.NgayHoanTien.Value.ToString("dd/MM/yyyy HH:mm")</small>
-                    }
+                <p class="text-secondary mb-0">
+                    Chưa có bản ghi thanh toán.
                 </p>
             }
+
+            @foreach (var t in Model.ThanhToans)
+            {
+                <div class="border-bottom pb-3 mb-3">
+
+                    <p class="mb-1">
+                        <strong>Phương thức:</strong>
+                        @t.PhuongThuc
+                    </p>
+
+                    <p class="mb-1">
+                        <strong>Số tiền:</strong>
+                        @t.SoTien.ToString("N0")đ
+                    </p>
+
+                    <p class="mb-1">
+                        <strong>Trạng thái:</strong>
+
+                        <span class="badge bg-light text-dark">
+                            @TrangThaiThanhToan.Ten(t.TrangThai)
+                        </span>
+                    </p>
+
+                    @if (t.NgayThanhToan.HasValue)
+                    {
+                        <p class="mb-1 text-secondary small">
+                            Thanh toán lúc:
+                            @t.NgayThanhToan.Value.ToString("dd/MM/yyyy HH:mm")
+                        </p>
+                    }
+
+                    @if (t.TrangThai == TrangThaiThanhToan.ChoHoanTien)
+                    {
+                        <div class="alert alert-warning mt-2 mb-0">
+                            Đơn đã hủy và khoản tiền đã được ghi nhận.
+                            Đang chờ Admin thực hiện hoàn tiền thực tế.
+                        </div>
+                    }
+
+                    @if (t.TrangThai == TrangThaiThanhToan.DaHoanTien)
+                    {
+                        <div class="alert alert-success mt-2 mb-0">
+                            Khoản thanh toán đã được hoàn tiền.
+
+                            @if (t.NgayHoanTien.HasValue)
+                            {
+                                <div class="small mt-1">
+                                    Hoàn lúc:
+                                    @t.NgayHoanTien.Value.ToString("dd/MM/yyyy HH:mm")
+                                </div>
+                            }
+                        </div>
+                    }
+
+                </div>
+            }
+
         </div>
     </div>
 
+
+    <!-- COT BEN PHAI -->
+
     <div class="col-12 col-lg-4">
+
         <div class="product-panel mb-3">
+
             <h2 class="h5 mb-3">Trạng thái</h2>
+
             <p>
-                <span class="badge @TrangThaiDonHang.LopBadge(d.TrangThai) fs-6">@TrangThaiDonHang.Ten(d.TrangThai)</span>
+                <span class="badge @TrangThaiDonHang.LopBadge(d.TrangThai) fs-6">
+                    @TrangThaiDonHang.Ten(d.TrangThai)
+                </span>
             </p>
 
             @if (d.TrangThai == TrangThaiDonHang.DaHuy)
             {
-                <p class="mb-0"><strong>Lý do hủy:</strong> @d.LyDoHuy</p>
+                <p class="mb-0">
+                    <strong>Lý do hủy:</strong>
+                    @d.LyDoHuy
+                </p>
             }
 
-            @if (tiepTheo != null)
+
+            <!-- CAP NHAT BUOC DON HANG -->
+
+            @if (tiepTheo != null && duocTiepTuc)
             {
-                using (Html.BeginForm("CapNhatTrangThai", "DonHang", new { area = "Admin" }, FormMethod.Post, new { @class = "mb-2" }))
-                {
+                <form action="@Url.Action("CapNhatTrangThai", "DonHang", new { area = "Admin" })"
+                      method="post"
+                      class="mb-2">
+
                     @Html.AntiForgeryToken()
-                    <input type="hidden" name="id" value="@d.MaDonHang" />
-                    <input type="hidden" name="trangThaiHienTai" value="@d.TrangThai" />
-                    <button type="submit" class="btn btn-primary w-100">@nhanNut</button>
-                }
+
+                    <input type="hidden"
+                           name="id"
+                           value="@d.MaDonHang" />
+
+                    <input type="hidden"
+                           name="trangThaiHienTai"
+                           value="@d.TrangThai" />
+
+                    <button type="submit"
+                            class="btn btn-primary w-100">
+                        @nhanNut
+                    </button>
+                </form>
             }
+            else if (tiepTheo != null && thanhToanChinh == null)
+            {
+                <div class="alert alert-warning small">
+                    Không thể xử lý đơn vì chưa có bản ghi thanh toán.
+                </div>
+            }
+            else if (
+                tiepTheo != null &&
+                thanhToanChinh != null &&
+                thanhToanChinh.PhuongThuc == TrangThaiThanhToan.PhuongThucChuyenKhoan &&
+                thanhToanChinh.TrangThai != TrangThaiThanhToan.DaThanhToan)
+            {
+                <div class="alert alert-warning small">
+                    Chưa thể xác nhận hoặc giao đơn.
+                    Chỉ tiếp tục sau khi SePay xác nhận đã nhận đủ tiền.
+                </div>
+            }
+
+
+            <!-- XAC NHAN THU TIEN COD -->
 
             @if (codCho != null && d.TrangThai == TrangThaiDonHang.DaGiao)
             {
-                using (Html.BeginForm("XacNhanThuTien", "DonHang", new { area = "Admin" }, FormMethod.Post, new { @class = "mb-2" }))
-                {
+                <form action="@Url.Action("XacNhanThuTien", "DonHang", new { area = "Admin" })"
+                      method="post"
+                      class="mb-2">
+
                     @Html.AntiForgeryToken()
-                    <input type="hidden" name="id" value="@d.MaDonHang" />
-                    <button type="submit" class="btn btn-success w-100">Xác nhận đã thu tiền COD</button>
+
+                    <input type="hidden"
+                           name="id"
+                           value="@d.MaDonHang" />
+
+                    <button type="submit"
+                            class="btn btn-success w-100">
+                        Xác nhận đã thu tiền COD
+                    </button>
+                </form>
+            }
+
+
+            <!-- XAC NHAN HOAN TIEN -->
+
+            @if (choHoanTien != null &&
+                 d.TrangThai == TrangThaiDonHang.DaHuy)
+            {
+                <div class="alert alert-warning mt-3 small">
+
+                    <strong>Đơn hàng đang chờ hoàn tiền</strong>
+
+                    <p class="mb-0 mt-1">
+                        Admin cần thực hiện chuyển khoản hoàn trả thực tế
+                        trước khi xác nhận trên hệ thống.
+                    </p>
+
+                </div>
+
+                if (daCoThongTinHoanTien)
+                {
+                    <div class="border rounded p-3 mb-3">
+
+                        <p class="mb-3 fw-semibold">
+                            Thông tin nhận hoàn tiền của khách
+                        </p>
+
+                        <p class="mb-2">
+                            <strong>Ngân hàng:</strong>
+                            @choHoanTien.NganHangHoanTien
+                        </p>
+
+                        <p class="mb-2">
+                            <strong>Số tài khoản:</strong>
+                            @choHoanTien.SoTaiKhoanHoanTien
+                        </p>
+
+                        <p class="mb-2">
+                            <strong>Chủ tài khoản:</strong>
+                            @choHoanTien.ChuTaiKhoanHoanTien
+                        </p>
+
+                        <p class="mb-0">
+                            <strong>Số tiền cần hoàn:</strong>
+
+                            <span class="text-danger fw-bold">
+                                @choHoanTien.SoTien.ToString("N0")đ
+                            </span>
+                        </p>
+
+                    </div>
+
+                    <form id="formXacNhanHoanTien"
+                          action="@Url.Action("XacNhanHoanTien", "DonHang", new { area = "Admin" })"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden"
+                               name="id"
+                               value="@d.MaDonHang" />
+
+                        <label for="maGiaoDichHoanTien"
+                               class="form-label">
+                            Mã giao dịch hoàn tiền thực tế
+                        </label>
+
+                        <input id="maGiaoDichHoanTien"
+                               name="maGiaoDichHoanTien"
+                               type="text"
+                               class="form-control mb-2"
+                               maxlength="100"
+                               placeholder="Nhập mã giao dịch ngân hàng"
+                               autocomplete="off"
+                               required />
+
+                        <button type="submit"
+                                class="btn btn-success w-100">
+
+                            <i class="bi bi-check-circle me-1"></i>
+                            Xác nhận đã hoàn tiền
+
+                        </button>
+
+                    </form>
+                }
+                else
+                {
+                    <div class="alert alert-danger small">
+                        Chưa có thông tin tài khoản nhận hoàn tiền
+                        do khách hàng cung cấp.
+                        Chưa thể xác nhận hoàn tiền.
+                    </div>
                 }
             }
 
-            @if (TrangThaiDonHang.ChoPhepHuy(d.TrangThai))
-            {
-                using (Html.BeginForm("Huy", "DonHang", new { area = "Admin" }, FormMethod.Post,
-                    new { onsubmit = "return confirm('Hủy đơn này? Tồn kho và lượt dùng mã sẽ được hoàn lại.');" }))
-                {
-                    @Html.AntiForgeryToken()
-                    <input type="hidden" name="id" value="@d.MaDonHang" />
-                    <label for="lyDo" class="form-label mt-2">Lý do hủy</label>
-                    <textarea id="lyDo" name="lyDo" class="form-control mb-2" rows="3" maxlength="500" required></textarea>
-                    <button type="submit" class="btn btn-outline-danger w-100">Hủy đơn</button>
-                }
-            }
         </div>
+
+
+        <!-- THONG TIN GIAO HANG -->
 
         <div class="product-panel">
+
             <h2 class="h5 mb-3">Giao hàng</h2>
-            <p class="mb-1 fw-semibold">@d.HoTenNguoiNhan</p>
-            <p class="mb-1">@d.SoDienThoai</p>
-            <p class="mb-1">@d.DiaChiCuThe, @d.PhuongXa, @d.TinhThanh</p>
+
+            <p class="mb-1 fw-semibold">
+                @d.HoTenNguoiNhan
+            </p>
+
+            <p class="mb-1">
+                @d.SoDienThoai
+            </p>
+
+            <p class="mb-1">
+                @d.DiaChiCuThe, @d.PhuongXa, @d.TinhThanh
+            </p>
+
             @if (!string.IsNullOrWhiteSpace(d.GhiChu))
             {
-                <p class="mb-0 text-secondary">Ghi chú: @d.GhiChu</p>
+                <p class="mb-0 text-secondary">
+                    Ghi chú: @d.GhiChu
+                </p>
             }
+
         </div>
+
     </div>
 </div>
+
+
+<!-- MODAL XAC NHAN HOAN TIEN -->
+
+@if (canXacNhanHoanTien)
+{
+    <div class="modal fade"
+         id="sportixRefundConfirmModal"
+         tabindex="-1"
+         aria-labelledby="sportixRefundConfirmTitle"
+         aria-hidden="true">
+
+        <div class="modal-dialog modal-dialog-centered">
+
+            <div class="modal-content border-0 shadow">
+
+                <div class="modal-header">
+
+                    <h5 class="modal-title fw-bold"
+                        id="sportixRefundConfirmTitle">
+                        Xác nhận hoàn tiền
+                    </h5>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Đóng">
+                    </button>
+
+                </div>
+
+                <div class="modal-body">
+
+                    <div class="text-center mb-3">
+                        <i class="bi bi-exclamation-circle text-warning"
+                           style="font-size: 42px;"></i>
+                    </div>
+
+                    <h6 class="text-center fw-bold">
+                        Bạn đã chuyển tiền hoàn trả thật cho khách?
+                    </h6>
+
+                    <p class="text-secondary text-center mb-0">
+                        Chỉ xác nhận khi giao dịch chuyển khoản hoàn tiền
+                        đã thực hiện thành công và bạn đã kiểm tra mã
+                        giao dịch ngân hàng.
+                    </p>
+
+                    <div class="alert alert-warning mt-3 mb-0 small">
+                        Sau khi xác nhận, trạng thái thanh toán sẽ chuyển
+                        thành Đã hoàn tiền.
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="btn btn-outline-secondary"
+                            data-bs-dismiss="modal">
+                        Kiểm tra lại
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-success"
+                            id="btnXacNhanHoanTien">
+
+                        <i class="bi bi-check-circle me-1"></i>
+                        Đúng, xác nhận đã hoàn tiền
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+}
+
+
+@section Scripts {
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            var form = document.getElementById("formXacNhanHoanTien");
+            var input = document.getElementById("maGiaoDichHoanTien");
+            var modalElement = document.getElementById("sportixRefundConfirmModal");
+            var buttonConfirm = document.getElementById("btnXacNhanHoanTien");
+
+            if (!form || !input || !modalElement || !buttonConfirm) {
+                return;
+            }
+
+            if (typeof bootstrap === "undefined" ||
+                !bootstrap.Modal) {
+                console.error("Bootstrap Modal chưa được tải.");
+                return;
+            }
+
+            var modal = bootstrap.Modal.getOrCreateInstance(modalElement);
+
+            // Thông báo lỗi tiếng Việt khi thiếu mã giao dịch.
+            input.addEventListener("invalid", function () {
+                if (!input.value.trim()) {
+                    input.setCustomValidity(
+                        "Vui lòng nhập mã giao dịch ngân hàng."
+                    );
+                }
+            });
+
+            input.addEventListener("input", function () {
+                input.setCustomValidity("");
+            });
+
+            // Kiểm tra dữ liệu rồi mới mở modal.
+            form.addEventListener("submit", function (event) {
+
+                if (!form.checkValidity()) {
+                    event.preventDefault();
+                    form.reportValidity();
+                    return;
+                }
+
+                event.preventDefault();
+
+                modal.show();
+            });
+
+            // Chỉ gửi form sau khi Admin xác nhận.
+            buttonConfirm.addEventListener("click", function () {
+
+                if (!input.value.trim()) {
+                    modal.hide();
+
+                    input.setCustomValidity(
+                        "Vui lòng nhập mã giao dịch ngân hàng."
+                    );
+
+                    input.reportValidity();
+
+                    return;
+                }
+
+                input.setCustomValidity("");
+
+                buttonConfirm.disabled = true;
+
+                buttonConfirm.innerHTML =
+                    '<span class="spinner-border spinner-border-sm me-1"></span>' +
+                    'Đang xác nhận...';
+
+                form.submit();
+            });
+
+            // Khôi phục nút nếu Admin đóng modal.
+            modalElement.addEventListener("hidden.bs.modal", function () {
+
+                buttonConfirm.disabled = false;
+
+                buttonConfirm.innerHTML =
+                    '<i class="bi bi-check-circle me-1"></i>' +
+                    'Đúng, xác nhận đã hoàn tiền';
+            });
+
+        });
+    </script>
+
+}

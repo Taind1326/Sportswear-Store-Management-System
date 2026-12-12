@@ -1,5 +1,5 @@
-﻿
-@model Do_an.Models.ThanhToan
+﻿@model Do_an.Models.ThanhToan
+@using Do_an.Services
 
 @{
     ViewBag.Title = "Thanh toán SePay";
@@ -14,6 +14,7 @@
 
     string kiemTraUrl = ViewBag.KiemTraUrl as string;
     string thanhCongUrl = ViewBag.ThanhCongUrl as string;
+    string chiTietUrl = ViewBag.ChiTietUrl as string;
 
     string paymentExpiresAtMs = Convert.ToString(
         ViewBag.PaymentExpiresAtMs,
@@ -22,41 +23,94 @@
 }
 
 <div class="sportix-shopping container py-5">
+
     <div class="payment-panel mx-auto">
+
         <div class="card shadow-sm">
 
             <div class="card-header text-center shopping-payment-header text-white p-4">
-                <h3 class="fw-bold mb-1">THANH TOÁN SEPAY</h3>
+
+                <h3 class="fw-bold mb-1">
+                    THANH TOÁN SEPAY
+                </h3>
+
                 <div>Đơn hàng #@Model.MaDonHang</div>
+
             </div>
 
             <div class="card-body text-center p-4">
 
-                @if (Model.TrangThai == "DaThanhToan")
+                @if (Model.TrangThai == TrangThaiThanhToan.DaThanhToan)
                 {
                     <div class="alert alert-success">
                         <h4>Thanh toán thành công!</h4>
                         Hệ thống đã nhận được tiền của bạn.
                     </div>
 
-                    <a href="@Url.Action("ThanhCong", "DonHang", new { id = Model.MaDonHang })"
+                    <a href="@Url.Action(
+                        "ThanhCong",
+                        "DonHang",
+                        new { id = Model.MaDonHang }
+                    )"
                        class="btn btn-primary">
                         Xem đơn hàng
+                    </a>
+                }
+                else if (Model.TrangThai == TrangThaiThanhToan.ChoHoanTien)
+                {
+                    <div class="alert alert-warning" role="alert">
+
+                        <h4>
+                            Đơn hàng đã hủy – đang chờ hoàn tiền
+                        </h4>
+
+                        SePay đã ghi nhận khoản tiền.
+                        SPORTIX cần thực hiện hoàn trả thực tế cho bạn.
+                        Vui lòng không chuyển khoản thêm.
+
+                    </div>
+
+                    <a href="@(string.IsNullOrWhiteSpace(chiTietUrl)
+                        ? Url.Action("LichSu", "DonHang")
+                        : chiTietUrl)"
+                       class="btn btn-primary">
+                        Xem chi tiết đơn hàng
+                    </a>
+                }
+                else if (Model.TrangThai == TrangThaiThanhToan.DaHoanTien)
+                {
+                    <div class="alert alert-success" role="alert">
+
+                        <h4>Khoản thanh toán đã được hoàn tiền</h4>
+
+                        Vui lòng kiểm tra tài khoản ngân hàng nhận tiền.
+
+                    </div>
+
+                    <a href="@(string.IsNullOrWhiteSpace(chiTietUrl)
+                        ? Url.Action("LichSu", "DonHang")
+                        : chiTietUrl)"
+                       class="btn btn-primary">
+                        Xem chi tiết đơn hàng
                     </a>
                 }
                 else if (string.IsNullOrWhiteSpace(qrUrl))
                 {
                     <div class="shopping-action-error" role="alert">
-                        <h5>Không thể tạo mã QR thanh toán</h5>
+
+                        <h5>Không thể hiển thị mã QR thanh toán</h5>
 
                         @(string.IsNullOrWhiteSpace(loiSePay)
                             ? "Vui lòng thử tải lại trang hoặc liên hệ quản trị viên."
                             : loiSePay)
+
                     </div>
 
-                    <a href="@Url.Action("LichSu", "DonHang")"
+                    <a href="@(string.IsNullOrWhiteSpace(chiTietUrl)
+                        ? Url.Action("LichSu", "DonHang")
+                        : chiTietUrl)"
                        class="btn btn-outline-primary">
-                        Quay lại đơn hàng
+                        Quay lại chi tiết đơn hàng
                     </a>
                 }
                 else
@@ -105,6 +159,7 @@
 
                         <div class="d-flex justify-content-between align-items-center">
                             <span>Mã đơn hàng</span>
+
                             <strong id="maChuyenKhoan">
                                 @Model.MaThamChieu
                             </strong>
@@ -117,6 +172,7 @@
                                 <strong>@expiredAt</strong>
                             </div>
                         }
+
                     </div>
 
                     <button type="button"
@@ -130,21 +186,23 @@
                        aria-live="polite">
                     </p>
 
-                    <!-- TRANG THAI THANH TOAN -->
                     <div id="trangThaiThanhToan"
                          data-status-url="@kiemTraUrl"
                          data-success-url="@thanhCongUrl"
+                         data-detail-url="@chiTietUrl"
                          class="shopping-payment-status mt-4"
                          aria-live="polite">
+
                         Đang chờ SePay xác nhận giao dịch...
+
                     </div>
 
-                    <!-- DONG HO DEM NGUOC: CHI KHAI BAO MOT LAN -->
                     <div id="demNguocThanhToan"
                          class="alert alert-warning mt-3"
                          data-expire-at-ms="@paymentExpiresAtMs">
 
                         <div class="d-flex justify-content-between align-items-center">
+
                             <span class="fw-semibold">
                                 Thời gian còn lại
                             </span>
@@ -154,14 +212,17 @@
                                     style="font-variant-numeric: tabular-nums;">
                                 05:00
                             </strong>
+
                         </div>
 
                         <div id="thongBaoHetHan"
                              class="mt-2"
                              hidden>
+
                             Đã hết 5 phút chờ thanh toán.
                             Nếu bạn đã chuyển khoản, vui lòng chờ hệ thống xác nhận.
                             Không chuyển khoản thêm lần nữa.
+
                         </div>
                     </div>
 
@@ -177,9 +238,10 @@
 </div>
 
 @section Styles {
-    <link href="@Url.Content("~/Content/mua-sam.css")" rel="stylesheet" />
+    <link href="@Url.Content("~/Content/mua-sam.css")"
+          rel="stylesheet" />
 }
 
 @section Scripts {
-    <script src="@Url.Content("~/Scripts/thanh-toan.js")?v=6"></script>
+    <script src="@Url.Content("~/Scripts/thanh-toan.js")?v=7"></script>
 }

@@ -6,8 +6,6 @@
     ViewBag.Title = "Đặt hàng";
 }
 
-
-
 <div class="checkout-container sportix-shopping">
 
     <h2 class="checkout-title">THÔNG TIN ĐẶT HÀNG</h2>
@@ -16,7 +14,11 @@
         "DatHang",
         "DonHang",
         FormMethod.Post,
-        new { id = "formDatHang", novalidate = "novalidate" }))
+        new
+        {
+            id = "formDatHang",
+            novalidate = "novalidate"
+        }))
     {
         @Html.AntiForgeryToken()
 
@@ -24,12 +26,18 @@
 
             <div>
 
+                <!-- THONG TIN NGUOI NHAN -->
+
                 <div class="checkout-card">
 
                     <h3>Thông tin người nhận</h3>
 
                     <div class="checkout-form-group">
-                        @Html.LabelFor(m => m.HoTenNguoiNhan, "Họ tên người nhận")
+
+                        @Html.LabelFor(
+                                 m => m.HoTenNguoiNhan,
+                                 "Họ tên người nhận"
+                             )
 
                         @Html.TextBoxFor(
                                  m => m.HoTenNguoiNhan,
@@ -38,17 +46,26 @@
                                      @class = "form-control",
                                      placeholder = "Nhập họ tên người nhận",
                                      maxlength = "100",
-                                     data_msg_maxlength = "Thông tin không được vượt quá 100 ký tự."
-                                 })
+                                     required = "required",
+                                     data_msg_maxlength =
+                                         "Thông tin không được vượt quá 100 ký tự."
+                                 }
+                             )
 
                         @Html.ValidationMessageFor(
                                  m => m.HoTenNguoiNhan,
                                  "",
-                                 new { @class = "checkout-validation" })
+                                 new { @class = "checkout-validation" }
+                             )
+
                     </div>
 
                     <div class="checkout-form-group">
-                        @Html.LabelFor(m => m.SoDienThoai, "Số điện thoại")
+
+                        @Html.LabelFor(
+                                 m => m.SoDienThoai,
+                                 "Số điện thoại"
+                             )
 
                         @Html.TextBoxFor(
                                  m => m.SoDienThoai,
@@ -58,55 +75,120 @@
                                      type = "tel",
                                      placeholder = "Nhập số điện thoại",
                                      maxlength = "20",
-                                     data_msg_maxlength = "Số điện thoại không được vượt quá 20 ký tự."
-                                 })
+                                     required = "required",
+                                     data_msg_maxlength =
+                                         "Số điện thoại không được vượt quá 20 ký tự."
+                                 }
+                             )
 
                         @Html.ValidationMessageFor(
                                  m => m.SoDienThoai,
                                  "",
-                                 new { @class = "checkout-validation" })
+                                 new { @class = "checkout-validation" }
+                             )
+
                     </div>
 
-                    <div class="checkout-form-group">
-                        @Html.LabelFor(m => m.TinhThanh, "Tỉnh / thành phố")
+
+                    <!-- TINH THANH -->
+
+                    <div class="checkout-form-group diachi-form-group">
+
+                        @Html.LabelFor(
+                                 m => m.TinhThanh,
+                                 "Tỉnh / Thành phố"
+                             )
 
                         @Html.TextBoxFor(
                                  m => m.TinhThanh,
                                  new
                                  {
                                      @class = "form-control",
-                                     placeholder = "Nhập tỉnh / thành phố",
+                                     id = "TinhThanh",
+                                     placeholder =
+                                         "Nhập để tìm tỉnh / thành phố...",
                                      maxlength = "100",
-                                     data_msg_maxlength = "Thông tin không được vượt quá 100 ký tự."
-                                 })
+                                     autocomplete = "off",
+                                     required = "required",
+                                     role = "combobox",
+                                     aria_autocomplete = "list",
+                                     aria_expanded = "false",
+                                     aria_controls = "DanhSachTinhThanh"
+                                 }
+                             )
+
+                        <div id="DanhSachTinhThanh"
+                             class="list-group diachi-dropdown"
+                             role="listbox">
+                        </div>
 
                         @Html.ValidationMessageFor(
                                  m => m.TinhThanh,
                                  "",
-                                 new { @class = "checkout-validation" })
+                                 new { @class = "checkout-validation" }
+                             )
+
+                        <small class="checkout-muted">
+                            Nhập tên hoặc chọn tỉnh/thành trong danh sách.
+                        </small>
+
                     </div>
 
-                    <div class="checkout-form-group">
-                        @Html.LabelFor(m => m.PhuongXa, "Phường / xã")
+
+                    <!-- PHUONG XA -->
+
+                    <div class="checkout-form-group diachi-form-group">
+
+                        @Html.LabelFor(
+                                 m => m.PhuongXa,
+                                 "Phường / Xã / Đặc khu"
+                             )
 
                         @Html.TextBoxFor(
                                  m => m.PhuongXa,
                                  new
                                  {
                                      @class = "form-control",
-                                     placeholder = "Nhập phường / xã",
+                                     id = "PhuongXa",
+                                     placeholder =
+                                         "Vui lòng chọn tỉnh/thành trước",
                                      maxlength = "100",
-                                     data_msg_maxlength = "Thông tin không được vượt quá 100 ký tự."
-                                 })
+                                     autocomplete = "off",
+                                     required = "required",
+                                     disabled = "disabled",
+                                     role = "combobox",
+                                     aria_autocomplete = "list",
+                                     aria_expanded = "false",
+                                     aria_controls = "DanhSachPhuongXa"
+                                 }
+                             )
+
+                        <div id="DanhSachPhuongXa"
+                             class="list-group diachi-dropdown"
+                             role="listbox">
+                        </div>
 
                         @Html.ValidationMessageFor(
                                  m => m.PhuongXa,
                                  "",
-                                 new { @class = "checkout-validation" })
+                                 new { @class = "checkout-validation" }
+                             )
+
+                        <small class="checkout-muted">
+                            Chọn tỉnh/thành trước để tải danh sách phường/xã.
+                        </small>
+
                     </div>
 
+
+                    <!-- DIA CHI CU THE -->
+
                     <div class="checkout-form-group">
-                        @Html.LabelFor(m => m.DiaChiCuThe, "Địa chỉ cụ thể")
+
+                        @Html.LabelFor(
+                                 m => m.DiaChiCuThe,
+                                 "Địa chỉ cụ thể"
+                             )
 
                         @Html.TextBoxFor(
                                  m => m.DiaChiCuThe,
@@ -115,17 +197,29 @@
                                      @class = "form-control",
                                      placeholder = "Số nhà, tên đường...",
                                      maxlength = "255",
-                                     data_msg_maxlength = "Địa chỉ không được vượt quá 255 ký tự."
-                                 })
+                                     required = "required",
+                                     data_msg_maxlength =
+                                         "Địa chỉ không được vượt quá 255 ký tự."
+                                 }
+                             )
 
                         @Html.ValidationMessageFor(
                                  m => m.DiaChiCuThe,
                                  "",
-                                 new { @class = "checkout-validation" })
+                                 new { @class = "checkout-validation" }
+                             )
+
                     </div>
 
+
+                    <!-- GHI CHU -->
+
                     <div class="checkout-form-group">
-                        @Html.LabelFor(m => m.GhiChu, "Ghi chú đơn hàng")
+
+                        @Html.LabelFor(
+                                 m => m.GhiChu,
+                                 "Ghi chú đơn hàng"
+                             )
 
                         @Html.TextAreaFor(
                                  m => m.GhiChu,
@@ -135,53 +229,77 @@
                                      rows = "3",
                                      placeholder = "Ghi chú cho người bán...",
                                      maxlength = "1000",
-                                     data_msg_maxlength = "Ghi chú không được vượt quá 1000 ký tự."
-                                 })
-                        @Html.ValidationMessageFor(m => m.GhiChu, "", new { @class = "checkout-validation" })
+                                     data_msg_maxlength =
+                                         "Ghi chú không được vượt quá 1000 ký tự."
+                                 }
+                             )
+
+                        @Html.ValidationMessageFor(
+                                 m => m.GhiChu,
+                                 "",
+                                 new { @class = "checkout-validation" }
+                             )
+
                     </div>
 
                 </div>
+
+
+                <!-- PHUONG THUC THANH TOAN -->
 
                 <div class="checkout-card">
 
                     <h3>Phương thức thanh toán</h3>
 
                     <label class="payment-choice">
+
                         @Html.RadioButtonFor(
                                  m => m.PhuongThucThanhToan,
                                  "COD",
-                                 new { id = "thanhToanCOD" })
+                                 new { id = "thanhToanCOD" }
+                             )
 
                         <span>
                             <strong>Thanh toán khi nhận hàng (COD)</strong>
+
                             <small class="checkout-muted">
                                 Thanh toán trực tiếp cho nhân viên giao hàng.
                             </small>
                         </span>
+
                     </label>
 
                     <label class="payment-choice">
+
                         @Html.RadioButtonFor(
                                  m => m.PhuongThucThanhToan,
                                  "ChuyenKhoan",
-                                 new { id = "thanhToanSePay" })
+                                 new { id = "thanhToanSePay" }
+                             )
 
                         <span>
                             <strong>Chuyển khoản ngân hàng qua SePay</strong>
+
                             <small class="checkout-muted">
-                                Quét mã QR và thanh toán. Hệ thống xác nhận qua webhook.
+                                Quét mã QR và thanh toán.
+                                Hệ thống xác nhận thanh toán tự động.
                             </small>
                         </span>
+
                     </label>
 
                     @Html.ValidationMessageFor(
                              m => m.PhuongThucThanhToan,
                              "",
-                             new { @class = "checkout-validation" })
+                             new { @class = "checkout-validation" }
+                         )
 
                 </div>
 
             </div>
+
+
+            <!-- COT DON HANG -->
 
             <div>
 
@@ -203,6 +321,7 @@
                                 }
 
                                 <div class="checkout-product-info">
+
                                     <strong>@item.TenSanPham</strong>
 
                                     <div class="checkout-muted">
@@ -212,6 +331,7 @@
                                     <div class="checkout-muted">
                                         Số lượng: @item.SoLuong
                                     </div>
+
                                 </div>
 
                                 <div class="checkout-price">
@@ -226,64 +346,111 @@
                         <p>Giỏ hàng đang trống.</p>
                     }
 
+
+                    <!-- MA GIAM GIA -->
+
                     <div class="checkout-form-group mt-3">
-                        @Html.LabelFor(m => m.MaCode, "Mã giảm giá")
+
+                        @Html.LabelFor(
+                                 m => m.MaCode,
+                                 "Mã giảm giá"
+                             )
 
                         @Html.TextBoxFor(
                                  m => m.MaCode,
                                  new
                                  {
                                      @class = "form-control",
-                                     placeholder = "Nhập mã giảm giá nếu có",
+                                     placeholder =
+                                         "Nhập mã giảm giá nếu có",
                                      maxlength = "30",
-                                     data_msg_maxlength = "Mã giảm giá không được vượt quá 30 ký tự."
-                                 })
+                                     data_msg_maxlength =
+                                         "Mã giảm giá không được vượt quá 30 ký tự."
+                                 }
+                             )
 
                         @Html.ValidationMessageFor(
                                  m => m.MaCode,
                                  "",
-                                 new { @class = "checkout-validation" })
+                                 new { @class = "checkout-validation" }
+                             )
 
                         <small class="checkout-muted">
                             Mã giảm giá được kiểm tra lại trên máy chủ khi đặt hàng.
                         </small>
+
                     </div>
+
 
                     <hr />
 
+
+                    <!-- TONG TIEN -->
+
                     <div class="d-flex justify-content-between mb-2">
+
                         <span>Tổng tiền hàng</span>
-                        <strong>@Model.TienHang.ToString("N0") đ</strong>
+
+                        <strong>
+                            @Model.TienHang.ToString("N0") đ
+                        </strong>
+
                     </div>
 
                     <div class="d-flex justify-content-between mb-2">
+
                         <span>Giảm giá</span>
-                        <strong>@Model.TienGiam.ToString("N0") đ</strong>
+
+                        <strong>
+                            @Model.TienGiam.ToString("N0") đ
+                        </strong>
+
                     </div>
 
                     <div class="d-flex justify-content-between mb-2">
+
                         <span>Phí vận chuyển</span>
-                        <strong>@Model.PhiVanChuyen.ToString("N0") đ</strong>
+
+                        <strong>
+                            @Model.PhiVanChuyen.ToString("N0") đ
+                        </strong>
+
                     </div>
 
                     <hr />
 
                     <div class="d-flex justify-content-between align-items-center mb-3">
-                        <span class="fw-bold">Tổng thanh toán</span>
+
+                        <span class="fw-bold">
+                            Tổng thanh toán
+                        </span>
+
                         <span class="checkout-total">
                             @Model.TongTien.ToString("N0") đ
                         </span>
+
                     </div>
 
                     <p class="checkout-muted">
                         Phí vận chuyển hiện tạm tính 0 đồng.
                     </p>
 
-                    <button type="submit" class="checkout-submit">
+
+                    <button type="submit"
+                            class="checkout-submit">
                         XÁC NHẬN ĐẶT HÀNG
                     </button>
-                    <div class="shopping-action-error" role="status" aria-live="polite">
-                        @Html.ValidationSummary(true, "", new { @class = "shopping-error-summary" })
+
+                    <div class="shopping-action-error"
+                         role="status"
+                         aria-live="polite">
+
+                        @Html.ValidationSummary(
+                                 true,
+                                 "",
+                                 new { @class = "shopping-error-summary" }
+                             )
+
                     </div>
 
                 </div>
@@ -295,10 +462,894 @@
 
 </div>
 
+
 @section Styles {
-    <link href="@Url.Content("~/Content/mua-sam.css")" rel="stylesheet" />
+
+    <link href="@Url.Content("~/Content/mua-sam.css")"
+          rel="stylesheet" />
+
+    <style>
+
+        .diachi-form-group {
+            position: relative;
+        }
+
+        .diachi-dropdown {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            z-index: 1100;
+            max-height: 280px;
+            overflow-y: auto;
+            background: #fff;
+            border: 1px solid #dee2e6;
+            border-radius: 0 0 8px 8px;
+            box-shadow: 0 5px 18px rgba(0, 0, 0, .12);
+        }
+
+            .diachi-dropdown.diachi-show {
+                display: block;
+            }
+
+            .diachi-dropdown .list-group-item {
+                cursor: pointer;
+                text-align: left;
+                white-space: normal;
+                border-left: 0;
+                border-right: 0;
+            }
+
+                .diachi-dropdown .list-group-item:hover,
+                .diachi-dropdown .list-group-item:focus {
+                    background-color: #f5f5f5;
+                }
+
+        .diachi-dropdown-message {
+            padding: 10px 12px;
+            color: #6c757d;
+            font-size: 14px;
+        }
+    </style>
+
 }
 
+
 @section Scripts {
+
     <script src="@Url.Content("~/Scripts/mua-sam.js")"></script>
+
+    <script>
+        (function () {
+
+            "use strict";
+
+            document.addEventListener("DOMContentLoaded", function () {
+
+                // =============================================
+                // CAC PHAN TU
+                // =============================================
+
+                var form = document.getElementById("formDatHang");
+
+                var inputTinh =
+                    document.getElementById("TinhThanh");
+
+                var inputXa =
+                    document.getElementById("PhuongXa");
+
+                var danhSachTinhElement =
+                    document.getElementById("DanhSachTinhThanh");
+
+                var danhSachXaElement =
+                    document.getElementById("DanhSachPhuongXa");
+
+                if (!form ||
+                    !inputTinh ||
+                    !inputXa ||
+                    !danhSachTinhElement ||
+                    !danhSachXaElement) {
+
+                    return;
+                }
+
+                var urlTinh =
+                    "@Url.Content("~/api/diachi/tinh-thanh")";
+
+                var urlPhuongXa =
+                    "@Url.Content("~/api/diachi/phuong-xa/")";
+
+
+                // =============================================
+                // DU LIEU VA CACHE
+                // =============================================
+
+                var danhSachTinh = [];
+
+                var danhSachXa = [];
+
+                var cacheXa = {};
+
+                var tinhDaChon = null;
+
+                var xaDaChon = null;
+
+                var dangTaiTinh = false;
+
+                var promiseTaiTinh = null;
+
+                var maLanTaiXa = 0;
+
+
+                // Luu gia tri cu de khoi phuc khi GET / POST.
+                var tinhBanDau = inputTinh.value.trim();
+
+                var xaBanDau = inputXa.value.trim();
+
+
+                // =============================================
+                // CHUAN HOA TIM KIEM KHONG DAU
+                // =============================================
+
+                function chuanHoa(value) {
+
+                    return String(value || "")
+                        .toLowerCase()
+                        .normalize("NFD")
+                        .replace(/[\u0300-\u036f]/g, "")
+                        .replace(/đ/g, "d")
+                        .trim();
+
+                }
+
+
+                // =============================================
+                // HIEN THI THONG BAO
+                // =============================================
+
+                function hienThiThongBao(
+                    element,
+                    noiDung,
+                    laLoi
+                ) {
+
+                    element.innerHTML = "";
+
+                    var item = document.createElement("div");
+
+                    item.className =
+                        "diachi-dropdown-message";
+
+                    if (laLoi) {
+                        item.classList.add("text-danger");
+                    }
+
+                    item.textContent = noiDung;
+
+                    element.appendChild(item);
+
+                    element.classList.add("diachi-show");
+
+                }
+
+
+                // =============================================
+                // DONG DROPDOWN
+                // =============================================
+
+                function dongDropdown(element) {
+
+                    element.classList.remove("diachi-show");
+
+                }
+
+
+                // =============================================
+                // GOI API JSON
+                // =============================================
+
+                async function goiApi(url) {
+
+                    var response = await fetch(url, {
+                        method: "GET",
+                        headers: {
+                            "Accept": "application/json"
+                        }
+                    });
+
+                    if (!response.ok) {
+
+                        throw new Error(
+                            "Không thể tải dữ liệu địa chỉ. Mã lỗi: " +
+                            response.status
+                        );
+
+                    }
+
+                    var data = await response.json();
+
+                    if (!Array.isArray(data)) {
+
+                        throw new Error(
+                            "Dữ liệu địa chỉ trả về không hợp lệ."
+                        );
+
+                    }
+
+                    return data;
+
+                }
+
+
+                // =============================================
+                // TAI DANH SACH TINH THANH
+                // =============================================
+
+                async function taiDanhSachTinh() {
+
+                    if (danhSachTinh.length > 0) {
+                        return danhSachTinh;
+                    }
+
+                    if (promiseTaiTinh) {
+                        return promiseTaiTinh;
+                    }
+
+                    dangTaiTinh = true;
+
+                    promiseTaiTinh = goiApi(urlTinh)
+                        .then(function (data) {
+
+                            danhSachTinh = data;
+
+                            danhSachTinh.sort(function (a, b) {
+
+                                return String(a.ten).localeCompare(
+                                    String(b.ten),
+                                    "vi"
+                                );
+
+                            });
+
+                            return danhSachTinh;
+
+                        })
+                        .finally(function () {
+
+                            dangTaiTinh = false;
+
+                            promiseTaiTinh = null;
+
+                        });
+
+                    return promiseTaiTinh;
+
+                }
+
+
+                // =============================================
+                // TAI PHUONG XA THEO MA TINH
+                // =============================================
+
+                async function taiDanhSachXa(tinh) {
+
+                    var maTinh = tinh.ma;
+
+                    if (cacheXa[maTinh]) {
+
+                        danhSachXa = cacheXa[maTinh];
+
+                        return danhSachXa;
+
+                    }
+
+                    var lanTai = ++maLanTaiXa;
+
+                    inputXa.disabled = true;
+
+                    inputXa.value = "";
+
+                    inputXa.placeholder =
+                        "Đang tải danh sách phường/xã...";
+
+                    danhSachXa = [];
+
+                    xaDaChon = null;
+
+                    dongDropdown(danhSachXaElement);
+
+                    try {
+
+                        var data = await goiApi(
+                            urlPhuongXa +
+                            encodeURIComponent(maTinh)
+                        );
+
+                        // Bo qua ket qua neu nguoi dung da chon tinh khac.
+                        if (lanTai !== maLanTaiXa) {
+                            return [];
+                        }
+
+                        data.sort(function (a, b) {
+
+                            return String(a.ten).localeCompare(
+                                String(b.ten),
+                                "vi"
+                            );
+
+                        });
+
+                        cacheXa[maTinh] = data;
+
+                        danhSachXa = data;
+
+                        inputXa.disabled = false;
+
+                        inputXa.placeholder =
+                            "Nhập để tìm phường/xã...";
+
+                        return danhSachXa;
+
+                    }
+                    catch (error) {
+
+                        if (lanTai === maLanTaiXa) {
+
+                            inputXa.disabled = true;
+
+                            inputXa.placeholder =
+                                "Không tải được danh sách phường/xã.";
+
+                            hienThiThongBao(
+                                danhSachXaElement,
+                                "Không tải được dữ liệu. Vui lòng thử chọn lại tỉnh/thành.",
+                                true
+                            );
+
+                        }
+
+                        throw error;
+
+                    }
+
+                }
+
+
+                // =============================================
+                // LOC DANH SACH TINH
+                // =============================================
+
+                function hienThiDanhSachTinh(tuKhoa) {
+
+                    danhSachTinhElement.innerHTML = "";
+
+                    var tuKhoaChuanHoa = chuanHoa(tuKhoa);
+
+                    var ketQua = danhSachTinh.filter(function (item) {
+
+                        var noiDung =
+                            chuanHoa(item.ten) + " " +
+                            chuanHoa(item.tenDayDu) + " " +
+                            chuanHoa(item.loai);
+
+                        return noiDung.includes(tuKhoaChuanHoa);
+
+                    });
+
+                    if (ketQua.length === 0) {
+
+                        hienThiThongBao(
+                            danhSachTinhElement,
+                            "Không tìm thấy tỉnh/thành phù hợp.",
+                            false
+                        );
+
+                        return;
+
+                    }
+
+                    ketQua.forEach(function (tinh) {
+
+                        var button = document.createElement("button");
+
+                        button.type = "button";
+
+                        button.className =
+                            "list-group-item list-group-item-action";
+
+                        button.textContent =
+                            tinh.tenDayDu || tinh.ten;
+
+                        button.addEventListener("click", function () {
+
+                            chonTinh(tinh);
+
+                        });
+
+                        danhSachTinhElement.appendChild(button);
+
+                    });
+
+                    danhSachTinhElement.classList.add("diachi-show");
+
+                    inputTinh.setAttribute(
+                        "aria-expanded",
+                        "true"
+                    );
+
+                }
+
+
+                // =============================================
+                // LOC DANH SACH PHUONG XA
+                // =============================================
+
+                function hienThiDanhSachXa(tuKhoa) {
+
+                    danhSachXaElement.innerHTML = "";
+
+                    var tuKhoaChuanHoa = chuanHoa(tuKhoa);
+
+                    var ketQua = danhSachXa.filter(function (item) {
+
+                        var noiDung =
+                            chuanHoa(item.ten) + " " +
+                            chuanHoa(item.loai);
+
+                        return noiDung.includes(tuKhoaChuanHoa);
+
+                    });
+
+                    if (ketQua.length === 0) {
+
+                        hienThiThongBao(
+                            danhSachXaElement,
+                            "Không tìm thấy phường/xã phù hợp.",
+                            false
+                        );
+
+                        return;
+
+                    }
+
+                    ketQua.forEach(function (xa) {
+
+                        var button = document.createElement("button");
+
+                        button.type = "button";
+
+                        button.className =
+                            "list-group-item list-group-item-action";
+
+                        button.textContent = xa.ten;
+
+                        button.addEventListener("click", function () {
+
+                            chonXa(xa);
+
+                        });
+
+                        danhSachXaElement.appendChild(button);
+
+                    });
+
+                    danhSachXaElement.classList.add("diachi-show");
+
+                    inputXa.setAttribute(
+                        "aria-expanded",
+                        "true"
+                    );
+
+                }
+
+
+                // =============================================
+                // CHON TINH
+                // =============================================
+
+                async function chonTinh(tinh) {
+
+                    tinhDaChon = tinh;
+
+                    xaDaChon = null;
+
+                    inputTinh.value =
+                        tinh.tenDayDu || tinh.ten;
+
+                    inputTinh.setCustomValidity("");
+
+                    dongDropdown(danhSachTinhElement);
+
+                    inputTinh.setAttribute(
+                        "aria-expanded",
+                        "false"
+                    );
+
+                    // Xoa xa cu khi doi tinh.
+                    inputXa.value = "";
+
+                    inputXa.disabled = true;
+
+                    inputXa.setCustomValidity("");
+
+                    inputXa.placeholder =
+                        "Đang tải danh sách phường/xã...";
+
+                    danhSachXa = [];
+
+                    dongDropdown(danhSachXaElement);
+
+                    try {
+
+                        await taiDanhSachXa(tinh);
+
+                        inputXa.focus();
+
+                        hienThiDanhSachXa("");
+
+                    }
+                    catch (error) {
+
+                        console.error(error);
+
+                    }
+
+                }
+
+
+                // =============================================
+                // CHON PHUONG XA
+                // =============================================
+
+                function chonXa(xa) {
+
+                    xaDaChon = xa;
+
+                    inputXa.value = xa.ten;
+
+                    inputXa.setCustomValidity("");
+
+                    dongDropdown(danhSachXaElement);
+
+                    inputXa.setAttribute(
+                        "aria-expanded",
+                        "false"
+                    );
+
+                }
+
+
+                // =============================================
+                // KHI FOCUS O TINH THANH
+                // =============================================
+
+                inputTinh.addEventListener(
+                    "focus",
+                    async function () {
+
+                        try {
+
+                            if (danhSachTinh.length === 0) {
+
+                                hienThiThongBao(
+                                    danhSachTinhElement,
+                                    "Đang tải tỉnh/thành...",
+                                    false
+                                );
+
+                            }
+
+                            await taiDanhSachTinh();
+
+                            hienThiDanhSachTinh(
+                                inputTinh.value
+                            );
+
+                        }
+                        catch (error) {
+
+                            console.error(error);
+
+                            hienThiThongBao(
+                                danhSachTinhElement,
+                                "Không tải được tỉnh/thành. Vui lòng thử lại.",
+                                true
+                            );
+
+                        }
+
+                    }
+                );
+
+
+                // =============================================
+                // KHI NHAP / LOC TINH THANH
+                // =============================================
+
+                inputTinh.addEventListener(
+                    "input",
+                    async function () {
+
+                        tinhDaChon = null;
+
+                        xaDaChon = null;
+
+                        maLanTaiXa++;
+
+                        inputTinh.setCustomValidity("");
+
+                        inputXa.value = "";
+
+                        inputXa.disabled = true;
+
+                        inputXa.placeholder =
+                            "Vui lòng chọn tỉnh/thành trước";
+
+                        inputXa.setCustomValidity("");
+
+                        danhSachXa = [];
+
+                        dongDropdown(danhSachXaElement);
+
+                        try {
+
+                            await taiDanhSachTinh();
+
+                            hienThiDanhSachTinh(
+                                inputTinh.value
+                            );
+
+                        }
+                        catch (error) {
+
+                            console.error(error);
+
+                            hienThiThongBao(
+                                danhSachTinhElement,
+                                "Không tải được tỉnh/thành. Vui lòng thử lại.",
+                                true
+                            );
+
+                        }
+
+                    }
+                );
+
+
+                // =============================================
+                // KHI FOCUS O PHUONG XA
+                // =============================================
+
+                inputXa.addEventListener(
+                    "focus",
+                    function () {
+
+                        if (!tinhDaChon ||
+                            inputXa.disabled) {
+                            return;
+                        }
+
+                        hienThiDanhSachXa(
+                            inputXa.value
+                        );
+
+                    }
+                );
+
+
+                // =============================================
+                // KHI NHAP / LOC PHUONG XA
+                // =============================================
+
+                inputXa.addEventListener(
+                    "input",
+                    function () {
+
+                        xaDaChon = null;
+
+                        inputXa.setCustomValidity("");
+
+                        if (tinhDaChon) {
+
+                            hienThiDanhSachXa(
+                                inputXa.value
+                            );
+
+                        }
+
+                    }
+                );
+
+
+                // =============================================
+                // KIEM TRA FORM TRUOC KHI DAT HANG
+                // =============================================
+
+                form.addEventListener(
+                    "submit",
+                    function (event) {
+
+                        // Bat buoc phai chon tinh tu API.
+                        if (!tinhDaChon ||
+                            chuanHoa(inputTinh.value) !==
+                            chuanHoa(
+                                tinhDaChon.tenDayDu ||
+                                tinhDaChon.ten
+                            )) {
+
+                            event.preventDefault();
+
+                            inputTinh.setCustomValidity(
+                                "Vui lòng chọn tỉnh/thành từ danh sách."
+                            );
+
+                            inputTinh.reportValidity();
+
+                            inputTinh.focus();
+
+                            return;
+                        }
+
+                        // Bat buoc phai chon xa tu API.
+                        if (!xaDaChon ||
+                            chuanHoa(inputXa.value) !==
+                            chuanHoa(xaDaChon.ten)) {
+
+                            event.preventDefault();
+
+                            inputXa.setCustomValidity(
+                                "Vui lòng chọn phường/xã từ danh sách."
+                            );
+
+                            inputXa.reportValidity();
+
+                            inputXa.focus();
+
+                            return;
+                        }
+
+                        inputTinh.setCustomValidity("");
+
+                        inputXa.setCustomValidity("");
+
+                    }
+                );
+
+
+                // =============================================
+                // DONG DROPDOWN KHI CLICK BEN NGOAI
+                // =============================================
+
+                document.addEventListener(
+                    "click",
+                    function (event) {
+
+                        if (!inputTinh.contains(event.target) &&
+                            !danhSachTinhElement.contains(event.target)) {
+
+                            dongDropdown(danhSachTinhElement);
+
+                            inputTinh.setAttribute(
+                                "aria-expanded",
+                                "false"
+                            );
+
+                        }
+
+                        if (!inputXa.contains(event.target) &&
+                            !danhSachXaElement.contains(event.target)) {
+
+                            dongDropdown(danhSachXaElement);
+
+                            inputXa.setAttribute(
+                                "aria-expanded",
+                                "false"
+                            );
+
+                        }
+
+                    }
+                );
+
+
+                // =============================================
+                // KHOI PHUC DIA CHI KHI TAI LAI TRANG
+                // =============================================
+
+                async function khoiPhucDiaChi() {
+
+                    if (!tinhBanDau) {
+                        return;
+                    }
+
+                    try {
+
+                        await taiDanhSachTinh();
+
+                        var tinh = danhSachTinh.find(
+                            function (item) {
+
+                                return (
+                                    chuanHoa(item.ten) ===
+                                        chuanHoa(tinhBanDau) ||
+
+                                    chuanHoa(item.tenDayDu) ===
+                                        chuanHoa(tinhBanDau)
+                                );
+
+                            }
+                        );
+
+                        if (!tinh) {
+
+                            // Gia tri cu khong con trong danh muc moi.
+                            tinhDaChon = null;
+
+                            inputXa.disabled = true;
+
+                            inputXa.placeholder =
+                                "Vui lòng chọn lại tỉnh/thành.";
+
+                            return;
+                        }
+
+                        // Tai phuong xa thuoc tinh da luu.
+                        tinhDaChon = tinh;
+
+                        await taiDanhSachXa(tinh);
+
+                        // Khoi phuc ten tinh chuan.
+                        inputTinh.value =
+                            tinh.tenDayDu || tinh.ten;
+
+                        if (!xaBanDau) {
+                            return;
+                        }
+
+                        var xa = danhSachXa.find(
+                            function (item) {
+
+                                return (
+                                    chuanHoa(item.ten) ===
+                                    chuanHoa(xaBanDau)
+                                );
+
+                            }
+                        );
+
+                        if (xa) {
+
+                            chonXa(xa);
+
+                        }
+                        else {
+
+                            // Don hang cu co the dung dia chi hanh chinh cu.
+                            // De khach chon lai xa trong danh sach moi.
+                            inputXa.value = xaBanDau;
+
+                            xaDaChon = null;
+
+                        }
+
+                    }
+                    catch (error) {
+
+                        console.error(
+                            "Không thể khôi phục địa chỉ:",
+                            error
+                        );
+
+                    }
+
+                }
+
+                khoiPhucDiaChi();
+
+            });
+
+        })();
+    </script>
+
 }

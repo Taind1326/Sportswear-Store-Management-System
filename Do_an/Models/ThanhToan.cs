@@ -26,6 +26,9 @@ namespace Do_an.Models
         public Nullable<System.DateTime> NgayHoanTien { get; set; }
         public Nullable<int> MaNguoiXacNhan { get; set; }
         public string GhiChu { get; set; }
+        public string NganHangHoanTien { get; set; }
+        public string SoTaiKhoanHoanTien { get; set; }
+        public string ChuTaiKhoanHoanTien { get; set; }
     
         public virtual DonHang DonHang { get; set; }
         public virtual TaiKhoan TaiKhoan { get; set; }
