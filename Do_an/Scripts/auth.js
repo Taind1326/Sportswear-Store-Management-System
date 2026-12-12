@@ -96,7 +96,25 @@
             );
         });
     });
+    // Đăng nhập Google: gửi kèm lựa chọn "Ghi nhớ đăng nhập".
+    document.querySelectorAll(
+        "[data-google-login]"
+    ).forEach(function (link) {
+        link.addEventListener("click", function () {
+            var ghiNho = document.querySelector(
+                'input[name="GhiNho"]'
+            );
 
+            var url = new URL(link.href, window.location.href);
+
+            url.searchParams.set(
+                "ghiNho",
+                ghiNho && ghiNho.checked ? "true" : "false"
+            );
+
+            link.href = url.toString();
+        });
+    });
     // Thông báo ngay dưới nhóm nút mạng xã hội.
     document.querySelectorAll(
         "[data-social]"

@@ -440,7 +440,8 @@
 
 .auth-submit,
 .auth-back,
-.auth-social button {
+.auth-social button,
+.auth-social .auth-social-btn {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -487,7 +488,8 @@
 }
 
 .auth-back:hover,
-.auth-social button:hover {
+.auth-social button:hover,
+.auth-social .auth-social-btn:hover {
     border-color: var(--blue, #119dff);
     background: var(--blue-soft, #eaf6ff);
 }
@@ -517,11 +519,13 @@
     gap: 10px;
 }
 
-.auth-social button {
-    border-color: var(--border, #d9eaf8);
-    color: var(--text, #0f172a);
-    background: #fff;
-    font-size: 0.875rem;
+.auth-social button,
+.auth-social .auth-social-btn {
+        text-decoration: none;
+        border-color: var(--border, #d9eaf8);
+        color: var(--text, #0f172a);
+        background: #fff;
+        font-size: 0.875rem;
 }
 
 .auth-social svg {

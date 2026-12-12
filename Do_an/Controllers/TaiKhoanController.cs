@@ -5,6 +5,7 @@ using System.Web.Mvc;
 using Do_an.Models;
 using Do_an.Services;
 using Do_an.ViewModels;
+using System.Threading.Tasks;
 using System.Text.RegularExpressions;
 
 namespace Do_an.Controllers
@@ -167,6 +168,148 @@ namespace Do_an.Controllers
         {
             XacThucService.DangXuat();
             return RedirectToAction("Index", "Home", new { area = "" });
+        }
+
+        // ===================== ĐĂNG NHẬP GOOGLE =====================
+
+        private const string KhoaGgState = "GG.State";
+        private const string KhoaGgNonce = "GG.Nonce";
+        private const string KhoaGgReturn = "GG.ReturnUrl";
+        private const string KhoaGgGhiNho = "GG.GhiNho";
+
+        // Redirect URI phải khớp CHÍNH XÁC với giá trị khai báo trong Google Cloud Console.
+        private string LayRedirectUriGoogle()
+        {
+            string cauHinh = GoogleAuthService.RedirectUriCauHinh;
+            if (cauHinh.Length > 0) return cauHinh;
+
+            return Url.Action("GoogleCallback", "TaiKhoan",
+                new { area = "" }, Request.Url.Scheme);
+        }
+
+        // Bước 1: chuyển khách sang trang đăng nhập của Google.
+        [HttpGet]
+        public ActionResult DangNhapGoogle(string returnUrl, bool ghiNho = false)
+        {
+            if (XacThucService.LayTaiKhoanHienTai(db) != null)
+                return ChuyenSauDangNhap(returnUrl, XacThucService.LayTaiKhoanHienTai(db).VaiTro);
+
+            if (!GoogleAuthService.DaCauHinh)
+            {
+                TempData["Loi"] = "Đăng nhập Google chưa được cấu hình. Vui lòng dùng email.";
+                return RedirectToAction("DangNhap", new { returnUrl = LamSachReturnUrl(returnUrl) });
+            }
+
+            if (!GioiHanTanSuat.ChoPhep(
+                "gg-ip:" + Request.UserHostAddress, 20, TimeSpan.FromMinutes(5)))
+            {
+                TempData["Loi"] = "Bạn thử quá nhiều lần. Vui lòng thử lại sau vài phút.";
+                return RedirectToAction("DangNhap");
+            }
+
+            string state = GoogleAuthService.TaoChuoiNgauNhien();
+            string nonce = GoogleAuthService.TaoChuoiNgauNhien();
+
+            Session[KhoaGgState] = state;
+            Session[KhoaGgNonce] = nonce;
+            Session[KhoaGgReturn] = LamSachReturnUrl(returnUrl);
+            Session[KhoaGgGhiNho] = ghiNho;
+
+            return Redirect(GoogleAuthService.TaoUrlDangNhap(
+                LayRedirectUriGoogle(), state, nonce));
+        }
+
+        // Bước 2: Google chuyển khách về đây kèm "code".
+        [HttpGet]
+        public async Task<ActionResult> GoogleCallback(string code, string state, string error)
+        {
+            string stateDung = Session[KhoaGgState] as string;
+            string nonce = Session[KhoaGgNonce] as string;
+            string returnUrl = Session[KhoaGgReturn] as string;
+            bool ghiNho = Session[KhoaGgGhiNho] is bool && (bool)Session[KhoaGgGhiNho];
+
+            // state chỉ dùng được một lần.
+            Session.Remove(KhoaGgState);
+            Session.Remove(KhoaGgNonce);
+            Session.Remove(KhoaGgReturn);
+            Session.Remove(KhoaGgGhiNho);
+
+            if (!string.IsNullOrEmpty(error))
+            {
+                // Khách bấm "Hủy" ở màn hình Google -> error=access_denied.
+                TempData["Loi"] = "Bạn đã hủy đăng nhập bằng Google.";
+                return RedirectToAction("DangNhap", new { returnUrl });
+            }
+
+            if (string.IsNullOrEmpty(code) || string.IsNullOrEmpty(stateDung)
+                || string.IsNullOrEmpty(state) || state != stateDung)
+            {
+                TempData["Loi"] = "Phiên đăng nhập Google không hợp lệ hoặc đã hết hạn. Vui lòng thử lại.";
+                return RedirectToAction("DangNhap", new { returnUrl });
+            }
+
+            GoogleUser gg;
+            try
+            {
+                gg = await GoogleAuthService.LayNguoiDungAsync(
+                    code, LayRedirectUriGoogle(), nonce);
+            }
+            catch (GoogleAuthException ex)
+            {
+                TempData["Loi"] = ex.Message;
+                return RedirectToAction("DangNhap", new { returnUrl });
+            }
+
+            string email = gg.Email;
+            TaiKhoan tk = db.TaiKhoans.FirstOrDefault(x => x.Email == email);
+
+            if (tk == null)
+            {
+                string hoTen = string.IsNullOrWhiteSpace(gg.HoTen)
+                    ? email.Split('@')[0]
+                    : gg.HoTen;
+                if (hoTen.Length > 100) hoTen = hoTen.Substring(0, 100);
+
+                tk = new TaiKhoan
+                {
+                    TenDangNhap = TaoTenDangNhap(email),
+                    // Tài khoản Google không có mật khẩu: lưu mật khẩu ngẫu nhiên không ai biết.
+                    // Muốn dùng mật khẩu, khách dùng chức năng "Quên mật khẩu".
+                    MatKhauHash = MatKhauHelper.BamMatKhau(GoogleAuthService.TaoChuoiNgauNhien()),
+                    HoTen = hoTen,
+                    Email = email,
+                    SoDienThoai = null,
+                    VaiTro = XacThucService.VaiTroUser,
+                    HoatDong = true,
+                    NgayTao = DateTime.Now
+                };
+
+                db.TaiKhoans.Add(tk);
+
+                try
+                {
+                    db.SaveChanges();
+                }
+                catch (DbUpdateException)
+                {
+                    TempData["Loi"] = "Không thể tạo tài khoản từ Google. Vui lòng thử lại.";
+                    return RedirectToAction("DangNhap", new { returnUrl });
+                }
+
+                TempData["ThanhCong"] = "Chào mừng " + tk.HoTen + " đến với SPORTIX!";
+            }
+            else if (!tk.HoatDong)
+            {
+                TempData["Loi"] = "Tài khoản của bạn đã bị khóa. Vui lòng liên hệ cửa hàng.";
+                return RedirectToAction("DangNhap", new { returnUrl });
+            }
+
+            XacThucService.DangNhap(tk);
+
+            if (ghiNho) XacThucService.GhiNhoDangNhap(tk.MaTaiKhoan);
+            else XacThucService.XoaCookieGhiNho();
+
+            return ChuyenSauDangNhap(returnUrl, tk.VaiTro);
         }
 
         // ===================== QUÊN MẬT KHẨU (OTP QUA SMS) =====================
