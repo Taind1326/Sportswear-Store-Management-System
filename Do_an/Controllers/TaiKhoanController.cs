@@ -81,12 +81,11 @@ namespace Do_an.Controllers
                 return View(model);
             }
 
-            XacThucService.DangNhap(tk);
-            XacThucService.XoaCookieGhiNho();
+
 
             TempData["ThanhCong"] = "Đăng ký thành công. Chào mừng " + tk.HoTen + " đến với SPORTIX!";
 
-            return ChuyenSauDangNhap(model.ReturnUrl, tk.VaiTro);
+            return RedirectToAction("DangNhap", new { returnUrl = model.ReturnUrl });
         }
 
         // Sinh tên đăng nhập duy nhất từ phần trước @ của email.
@@ -295,8 +294,6 @@ namespace Do_an.Controllers
                     TempData["Loi"] = "Không thể tạo tài khoản từ Google. Vui lòng thử lại.";
                     return RedirectToAction("DangNhap", new { returnUrl });
                 }
-
-                TempData["ThanhCong"] = "Chào mừng " + tk.HoTen + " đến với SPORTIX!";
             }
             else if (!tk.HoatDong)
             {
@@ -347,14 +344,19 @@ namespace Do_an.Controllers
             TaiKhoan tk = db.TaiKhoans.AsNoTracking().FirstOrDefault(
                 x => x.TenDangNhap == dinhDanh || x.Email == dinhDanh);
 
+            // Chế độ thử (Sms:Mode = Dev) không gửi SMS thật nên tài khoản chưa có số điện thoại
+            // (ví dụ tài khoản đăng nhập bằng Google/Facebook) vẫn nhận được mã hiện trên màn hình.
             bool coTheGui = tk != null && tk.HoatDong
-                && !string.IsNullOrWhiteSpace(tk.SoDienThoai);
+                && (SmsService.CheDoThu || !string.IsNullOrWhiteSpace(tk.SoDienThoai));
 
-            string loiGui;
-            if (!GuiOtp(tk, out loiGui))
+            if (coTheGui)
             {
-                ModelState.AddModelError("", loiGui);
-                return View(model);
+                string loiGui;
+                if (!GuiOtp(tk, out loiGui))
+                {
+                    ModelState.AddModelError("", loiGui);
+                    return View(model);
+                }
             }
 
             // Luôn sang bước nhập OTP dù tài khoản có tồn tại hay không,
@@ -426,7 +428,8 @@ namespace Do_an.Controllers
             TaiKhoan tk = db.TaiKhoans.AsNoTracking()
                 .FirstOrDefault(x => x.MaTaiKhoan == ma && x.HoatDong);
 
-            if (tk == null || string.IsNullOrWhiteSpace(tk.SoDienThoai))
+            if (tk == null
+    || (!SmsService.CheDoThu && string.IsNullOrWhiteSpace(tk.SoDienThoai)))
                 return RedirectToAction("QuenMatKhau");
 
             string loi;
