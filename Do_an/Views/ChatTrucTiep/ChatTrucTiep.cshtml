@@ -136,6 +136,7 @@
 
             .chat-live-khung.thu-nho {
                 height: auto;
+                bottom: 84px;
             }
 
                 .chat-live-khung.thu-nho .chat-live-than {
@@ -418,6 +419,12 @@
             $id("chatLiveDong").addEventListener("click", function () { dong(true); });
             $id("chatLiveThuNho").addEventListener("click", function () {
                 khung.classList.add("thu-nho");
+            });
+
+            khung.querySelector(".chat-live-dau").addEventListener("click", function (e) {
+                if (khung.classList.contains("thu-nho") && !e.target.closest(".chat-live-dieukhien")) {
+                    mo();
+                }
             });
 
             // Mở trợ lý AI thì tự đóng khung này, tránh 2 khung chồng lên nhau.
