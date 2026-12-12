@@ -1,0 +1,628 @@
+﻿@{
+    ViewBag.Title = "Chat khách hàng";
+}
+
+<style>
+    .chat-admin {
+        display: grid;
+        grid-template-columns: 320px minmax(0, 1fr);
+        height: calc(100vh - 190px);
+        min-height: 460px;
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        overflow: hidden;
+    }
+
+        .chat-admin [hidden] {
+            display: none !important;
+        }
+
+    /* ---- Danh sách khách ---- */
+    .chat-admin-ds {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        border-right: 1px solid #e2e8f0;
+    }
+
+    .chat-admin-ds-dau {
+        padding: 12px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+        .chat-admin-ds-dau input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            outline: none;
+        }
+
+    .chat-admin-ds-than {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+    }
+
+    .chat-admin-muc {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        cursor: pointer;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+        .chat-admin-muc:hover {
+            background: #f8fafc;
+        }
+
+        .chat-admin-muc.chon {
+            background: #e0f2fe;
+        }
+
+    .chat-admin-avatar {
+        flex: 0 0 40px;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #119dff;
+        color: #fff;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .chat-admin-muc-giua {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .chat-admin-ten {
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .chat-admin-xem {
+        font-size: .85rem;
+        color: #64748b;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .chat-admin-muc.chua-doc .chat-admin-xem {
+        color: #0f172a;
+        font-weight: 600;
+    }
+
+    .chat-admin-muc-phai {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 4px;
+        font-size: .75rem;
+        color: #94a3b8;
+    }
+
+    .chat-admin-dem {
+        min-width: 20px;
+        height: 20px;
+        padding: 0 6px;
+        border-radius: 999px;
+        background: #ef4444;
+        color: #fff;
+        font-weight: 700;
+        line-height: 20px;
+        text-align: center;
+    }
+
+    .chat-admin-trong {
+        padding: 24px 16px;
+        text-align: center;
+        color: #94a3b8;
+        font-size: .9rem;
+    }
+
+    /* ---- Khung hội thoại ---- */
+    .chat-admin-khung {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        min-width: 0;
+        background: #f8fafc;
+    }
+
+    .chat-admin-dau {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 16px;
+        background: #fff;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+        .chat-admin-dau small {
+            color: #64748b;
+        }
+
+    .chat-admin-tt {
+        font-size: .78rem;
+        padding: 2px 10px;
+        border-radius: 999px;
+        background: #dcfce7;
+        color: #166534;
+        white-space: nowrap;
+    }
+
+        .chat-admin-tt.loi {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+    .chat-admin-tin {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .chat-admin-chon {
+        margin: auto;
+        text-align: center;
+        color: #94a3b8;
+    }
+
+        .chat-admin-chon i {
+            font-size: 2.4rem;
+        }
+
+    .chat-admin-bong {
+        max-width: 70%;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .chat-admin-nd {
+        padding: 8px 12px;
+        border-radius: 14px;
+        white-space: pre-wrap;
+        word-break: break-word;
+        line-height: 1.4;
+    }
+
+    .chat-admin-gio {
+        font-size: .7rem;
+        color: #94a3b8;
+    }
+
+    /* Khách: bên trái. Admin (bạn): bên phải. */
+    .chat-admin-bong.khach {
+        align-self: flex-start;
+    }
+
+        .chat-admin-bong.khach .chat-admin-nd {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-bottom-left-radius: 4px;
+        }
+
+    .chat-admin-bong.admin {
+        align-self: flex-end;
+        align-items: flex-end;
+    }
+
+        .chat-admin-bong.admin .chat-admin-nd {
+            background: #119dff;
+            color: #fff;
+            border-bottom-right-radius: 4px;
+        }
+
+    .chat-admin-go {
+        padding: 0 16px 6px;
+        font-size: .8rem;
+        font-style: italic;
+        color: #64748b;
+    }
+
+    .chat-admin-form {
+        display: flex;
+        gap: 8px;
+        padding: 12px;
+        background: #fff;
+        border-top: 1px solid #e2e8f0;
+    }
+
+        .chat-admin-form input {
+            flex: 1;
+            min-width: 0;
+            padding: 9px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 999px;
+            outline: none;
+        }
+
+        .chat-admin-form button {
+            padding: 0 20px;
+            border: 0;
+            border-radius: 999px;
+            background: #119dff;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+            .chat-admin-form button:disabled {
+                opacity: .55;
+                cursor: default;
+            }
+
+    @@media (max-width: 768px) {
+        .chat-admin {
+            grid-template-columns: 1fr;
+            grid-template-rows: 220px minmax(0, 1fr);
+            height: calc(100vh - 150px);
+        }
+
+        .chat-admin-ds {
+            border-right: 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+    }
+</style>
+
+<div id="chatAdmin" class="chat-admin"
+     data-url-ds="@Url.Action("DanhSach", "ChatTrucTiep", new { area = "Admin" })"
+     data-url-lichsu="@Url.Action("LichSu", "ChatTrucTiep", new { area = "Admin" })">
+
+    <aside class="chat-admin-ds" aria-label="Danh sách khách hàng">
+        <div class="chat-admin-ds-dau">
+            <input type="search" id="caTim" placeholder="Tìm theo tên hoặc email..."
+                   aria-label="Tìm khách hàng" autocomplete="off" />
+        </div>
+        <div id="caDanhSach" class="chat-admin-ds-than" role="list"></div>
+    </aside>
+
+    <section class="chat-admin-khung" aria-label="Cuộc trò chuyện">
+        <header class="chat-admin-dau">
+            <div>
+                <strong id="caTenKhach">Chat khách hàng</strong><br />
+                <small id="caEmailKhach">Chọn một khách hàng để bắt đầu trả lời</small>
+            </div>
+            <span id="caTrangThai" class="chat-admin-tt loi">Đang kết nối...</span>
+        </header>
+
+        <div id="caTin" class="chat-admin-tin" role="log" aria-live="polite">
+            <div class="chat-admin-chon">
+                <i class="bi bi-chat-dots" aria-hidden="true"></i>
+                <p>Chọn một khách hàng ở bên trái để xem và trả lời tin nhắn.</p>
+            </div>
+        </div>
+
+        <div id="caGo" class="chat-admin-go" hidden>Khách đang nhập...</div>
+
+        <form id="caForm" class="chat-admin-form" autocomplete="off" hidden>
+            <input id="caO" type="text" maxlength="1000"
+                   placeholder="Nhập tin nhắn trả lời..." aria-label="Tin nhắn trả lời" />
+            <button type="submit" id="caGui">Gửi</button>
+        </form>
+    </section>
+</div>
+
+@section scripts {
+    <script>
+        (function () {
+            var goc = document.getElementById("chatAdmin");
+            var chat = window.SportixChatAdmin;
+            if (!goc || !chat) return;
+
+            function $id(id) { return document.getElementById(id); }
+
+            var urlDs = goc.getAttribute("data-url-ds");
+            var urlLichSu = goc.getAttribute("data-url-lichsu");
+
+            var elDs = $id("caDanhSach");
+            var elTim = $id("caTim");
+            var elTin = $id("caTin");
+            var elGo = $id("caGo");
+            var elForm = $id("caForm");
+            var elO = $id("caO");
+            var elGui = $id("caGui");
+            var elTen = $id("caTenKhach");
+            var elEmail = $id("caEmailKhach");
+            var elTt = $id("caTrangThai");
+
+            var ds = {};          // maKhachHang -> thông tin cuộc trò chuyện
+            var daCo = {};        // mã tin đã vẽ trong cuộc trò chuyện đang mở
+            var dangChon = 0;
+            var bo = 0;           // bộ đếm để xếp cuộc trò chuyện mới nhắn lên đầu
+            var goTimer = null;
+            var lanGoCuoi = 0;
+
+            /* ---------- Trạng thái kết nối ---------- */
+
+            function datTrangThai(t) {
+                if (t === "connected") {
+                    elTt.textContent = "Đã kết nối";
+                    elTt.className = "chat-admin-tt";
+                } else if (t === "reconnecting") {
+                    elTt.textContent = "Đang kết nối lại...";
+                    elTt.className = "chat-admin-tt loi";
+                } else {
+                    elTt.textContent = "Mất kết nối";
+                    elTt.className = "chat-admin-tt loi";
+                }
+            }
+
+            datTrangThai(chat.trangThai());
+
+            $(document).on("sportix-chat:trang-thai", function (e, t) {
+                datTrangThai(t);
+                if (t === "connected") taiDanhSach(); // bù những tin có thể bị lỡ lúc mất kết nối
+            });
+
+            /* ---------- Danh sách khách ---------- */
+
+            function chuCai(ten) {
+                return (ten || "?").trim().charAt(0).toUpperCase() || "?";
+            }
+
+            function veDanhSach() {
+                var tu = (elTim.value || "").trim().toLowerCase();
+
+                var list = Object.keys(ds).map(function (k) { return ds[k]; })
+                    .filter(function (c) {
+                        return !tu ||
+                            (c.hoTen || "").toLowerCase().indexOf(tu) >= 0 ||
+                            (c.email || "").toLowerCase().indexOf(tu) >= 0;
+                    })
+                    .sort(function (a, b) { return b.sapXep - a.sapXep; });
+
+                elDs.innerHTML = "";
+
+                if (!list.length) {
+                    var rong = document.createElement("div");
+                    rong.className = "chat-admin-trong";
+                    rong.textContent = tu ? "Không tìm thấy khách hàng." : "Chưa có khách hàng nào nhắn tin.";
+                    elDs.appendChild(rong);
+                    return;
+                }
+
+                list.forEach(function (c) {
+                    var muc = document.createElement("div");
+                    muc.className = "chat-admin-muc" +
+                        (c.maKhachHang === dangChon ? " chon" : "") +
+                        (c.soChuaDoc > 0 ? " chua-doc" : "");
+                    muc.setAttribute("role", "listitem");
+                    muc.tabIndex = 0;
+
+                    var av = document.createElement("div");
+                    av.className = "chat-admin-avatar";
+                    av.textContent = chuCai(c.hoTen);
+
+                    var giua = document.createElement("div");
+                    giua.className = "chat-admin-muc-giua";
+
+                    var ten = document.createElement("div");
+                    ten.className = "chat-admin-ten";
+                    ten.textContent = c.hoTen;
+
+                    var xem = document.createElement("div");
+                    xem.className = "chat-admin-xem";
+                    xem.textContent = c.tinCuoi;
+
+                    giua.appendChild(ten);
+                    giua.appendChild(xem);
+
+                    var phai = document.createElement("div");
+                    phai.className = "chat-admin-muc-phai";
+
+                    var gio = document.createElement("span");
+                    gio.textContent = c.gio;
+                    phai.appendChild(gio);
+
+                    if (c.soChuaDoc > 0) {
+                        var dem = document.createElement("span");
+                        dem.className = "chat-admin-dem";
+                        dem.textContent = c.soChuaDoc > 99 ? "99+" : String(c.soChuaDoc);
+                        phai.appendChild(dem);
+                    }
+
+                    muc.appendChild(av);
+                    muc.appendChild(giua);
+                    muc.appendChild(phai);
+
+                    muc.addEventListener("click", function () { chon(c.maKhachHang); });
+                    muc.addEventListener("keydown", function (e) {
+                        if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            chon(c.maKhachHang);
+                        }
+                    });
+
+                    elDs.appendChild(muc);
+                });
+            }
+
+            function taiDanhSach() {
+                fetch(urlDs, {
+                    credentials: "same-origin",
+                    headers: { "X-Requested-With": "XMLHttpRequest" }
+                })
+                    .then(function (r) { return r.ok ? r.json() : null; })
+                    .then(function (d) {
+                        if (!d) return;
+
+                        var moi = {};
+                        var tong = (d.danhSach || []).length;
+
+                        (d.danhSach || []).forEach(function (c, i) {
+                            c.sapXep = tong - i; // server đã xếp mới nhất lên đầu
+                            moi[c.maKhachHang] = c;
+                        });
+
+                        bo = Math.max(bo, tong);
+                        ds = moi;
+
+                        // Cuộc đang mở coi như đã đọc.
+                        if (dangChon && ds[dangChon]) ds[dangChon].soChuaDoc = 0;
+
+                        veDanhSach();
+                    });
+            }
+
+            elTim.addEventListener("input", veDanhSach);
+
+            /* ---------- Hội thoại ---------- */
+
+            function anGo() { elGo.hidden = true; }
+
+            function veTin(t) {
+                var b = document.createElement("div");
+                b.className = "chat-admin-bong " + (t.tuAdmin ? "admin" : "khach");
+
+                var nd = document.createElement("div");
+                nd.className = "chat-admin-nd";
+                nd.textContent = t.noiDung; // textContent: không chèn HTML, tránh XSS
+
+                var g = document.createElement("span");
+                g.className = "chat-admin-gio";
+                g.textContent = t.gio;
+
+                b.appendChild(nd);
+                b.appendChild(g);
+                elTin.appendChild(b);
+                elTin.scrollTop = elTin.scrollHeight;
+            }
+
+            function themTin(t) {
+                if (daCo[t.ma]) return false;
+                daCo[t.ma] = true;
+                veTin(t);
+                return true;
+            }
+
+            function chon(ma) {
+                var c = ds[ma];
+                if (!c) return;
+
+                dangChon = ma;
+                chat.dangXem = ma;
+                daCo = {};
+                anGo();
+
+                elTen.textContent = c.hoTen;
+                elEmail.textContent = c.email || "";
+                elForm.hidden = false;
+                elTin.innerHTML = "";
+
+                c.soChuaDoc = 0;
+                veDanhSach();
+
+                fetch(urlLichSu + "?maKhachHang=" + encodeURIComponent(ma), {
+                    credentials: "same-origin",
+                    headers: { "X-Requested-With": "XMLHttpRequest" }
+                })
+                    .then(function (r) { return r.ok ? r.json() : { tin: [] }; })
+                    .then(function (d) {
+                        if (dangChon !== ma) return; // đã chuyển sang cuộc khác
+                        (d.tin || []).forEach(themTin);
+                        elTin.scrollTop = elTin.scrollHeight;
+                        chat.danhDauDaDoc(ma);
+                        elO.focus();
+                    });
+            }
+
+            /* ---------- Sự kiện thời gian thực ---------- */
+
+            $(document).on("sportix-chat:tin", function (e, t) {
+                var c = ds[t.maKhachHang];
+
+                if (!c) {
+                    c = ds[t.maKhachHang] = {
+                        maKhachHang: t.maKhachHang,
+                        hoTen: t.tenKhach || ("Khách #" + t.maKhachHang),
+                        email: "",
+                        tinCuoi: "",
+                        gio: "",
+                        soChuaDoc: 0,
+                        sapXep: 0
+                    };
+                }
+
+                c.tinCuoi = (t.tuAdmin ? "Bạn: " : "") + t.noiDung;
+                c.gio = t.gio;
+                c.sapXep = ++bo;
+
+                if (t.maKhachHang === dangChon) {
+                    if (themTin(t) && !t.tuAdmin) chat.danhDauDaDoc(dangChon);
+                    if (!t.tuAdmin) anGo();
+                } else if (!t.tuAdmin) {
+                    c.soChuaDoc++;
+                }
+
+                veDanhSach();
+            });
+
+            $(document).on("sportix-chat:dang-go", function (e, d) {
+                if (!d || d.tuAdmin || d.maKhachHang !== dangChon) return;
+
+                elGo.hidden = false;
+                clearTimeout(goTimer);
+                goTimer = setTimeout(anGo, 3000);
+            });
+
+            // Admin khác (hoặc tab khác) vừa mở xem cuộc trò chuyện -> bỏ số chưa đọc ở đây.
+            $(document).on("sportix-chat:da-doc", function (e, d) {
+                if (d && ds[d.maKhachHang]) {
+                    ds[d.maKhachHang].soChuaDoc = 0;
+                    veDanhSach();
+                }
+            });
+
+            /* ---------- Gửi tin ---------- */
+
+            elForm.addEventListener("submit", function (e) {
+                e.preventDefault();
+
+                var noiDung = elO.value.trim();
+                if (!noiDung || !dangChon) return;
+
+                elO.value = "";
+                elGui.disabled = true;
+
+                chat.gui(dangChon, noiDung)
+                    .fail(function (loi) {
+                        elO.value = noiDung;
+                        alert(loi && loi.message ? loi.message : "Gửi không thành công.");
+                    })
+                    .always(function () {
+                        elGui.disabled = false;
+                        elO.focus();
+                    });
+            });
+
+            elO.addEventListener("input", function () {
+                var bayGio = Date.now();
+
+                if (!dangChon || bayGio - lanGoCuoi < 2500) return;
+
+                lanGoCuoi = bayGio;
+                chat.dangGo(dangChon);
+            });
+
+            window.addEventListener("beforeunload", function () { chat.dangXem = 0; });
+
+            taiDanhSach();
+        })();
+    </script>
+}
