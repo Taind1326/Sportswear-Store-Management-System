@@ -180,7 +180,6 @@
     <Compile Include="Controllers\GioHangController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
     <Compile Include="Controllers\SanPhamController.cs" />
-    <Compile Include="Controllers\SePayWebhookController.cs" />
     <Compile Include="Controllers\TaiKhoanController.cs" />
     <Compile Include="Controllers\TroLyAIController.cs" />
     <Compile Include="Controllers\ThongBaoWebsiteController.cs" />
@@ -264,6 +263,7 @@
     <Compile Include="Services\DonHangService.cs" />
     <Compile Include="Services\KhuyenMaiService.cs" />
     <Compile Include="Services\SePayApiService.cs" />
+    <Compile Include="Services\SePayPollingService.cs" />
     <Compile Include="Services\TrangThaiHangSo.cs" />
     <Compile Include="Services\GeminiService.cs" />
     <Compile Include="Services\HinhAnhSanPhamService.cs" />
@@ -450,7 +450,6 @@
   <ItemGroup>
     <Folder Include="App_Data\" />
     <Folder Include="Areas\Admin\Views\ThuongHieu\" />
-    <Folder Include="Views\SePayWebhook\" />
     <Folder Include="Views\ThongKe\" />
     <Folder Include="Views\TroLyAI\" />
   </ItemGroup>

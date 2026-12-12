@@ -1,4 +1,5 @@
-﻿using System;
+﻿
+using System;
 using System.Data;
 using System.Data.Common;
 using System.Data.Entity;
@@ -29,16 +30,19 @@ namespace Do_an.Controllers
             return maTaiKhoan;
         }
 
+        // Chuyen den dang nhap va quay lai trang gio hang.
         private ActionResult ChuyenDenDangNhap()
         {
+            string returnUrl = Url.Action("Index", "GioHang");
+
             return RedirectToAction(
                 "DangNhap",
                 "TaiKhoan",
-                new { returnUrl = Request.RawUrl }
+                new { returnUrl = returnUrl }
             );
         }
 
-        // Mở kết nối trước khi tạo transaction EF5.
+        // Mo ket noi truoc khi tao transaction EF5.
         private DbTransaction TaoGiaoDichSerializable(
             SPORTIXEntities db)
         {
@@ -55,10 +59,12 @@ namespace Do_an.Controllers
             );
         }
 
+        // GET: GioHang/SoLuongHienTai
         [ChildActionOnly]
         public ActionResult SoLuongHienTai()
         {
             int? maTaiKhoan = LayMaTaiKhoanHienTai();
+
             if (!maTaiKhoan.HasValue ||
                 Convert.ToString(Session["VaiTro"]) != XacThucService.VaiTroUser)
             {
@@ -71,7 +77,9 @@ namespace Do_an.Controllers
                     .Where(x => x.GioHang.MaTaiKhoan == maTaiKhoan.Value)
                     .Sum(x => (long?)x.SoLuong) ?? 0;
 
-                return Content(soLuong.ToString(CultureInfo.InvariantCulture));
+                return Content(
+                    soLuong.ToString(CultureInfo.InvariantCulture)
+                );
             }
         }
 
@@ -82,7 +90,9 @@ namespace Do_an.Controllers
             int? maTaiKhoan = LayMaTaiKhoanHienTai();
 
             if (!maTaiKhoan.HasValue)
+            {
                 return ChuyenDenDangNhap();
+            }
 
             using (var db = new SPORTIXEntities())
             {
@@ -93,7 +103,9 @@ namespace Do_an.Controllers
                 );
 
                 if (gioHang == null)
+                {
                     return View(model);
+                }
 
                 var danhSachChiTiet = db.ChiTietGioHangs
                     .Include("BienTheSanPham.SanPham.HinhAnhSanPhams")
@@ -105,7 +117,9 @@ namespace Do_an.Controllers
                     var bienThe = chiTiet.BienTheSanPham;
 
                     if (bienThe == null || bienThe.SanPham == null)
+                    {
                         continue;
+                    }
 
                     var sanPham = bienThe.SanPham;
 
@@ -160,6 +174,14 @@ namespace Do_an.Controllers
             }
         }
 
+        // GET: GioHang/Them
+        // Tranh loi 404 khi trinh duyet truy cap action Them bang GET.
+        [HttpGet]
+        public ActionResult Them()
+        {
+            return RedirectToAction("Index");
+        }
+
         // POST: GioHang/Them
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -169,7 +191,9 @@ namespace Do_an.Controllers
             int? maTaiKhoan = LayMaTaiKhoanHienTai();
 
             if (!maTaiKhoan.HasValue)
+            {
                 return ChuyenDenDangNhap();
+            }
 
             if (maBienThe <= 0 || soLuong <= 0)
             {
@@ -215,6 +239,7 @@ namespace Do_an.Controllers
                     };
 
                     db.GioHangs.Add(gioHang);
+
                     db.SaveChanges();
                 }
 
@@ -227,7 +252,7 @@ namespace Do_an.Controllers
                     ? 0
                     : chiTiet.SoLuong;
 
-                // Kiểm tra trước khi cộng để tránh tràn số nguyên.
+                // Kiem tra truoc khi cong de tranh tran so nguyen.
                 if (soLuongHienTai > bienThe.SoLuongTon ||
                     soLuong > bienThe.SoLuongTon - soLuongHienTai)
                 {
@@ -276,7 +301,9 @@ namespace Do_an.Controllers
             int? maTaiKhoan = LayMaTaiKhoanHienTai();
 
             if (!maTaiKhoan.HasValue)
+            {
                 return ChuyenDenDangNhap();
+            }
 
             if (id <= 0 || soLuong <= 0)
             {
@@ -293,7 +320,9 @@ namespace Do_an.Controllers
                 );
 
                 if (gioHang == null)
+                {
                     return RedirectToAction("Index");
+                }
 
                 var chiTiet = db.ChiTietGioHangs
                     .Include("BienTheSanPham.SanPham")
@@ -352,10 +381,14 @@ namespace Do_an.Controllers
             int? maTaiKhoan = LayMaTaiKhoanHienTai();
 
             if (!maTaiKhoan.HasValue)
+            {
                 return ChuyenDenDangNhap();
+            }
 
             if (id <= 0)
+            {
                 return RedirectToAction("Index");
+            }
 
             using (var db = new SPORTIXEntities())
             {
@@ -364,7 +397,9 @@ namespace Do_an.Controllers
                 );
 
                 if (gioHang == null)
+                {
                     return RedirectToAction("Index");
+                }
 
                 var chiTiet = db.ChiTietGioHangs.FirstOrDefault(
                     x => x.MaChiTietGioHang == id &&
