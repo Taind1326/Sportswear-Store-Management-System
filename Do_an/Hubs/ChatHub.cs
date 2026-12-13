@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Do_an.Services;
 using Microsoft.AspNet.SignalR;
 using Microsoft.AspNet.SignalR.Hubs;
+using System.Collections.Concurrent;
 
 namespace Do_an.Hubs
 {
@@ -45,15 +46,46 @@ namespace Do_an.Hubs
             return ChatTokenService.Lay(Context.QueryString["token"]);
         }
 
+        private static readonly ConcurrentDictionary<string, ChatNguoiDung> KetNoi =
+    new ConcurrentDictionary<string, ChatNguoiDung>();
+
         private Task VaoNhom()
         {
             ChatNguoiDung nguoi = NguoiGoi();
 
             if (nguoi == null) return Task.FromResult(0);
 
+            KetNoi[Context.ConnectionId] = nguoi;
+
             return Groups.Add(
                 Context.ConnectionId,
                 nguoi.LaAdmin ? NhomAdmin : NhomKhach(nguoi.Ma));
+        }
+
+        public override Task OnDisconnected(bool stopCalled)
+        {
+            ChatNguoiDung bo;
+            KetNoi.TryRemove(Context.ConnectionId, out bo);
+            return base.OnDisconnected(stopCalled);
+        }
+
+        public static void NgatPhien(string phienId)
+        {
+            ChatTokenService.ThuHoi(phienId);
+
+            var hub = GlobalHost.ConnectionManager.GetHubContext<ChatHub>();
+
+            foreach (var kn in KetNoi)
+            {
+                if (kn.Value.PhienId != phienId) continue;
+
+                ChatNguoiDung bo;
+                KetNoi.TryRemove(kn.Key, out bo);
+
+                hub.Groups.Remove(kn.Key,
+                    kn.Value.LaAdmin ? NhomAdmin : NhomKhach(kn.Value.Ma));
+                hub.Clients.Client(kn.Key).dangXuat();
+            }
         }
 
         public override async Task OnConnected()

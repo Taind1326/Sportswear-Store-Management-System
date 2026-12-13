@@ -529,6 +529,11 @@
                     proxy = conn.createHubProxy("chatHub");
                     proxy.on("nhanTinNhan", khiCoTin);
                     proxy.on("dangGo", khiAdminGo);
+                    var dangRoiTrang = false;
+                    window.addEventListener("beforeunload", function () { dangRoiTrang = true; });
+                    proxy.on("dangXuat", function () {
+                        if (!dangRoiTrang) window.location.reload();
+                    });
 
                     conn.reconnecting(function () {
                         datTrangThai("Đang kết nối lại...");
