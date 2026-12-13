@@ -566,3 +566,8 @@
 @section Scripts {
     <script src="@Url.Content("~/Scripts/san-pham.js")"></script>
 }
+<script>
+    try {
+        sessionStorage.setItem("dsSanPham", location.pathname + location.search);
+    } catch (e) { }
+</script>
