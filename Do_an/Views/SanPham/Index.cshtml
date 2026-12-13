@@ -111,7 +111,7 @@
     ViewBag.Title = "Sản phẩm";
 
     var vi = CultureInfo.GetCultureInfo("vi-VN");
-    var thoiDiem = DateTime.Now;
+    var thoiDiem = Do_an.Services.DongHoHeThong.BayGio;
 
     var sanPhamMoi = ViewBag.SanPhamMoi as IList<SanPham>
         ?? new List<SanPham>();

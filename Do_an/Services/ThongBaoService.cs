@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.Caching;
@@ -36,6 +36,13 @@ namespace Do_an.Services
                 });
 
             return token;
+        }
+
+        public static void ThuHoiTokenTaiKhoan(int ma)
+        {
+            foreach (var token in boNhoToken.Where(x => x.Value is int && (int)x.Value == ma)
+                .Select(x => x.Key).ToList()) boNhoToken.Remove(token);
+            ThongBaoHub.NgatTaiKhoan(ma);
         }
 
         public static int? LayMaAdminTuToken(string token)
@@ -93,7 +100,7 @@ namespace Do_an.Services
                      don.TienGiam +
                      don.PhiVanChuyen));
 
-                DateTime bayGio = DateTime.Now;
+                DateTime bayGio = Do_an.Services.DongHoHeThong.BayGio;
 
                 var cacDong = new List<ThongBao>();
 

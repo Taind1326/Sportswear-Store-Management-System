@@ -260,5 +260,114 @@
 
             });
 
+
+            // Đọc thông tin sản phẩm từ API; giữ nguyên form và sự kiện chọn mua.
+            async function taiThongTinSanPham() {
+                if (!trang.dataset.api) return;
+
+                const thongTin = trang.querySelector(".detail-info");
+                if (!thongTin) return;
+
+                const loi = document.createElement("p");
+                loi.className = "shopping-field-error";
+                loi.setAttribute("role", "status");
+                loi.hidden = true;
+                thongTin.appendChild(loi);
+
+                try {
+                    const url = new URL(trang.dataset.api, window.location.href);
+                    // URL phân loại đã được Razor tạo đúng cả khi chạy trong thư mục con.
+                    if (!/\/phanloai\/?$/.test(url.pathname)) return;
+                    url.pathname = url.pathname.replace(/\/phanloai\/?$/, "");
+                    url.search = "";
+                    url.hash = "";
+
+                    const response = await fetch(url, {
+                        cache: "no-store",
+                        credentials: "same-origin",
+                        headers: { Accept: "application/json" }
+                    });
+                    if (!response.ok) {
+                        throw new Error(response.status === 404
+                            ? "Sản phẩm không còn được bán. Vui lòng quay lại danh sách."
+                            : "Chưa tải được thông tin mới nhất. Vui lòng tải lại trang.");
+                    }
+
+                    const sanPham = await response.json();
+                    if (!sanPham || typeof sanPham.TenSanPham !== "string" ||
+                        !Array.isArray(sanPham.PhanLoais)) {
+                        throw new Error("Thông tin sản phẩm chưa hợp lệ. Vui lòng tải lại trang.");
+                    }
+
+                    const ten = thongTin.querySelector("h1");
+                    if (ten) ten.textContent = sanPham.TenSanPham;
+                    if (anhLon) anhLon.alt = sanPham.TenSanPham;
+
+                    let thuongHieu = thongTin.querySelector("p.text-secondary.mb-3");
+                    if (!thuongHieu && sanPham.TenThuongHieu && ten) {
+                        thuongHieu = document.createElement("p");
+                        thuongHieu.className = "text-secondary mb-3";
+                        ten.insertAdjacentElement("afterend", thuongHieu);
+                    }
+                    if (thuongHieu) {
+                        thuongHieu.textContent = sanPham.TenThuongHieu || "";
+                        thuongHieu.hidden = !sanPham.TenThuongHieu;
+                    }
+
+                    let moTa = trang.querySelector(".detail-description");
+                    if (!moTa && sanPham.MoTa) {
+                        moTa = document.createElement("section");
+                        moTa.className = "detail-description mt-4";
+                        moTa.setAttribute("aria-labelledby", "tieuDeMoTa");
+                        const tieuDe = document.createElement("h2");
+                        tieuDe.id = "tieuDeMoTa";
+                        tieuDe.className = "h5 fw-bold mb-3";
+                        tieuDe.textContent = "Thông tin sản phẩm";
+                        moTa.appendChild(tieuDe);
+                        moTa.appendChild(document.createElement("p"));
+                        trang.appendChild(moTa);
+                    }
+                    if (moTa) {
+                        moTa.querySelector("p").textContent = sanPham.MoTa || "";
+                        moTa.hidden = !sanPham.MoTa || !sanPham.MoTa.trim();
+                    }
+
+                    const cacGia = sanPham.PhanLoais.map(function (phanLoai) {
+                        return phanLoai.GiaSauGiam;
+                    });
+                    if (cacGia.every(function (giaBan) {
+                        return typeof giaBan === "number" && Number.isFinite(giaBan) && giaBan >= 0;
+                    })) {
+                        let giaBanDau = "Chưa có phân loại đang bán";
+                        if (cacGia.length) {
+                            const thapNhat = Math.min.apply(null, cacGia);
+                            const caoNhat = Math.max.apply(null, cacGia);
+                            giaBanDau = dinhDang.format(thapNhat) + " đ";
+                            if (thapNhat !== caoNhat) {
+                                giaBanDau += " – " + dinhDang.format(caoNhat) + " đ";
+                            }
+                        }
+                        trang.dataset.giaBanDau = giaBanDau;
+                        // Không ghi đè giá của kích cỡ khách đã chọn trong lúc API đang tải.
+                        if (gia && lanChon === 0) gia.textContent = giaBanDau;
+                    }
+                } catch (error) {
+                    loi.textContent = error.message || "Chưa tải được thông tin sản phẩm.";
+                    loi.hidden = false;
+                }
+            }
+
+            // Khôi phục link bộ lọc; chỉ chấp nhận đường dẫn cùng website.
+            try {
+                const urlCu = sessionStorage.getItem("dsSanPham");
+                const link = trang.querySelector('nav[aria-label="Đường dẫn"] a');
+                if (urlCu && link) {
+                    const url = new URL(urlCu, window.location.href);
+                    if (url.origin === window.location.origin) link.setAttribute("href", url.href);
+                }
+            } catch (error) { }
+
+            taiThongTinSanPham();
+
         })();
     

@@ -69,6 +69,13 @@ namespace Do_an.Hubs
             return base.OnDisconnected(stopCalled);
         }
 
+        public static void NgatTaiKhoan(int maTaiKhoan)
+        {
+            ChatTokenService.ThuHoiTaiKhoan(maTaiKhoan);
+            foreach (var kn in KetNoi)
+                if (kn.Value.Ma == maTaiKhoan) NgatPhien(kn.Value.PhienId);
+        }
+
         public static void NgatPhien(string phienId)
         {
             ChatTokenService.ThuHoi(phienId);

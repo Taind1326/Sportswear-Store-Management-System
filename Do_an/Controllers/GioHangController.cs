@@ -235,7 +235,7 @@ namespace Do_an.Controllers
                     gioHang = new GioHang
                     {
                         MaTaiKhoan = maTaiKhoan.Value,
-                        NgayTao = DateTime.Now
+                        NgayTao = Do_an.Services.DongHoHeThong.BayGio
                     };
 
                     db.GioHangs.Add(gioHang);

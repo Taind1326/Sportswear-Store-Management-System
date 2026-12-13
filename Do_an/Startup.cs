@@ -47,6 +47,12 @@ namespace Do_an
                     TimeZone = TimeZoneInfo.Utc
                 });
 
+            RecurringJob.AddOrUpdate<DonHangService>(
+                "sportix-huy-don-chuyen-khoan-het-han",
+                job => job.HuyDonChuyenKhoanHetHan(),
+                "* * * * *",
+                new RecurringJobOptions { TimeZone = TimeZoneInfo.Utc });
+
             // SignalR: đường dẫn /signalr. Quyền truy cập kiểm tra trong ThongBaoHub (AdminHub).
             app.MapSignalR();
 

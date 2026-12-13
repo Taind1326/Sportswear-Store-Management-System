@@ -23,7 +23,7 @@ namespace Do_an.Controllers
 
             using (var db = new SPORTIXEntities())
             {
-                var thoiDiem = DateTime.Now;
+                var thoiDiem = Do_an.Services.DongHoHeThong.BayGio;
                 var mocSanPhamMoi = thoiDiem.AddDays(-30);
 
                 ViewBag.SanPhamMoi = db.SanPhams.AsNoTracking()

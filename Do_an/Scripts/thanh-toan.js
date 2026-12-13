@@ -59,6 +59,8 @@
             if (remainingSeconds <= 0 && !daHetHan) {
 
                 daHetHan = true;
+                const qr = document.getElementById("qrThanhToan");
+                if (qr) qr.hidden = true;
 
                 clearInterval(countdownInterval);
 

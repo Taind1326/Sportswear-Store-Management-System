@@ -124,7 +124,7 @@ namespace Do_an.Areas.Admin.Controllers
                     if (!xoaVinhVien)
                     {
                         sanPham.DangBan = false;
-                        sanPham.NgayCapNhat = DateTime.Now;
+                        sanPham.NgayCapNhat = Do_an.Services.DongHoHeThong.BayGio;
 
                         db.SaveChanges();
                         giaoDich.Commit();

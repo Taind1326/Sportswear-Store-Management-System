@@ -125,7 +125,7 @@ BEGIN
 END;
 
 DECLARE @TonSau int = @TonTruoc + @SoLuongThem;
-DECLARE @NgayThucHien datetime = GETDATE();
+DECLARE @NgayThucHien datetime = DATEADD(HOUR, 7, SYSUTCDATETIME());
 
 UPDATE dbo.BienTheSanPham
 SET SoLuongTon = @TonSau

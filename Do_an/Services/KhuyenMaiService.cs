@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using Do_an.Models;
 
@@ -34,7 +34,7 @@ namespace Do_an.Services
                 .AsNoTracking()
                 .FirstOrDefault(x => x.MaCode == maCode);
 
-            return KiemTra(ma, tienHang, DateTime.Now);
+            return KiemTra(ma, tienHang, Do_an.Services.DongHoHeThong.BayGio);
         }
 
         public static KetQuaMaGiamGia KiemTraVaTinh(string maCode, decimal tienHang)

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using System.Web.Mvc;
 using Do_an.Models;
@@ -47,7 +47,7 @@ namespace Do_an.Areas.Admin.Controllers
                 var thongBao = new ThongBaoWebsite
                 {
                     MaNguoiTao = maTaiKhoan.Value,
-                    NgayTao = DateTime.Now
+                    NgayTao = Do_an.Services.DongHoHeThong.BayGio
                 };
 
                 GanNoiDung(thongBao, vm);
@@ -103,7 +103,7 @@ namespace Do_an.Areas.Admin.Controllers
                     return HttpNotFound();
 
                 GanNoiDung(thongBao, vm);
-                thongBao.NgayCapNhat = DateTime.Now;
+                thongBao.NgayCapNhat = Do_an.Services.DongHoHeThong.BayGio;
                 db.SaveChanges();
             }
 
@@ -123,7 +123,7 @@ namespace Do_an.Areas.Admin.Controllers
                     return HttpNotFound();
 
                 thongBao.HienThi = !thongBao.HienThi;
-                thongBao.NgayCapNhat = DateTime.Now;
+                thongBao.NgayCapNhat = Do_an.Services.DongHoHeThong.BayGio;
                 db.SaveChanges();
             }
 

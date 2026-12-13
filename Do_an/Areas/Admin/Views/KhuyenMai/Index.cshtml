@@ -1,4 +1,4 @@
-@model System.Collections.Generic.List<Do_an.Models.MaGiamGia>
+﻿@model System.Collections.Generic.List<Do_an.Models.MaGiamGia>
 @using System
 @using System.Globalization
 @using Do_an.Services
@@ -19,7 +19,7 @@
 
     int ketThuc = Math.Min(tongTrang, batDau + 4);
 
-    DateTime bayGio = DateTime.Now;
+    DateTime bayGio = Do_an.Services.DongHoHeThong.BayGio;
 }
 
 @helper NutTrang(

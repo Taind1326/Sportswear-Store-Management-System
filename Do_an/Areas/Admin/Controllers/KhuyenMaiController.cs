@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using System.Web.Mvc;
 using Do_an.Models;
@@ -44,8 +44,8 @@ namespace Do_an.Areas.Admin.Controllers
             return View("Form", new KhuyenMaiFormViewModel
             {
                 LoaiGiam = LoaiGiamGia.PhanTram,
-                NgayBatDau = DateTime.Today,
-                NgayKetThuc = DateTime.Today.AddMonths(1),
+                NgayBatDau = Do_an.Services.DongHoHeThong.HomNay,
+                NgayKetThuc = Do_an.Services.DongHoHeThong.HomNay.AddMonths(1),
                 SoLuotToiDa = 100,
                 HoatDong = true
             });
@@ -76,7 +76,7 @@ namespace Do_an.Areas.Admin.Controllers
                     SoLuotToiDa = vm.SoLuotToiDa,
                     SoLuotDaDung = 0,
                     HoatDong = vm.HoatDong,
-                    NgayTao = DateTime.Now
+                    NgayTao = Do_an.Services.DongHoHeThong.BayGio
                 });
                 db.SaveChanges();
             }

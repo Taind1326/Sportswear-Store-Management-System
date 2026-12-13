@@ -17,7 +17,7 @@ namespace Do_an.Services
         {
             using (var db = new SPORTIXEntities())
             {
-                var thoiDiem = DateTime.Now;
+                var thoiDiem = Do_an.Services.DongHoHeThong.BayGio;
 
                 var phanLoaiCanNhap = db.BienTheSanPhams
                     .AsNoTracking()

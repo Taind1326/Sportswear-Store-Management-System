@@ -1,4 +1,4 @@
-
+﻿
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -25,6 +25,51 @@ namespace Do_an.Services
     public class DonHangService
     {
         public const int KichThuocTrang = 10;
+
+        public const int SoPhutGiuHang = 5;
+
+        // Job chạy mỗi phút. Mỗi đơn là một transaction riêng; không hủy COD/đơn đã trả tiền.
+        public void HuyDonChuyenKhoanHetHan()
+        {
+            List<int> ids;
+            using (var db = new SPORTIXEntities())
+            {
+                var moc = DongHoHeThong.BayGio.AddMinutes(-SoPhutGiuHang);
+                ids = db.DonHangs.AsNoTracking()
+                    .Where(d => d.TrangThai == TrangThaiDonHang.ChoXacNhan &&
+                        d.ThanhToans.Any(t => t.PhuongThuc == TrangThaiThanhToan.PhuongThucChuyenKhoan &&
+                            t.TrangThai == TrangThaiThanhToan.ChuaThanhToan && t.NgayTao <= moc))
+                    .OrderBy(d => d.MaDonHang).Select(d => d.MaDonHang).Take(100).ToList();
+            }
+            foreach (int id in ids) HuyDonChuyenKhoanHetHan(id);
+        }
+
+        public void HuyDonChuyenKhoanHetHan(int maDonHang)
+        {
+            using (var db = new SPORTIXEntities())
+            {
+                var kn = (SqlConnection)db.Database.Connection;
+                kn.Open();
+                using (var gd = kn.BeginTransaction(IsolationLevel.Serializable))
+                {
+                    int? chuDon = null;
+                    using (var lenh = TaoLenh(kn, gd,
+                        @"SELECT MaTaiKhoan FROM dbo.DonHang WITH (UPDLOCK, HOLDLOCK)
+                          WHERE MaDonHang = @ma"))
+                    {
+                        lenh.Parameters.Add("@ma", SqlDbType.Int).Value = maDonHang;
+                        var value = lenh.ExecuteScalar();
+                        if (value != null && value != DBNull.Value) chuDon = Convert.ToInt32(value);
+                    }
+                    if (!chuDon.HasValue) { gd.Rollback(); return; }
+                    var kq = ThucHienHuy(kn, gd, maDonHang,
+                        "Hết thời gian giữ hàng chờ chuyển khoản (5 phút).",
+                        chuDon.Value, chuDon, null, null, null, true);
+                    if (kq == KetQuaHuyDon.ThanhCong) gd.Commit();
+                    else gd.Rollback();
+                }
+            }
+        }
 
         // =========================================================
         // DANH SACH / CHI TIET
@@ -273,7 +318,7 @@ namespace Do_an.Services
                             giaoDich,
                             @"UPDATE dbo.DonHang
                               SET TrangThai = @moi,
-                                  NgayCapNhat = SYSDATETIME()
+                                  NgayCapNhat = DATEADD(HOUR, 7, SYSUTCDATETIME())
                               WHERE MaDonHang = @ma
                                 AND TrangThai = @cu"))
                         {
@@ -373,7 +418,7 @@ namespace Do_an.Services
                 tt.TrangThai =
                     TrangThaiThanhToan.DaThanhToan;
 
-                tt.NgayThanhToan = DateTime.Now;
+                tt.NgayThanhToan = Do_an.Services.DongHoHeThong.BayGio;
 
                 tt.MaNguoiXacNhan = maAdmin;
 
@@ -662,7 +707,7 @@ namespace Do_an.Services
                             giaoDich,
                             @"UPDATE dbo.ThanhToan
                               SET TrangThai = @daHoanTien,
-                                  NgayHoanTien = SYSDATETIME(),
+                                  NgayHoanTien = DATEADD(HOUR, 7, SYSUTCDATETIME()),
                                   MaNguoiXacNhan = @maAdmin,
                                   GhiChu = CASE
                                       WHEN ISNULL(GhiChu, N'') = N''
@@ -844,7 +889,8 @@ namespace Do_an.Services
             int? maTaiKhoanSoHuu,
             string nganHangHoanTien,
             string soTaiKhoanHoanTien,
-            string chuTaiKhoanHoanTien)
+            string chuTaiKhoanHoanTien,
+            bool chiHuyHetHan = false)
         {
             int maChuDon;
             string trangThai;
@@ -934,6 +980,25 @@ namespace Do_an.Services
                 }
             }
 
+            if (chiHuyHetHan)
+            {
+                // Recheck dưới khóa: đối soát đã ghi nhận tiền thì không được hủy/hoàn kho.
+                if (phuongThucThanhToan != TrangThaiThanhToan.PhuongThucChuyenKhoan ||
+                    trangThaiThanhToan != TrangThaiThanhToan.ChuaThanhToan)
+                    return KetQuaHuyDon.KhongTheHuy;
+                using (var lenh = TaoLenh(kn, gd,
+                    @"SELECT COUNT(*) FROM dbo.ThanhToan
+                      WHERE MaDonHang = @ma AND PhuongThuc = 'ChuyenKhoan'
+                        AND TrangThai = 'ChuaThanhToan' AND NgayTao <= @moc"))
+                {
+                    lenh.Parameters.Add("@ma", SqlDbType.Int).Value = maDonHang;
+                    lenh.Parameters.Add("@moc", SqlDbType.DateTime2).Value =
+                        DongHoHeThong.BayGio.AddMinutes(-SoPhutGiuHang);
+                    if (Convert.ToInt32(lenh.ExecuteScalar()) != 1)
+                        return KetQuaHuyDon.KhongTheHuy;
+                }
+            }
+
             bool laChuyenKhoanDaThanhToan =
                 string.Equals(
                     phuongThucThanhToan,
@@ -972,7 +1037,7 @@ namespace Do_an.Services
                 @"UPDATE dbo.DonHang
                   SET TrangThai = @tt,
                       LyDoHuy = @lydo,
-                      NgayCapNhat = SYSDATETIME()
+                      NgayCapNhat = DATEADD(HOUR, 7, SYSUTCDATETIME())
                   WHERE MaDonHang = @ma
                     AND TrangThai = @trangThaiCu"))
             {
@@ -1092,7 +1157,7 @@ namespace Do_an.Services
                           @truoc,
                           @truoc + @sl,
                           @lydo,
-                          GETDATE()
+                          DATEADD(HOUR, 7, SYSUTCDATETIME())
                       );"))
                 {
                     lenh.Parameters.Add(

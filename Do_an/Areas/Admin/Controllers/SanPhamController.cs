@@ -206,7 +206,7 @@ namespace Do_an.Areas.Admin.Controllers
                 NoiBat = model.NoiBat,
                 DangBan = true,
                 PhanTramGiam = 0,
-                NgayTao = DateTime.Now
+                NgayTao = Do_an.Services.DongHoHeThong.BayGio
             };
 
             foreach (var dong in model.PhanLoai)
@@ -507,7 +507,7 @@ namespace Do_an.Areas.Admin.Controllers
             sanPham.PhanTramGiam = model.PhanTramGiam.Value;
             sanPham.NoiBat = model.NoiBat;
             sanPham.DangBan = model.DangBan;
-            sanPham.NgayCapNhat = DateTime.Now;
+            sanPham.NgayCapNhat = Do_an.Services.DongHoHeThong.BayGio;
 
             const string thuMucAnh = "~/Content/images/san-pham/";
             string tepMoi = null;
@@ -712,7 +712,7 @@ namespace Do_an.Areas.Admin.Controllers
                 }
 
                 db.BienTheSanPhams.Add(phanLoai);
-                sanPham.NgayCapNhat = DateTime.Now;
+                sanPham.NgayCapNhat = Do_an.Services.DongHoHeThong.BayGio;
 
                 db.SaveChanges();
                 daLuuDb = true;
@@ -902,7 +902,7 @@ namespace Do_an.Areas.Admin.Controllers
             phanLoai.GiaBan = model.GiaBan.Value;
             phanLoai.DangBan = model.DangBan;
 
-            phanLoai.SanPham.NgayCapNhat = DateTime.Now;
+            phanLoai.SanPham.NgayCapNhat = Do_an.Services.DongHoHeThong.BayGio;
 
             const string thuMucAnh = "~/Content/images/san-pham/";
             string tepMoi = null;

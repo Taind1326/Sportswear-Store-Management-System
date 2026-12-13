@@ -463,10 +463,10 @@ namespace Do_an.Services
                                       (
                                           SECOND,
                                           -30,
-                                          SYSDATETIME()
+                                          DATEADD(HOUR, 7, SYSUTCDATETIME())
                                       )
                                   ),
-                                  SYSDATETIME()",
+                                  DATEADD(HOUR, 7, SYSUTCDATETIME())",
                             connection,
                             transaction))
                         {
@@ -531,7 +531,7 @@ namespace Do_an.Services
             using (SqlCommand command = new SqlCommand(
                 @"UPDATE dbo.SePayPollingState
                   SET LastTransactionId = @lastId,
-                      UpdatedAt = SYSDATETIME()
+                      UpdatedAt = DATEADD(HOUR, 7, SYSUTCDATETIME())
                   WHERE BankAccountId = @bankId",
                 connection))
             {
@@ -1004,7 +1004,7 @@ namespace Do_an.Services
             using (SqlCommand command = new SqlCommand(
                 @"UPDATE dbo.ThanhToan
           SET TrangThai = @choHoanTien,
-              NgayThanhToan = COALESCE(NgayThanhToan, SYSDATETIME()),
+              NgayThanhToan = COALESCE(NgayThanhToan, DATEADD(HOUR, 7, SYSUTCDATETIME())),
               GhiChu = LEFT(
                   CASE
                       WHEN ISNULL(GhiChu, N'') = N''
@@ -1081,7 +1081,7 @@ namespace Do_an.Services
             using (SqlCommand command = new SqlCommand(
                 @"UPDATE dbo.ThanhToan
                   SET TrangThai = 'DaThanhToan',
-                      NgayThanhToan = SYSDATETIME(),
+                      NgayThanhToan = DATEADD(HOUR, 7, SYSUTCDATETIME()),
                       GhiChu =
                           CASE
                               WHEN ISNULL(GhiChu, N'') = N''
@@ -1210,8 +1210,8 @@ namespace Do_an.Services
                     @status,
                     @message,
                     @rawPayload,
-                    SYSDATETIME(),
-                    SYSDATETIME()
+                    DATEADD(HOUR, 7, SYSUTCDATETIME()),
+                    DATEADD(HOUR, 7, SYSUTCDATETIME())
                 )",
                 connection,
                 transaction))
@@ -1305,7 +1305,7 @@ namespace Do_an.Services
                     "@transactionDate",
                     SqlDbType.DateTime2).Value =
                     item.TransactionDate.HasValue
-                        ? (object)item.TransactionDate.Value.DateTime
+                        ? (object)item.TransactionDate.Value.ToOffset(TimeSpan.FromHours(7)).DateTime
                         : DBNull.Value;
 
                 command.Parameters.Add(

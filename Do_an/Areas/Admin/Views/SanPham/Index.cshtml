@@ -7,7 +7,7 @@
     ViewBag.Title = "Quản lý sản phẩm";
 
     var vi = CultureInfo.GetCultureInfo("vi-VN");
-    var homNay = DateTime.Now;
+    var homNay = Do_an.Services.DongHoHeThong.BayGio;
     var danhSach = Model.ToList();
 
     string tuKhoa = ViewBag.TuKhoa;

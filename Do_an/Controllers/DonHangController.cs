@@ -1,4 +1,4 @@
-
+﻿
 using System;
 using System.Collections.Generic;
 using System.Configuration;
@@ -469,7 +469,7 @@ namespace Do_an.Controllers
                                 AND NgayKetThuc >= @p1
                                 AND DonToiThieu <= @p2",
                             maGiamGia.Value,
-                            DateTime.Now,
+                            Do_an.Services.DongHoHeThong.BayGio,
                             tienHang
                         );
 
@@ -490,13 +490,23 @@ namespace Do_an.Controllers
                     decimal tongTien =
                         tienHang - tienGiam + phiVanChuyen;
 
+                    // Không tạo đơn SePay không thể thanh toán: giỏ/kho/voucher sẽ rollback.
+                    if (phuongThuc == "ChuyenKhoan" && tongTien <= 0)
+                    {
+                        ModelState.AddModelError("PhuongThucThanhToan",
+                            "Đơn 0 đồng không cần chuyển khoản. Vui lòng chọn COD để đặt hàng.");
+                        giaoDich.Rollback();
+                        TV3NapLaiDanhSach(db, maTaiKhoan.Value, model);
+                        return View("DatHang", model);
+                    }
+
                     // 3. Tạo đơn hàng.
                     var donHang = new DonHang
                     {
                         MaTaiKhoan = maTaiKhoan.Value,
                         MaGiamGia = maGiamGia,
                         MaCodeDaDung = maCodeDaDung,
-                        NgayDat = DateTime.Now,
+                        NgayDat = Do_an.Services.DongHoHeThong.BayGio,
 
                         HoTenNguoiNhan = model.HoTenNguoiNhan.Trim(),
                         SoDienThoai = model.SoDienThoai.Trim(),
@@ -582,7 +592,7 @@ namespace Do_an.Controllers
                             ? "SPX" + Guid.NewGuid().ToString("N").ToUpperInvariant()
                             : maThanhToan,
 
-                        NgayTao = DateTime.Now,
+                        NgayTao = Do_an.Services.DongHoHeThong.BayGio,
 
                         GhiChu = phuongThuc == "ChuyenKhoan"
                             ? "Chờ xác nhận chuyển khoản SePay."
@@ -666,6 +676,9 @@ namespace Do_an.Controllers
                 if (donHang == null)
                     return HttpNotFound();
 
+                dichVu.HuyDonChuyenKhoanHetHan(id);
+                donHang = db.DonHangs.AsNoTracking().First(x => x.MaDonHang == id);
+
                 // Không dùng AsNoTracking vì cần lưu metadata SePay.
                 var thanhToan = db.ThanhToans
                     .FirstOrDefault(x =>
@@ -682,10 +695,8 @@ namespace Do_an.Controllers
                     DateTimeKind.Unspecified
                 );
 
-                ViewBag.PaymentExpiresAtMs = new DateTimeOffset(
-                    ngayTaoThanhToan,
-                    TimeSpan.FromHours(7)
-                ).AddMinutes(5).ToUnixTimeMilliseconds();
+                ViewBag.PaymentExpiresAtMs = DongHoHeThong.UnixMilliseconds(
+                    ngayTaoThanhToan.AddMinutes(DonHangService.SoPhutGiuHang));
 
                 // Không tạo VA cho đơn đã hủy.
                 if (donHang.TrangThai == "DaHuy")
@@ -825,6 +836,9 @@ namespace Do_an.Controllers
                 {
                     return HttpNotFound();
                 }
+
+                dichVu.HuyDonChuyenKhoanHetHan(id);
+                donHang = db.DonHangs.AsNoTracking().First(x => x.MaDonHang == id);
 
                 var thanhToan = db.ThanhToans
                     .AsNoTracking()

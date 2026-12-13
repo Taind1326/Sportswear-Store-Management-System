@@ -8,7 +8,7 @@
     ViewBag.Title = "Trang chủ";
 
     var vi = CultureInfo.GetCultureInfo("vi-VN");
-    var thoiDiem = DateTime.Now;
+    var thoiDiem = Do_an.Services.DongHoHeThong.BayGio;
 
     string urlSanPham = Url.Action(
         "Index", "SanPham", new { area = "" });
@@ -54,7 +54,7 @@
                  data-reveal>
             <div class="home-hero-copy">
                 <span class="home-tag">
-                    SPORTIX COLLECTION @DateTime.Now.Year
+                    SPORTIX COLLECTION @Do_an.Services.DongHoHeThong.BayGio.Year
                 </span>
 
                 <h1 id="homeTitle">

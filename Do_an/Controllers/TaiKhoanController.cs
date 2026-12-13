@@ -65,7 +65,7 @@ namespace Do_an.Controllers
                 SoDienThoai = model.SoDienThoai.Trim(),
                 VaiTro = XacThucService.VaiTroUser, // luôn là User, không nhận từ form
                 HoatDong = true,
-                NgayTao = DateTime.Now
+                NgayTao = Do_an.Services.DongHoHeThong.BayGio
             };
 
             db.TaiKhoans.Add(tk);
@@ -280,7 +280,7 @@ namespace Do_an.Controllers
                     SoDienThoai = null,
                     VaiTro = XacThucService.VaiTroUser,
                     HoatDong = true,
-                    NgayTao = DateTime.Now
+                    NgayTao = Do_an.Services.DongHoHeThong.BayGio
                 };
 
                 db.TaiKhoans.Add(tk);
@@ -412,7 +412,7 @@ namespace Do_an.Controllers
             }
 
             Session[KhoaQmkDaXacMinh] = ma;
-            Session[KhoaQmkHan] = DateTime.Now.AddMinutes(10);
+            Session[KhoaQmkHan] = Do_an.Services.DongHoHeThong.BayGio.AddMinutes(10);
             Session.Remove(KhoaQmkMaTk);
 
             return RedirectToAction("DatLaiMatKhau");
@@ -479,6 +479,8 @@ namespace Do_an.Controllers
 
             XoaPhienQuenMatKhau();
             XacThucService.XoaCookieGhiNho();
+            Do_an.Hubs.ChatHub.NgatTaiKhoan(maTk);
+            ThongBaoService.ThuHoiTokenTaiKhoan(maTk);
 
             TempData["ThanhCong"] =
                 "Đặt lại mật khẩu thành công. Hãy đăng nhập bằng mật khẩu mới.";
@@ -533,7 +535,7 @@ namespace Do_an.Controllers
             if (!(Session[KhoaQmkDaXacMinh] is int) || !(Session[KhoaQmkHan] is DateTime))
                 return null;
 
-            if (DateTime.Now > (DateTime)Session[KhoaQmkHan])
+            if (Do_an.Services.DongHoHeThong.BayGio > (DateTime)Session[KhoaQmkHan])
             {
                 XoaPhienQuenMatKhau();
                 return null;
@@ -651,6 +653,11 @@ namespace Do_an.Controllers
 
             tk.MatKhauHash = MatKhauHelper.BamMatKhau(model.MatKhauMoi);
             db.SaveChanges();
+
+            XacThucService.CapNhatDauVanTayPhien(tk.MatKhauHash);
+            XacThucService.XoaCookieGhiNho();
+            Do_an.Hubs.ChatHub.NgatTaiKhoan(ma);
+            ThongBaoService.ThuHoiTokenTaiKhoan(ma);
 
             TempData["ThanhCong"] = "Đổi mật khẩu thành công.";
             return RedirectToAction("HoSo");

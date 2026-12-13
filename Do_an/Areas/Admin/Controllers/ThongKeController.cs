@@ -13,7 +13,7 @@ namespace Do_an.Areas.Admin.Controllers
         [HttpGet]
         public ActionResult Index(string tuNgay, string denNgay, string thang)
         {
-            var homNay = DateTime.Today;
+            var homNay = Do_an.Services.DongHoHeThong.HomNay;
             var ngayDauThang = new DateTime(homNay.Year, homNay.Month, 1);
             var model = new ThongKeViewModel
             {

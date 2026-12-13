@@ -1,4 +1,4 @@
-using System.Threading.Tasks;
+﻿using System.Threading.Tasks;
 using Do_an.Services;
 using Microsoft.AspNet.SignalR;
 using Microsoft.AspNet.SignalR.Hubs;
@@ -29,6 +29,28 @@ namespace Do_an.Hubs
     [AdminHub]
     public class ThongBaoHub : Hub
     {
+        private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, int> KetNoi =
+            new System.Collections.Concurrent.ConcurrentDictionary<string, int>();
+
+        public static void NgatTaiKhoan(int ma)
+        {
+            var hub = GlobalHost.ConnectionManager.GetHubContext<ThongBaoHub>();
+            foreach (var kn in KetNoi)
+            {
+                if (kn.Value != ma) continue;
+                int bo;
+                KetNoi.TryRemove(kn.Key, out bo);
+                hub.Groups.Remove(kn.Key, TenNhom(ma));
+            }
+        }
+
+        public override Task OnDisconnected(bool stopCalled)
+        {
+            int bo;
+            KetNoi.TryRemove(Context.ConnectionId, out bo);
+            return base.OnDisconnected(stopCalled);
+        }
+
         public static string TenNhom(int maTaiKhoan)
         {
             return "admin-" + maTaiKhoan;
@@ -42,6 +64,7 @@ namespace Do_an.Hubs
 
             if (maAdmin.HasValue)
             {
+                KetNoi[Context.ConnectionId] = maAdmin.Value;
                 await Groups.Add(
                     Context.ConnectionId,
                     TenNhom(maAdmin.Value));
@@ -58,6 +81,7 @@ namespace Do_an.Hubs
 
             if (maAdmin.HasValue)
             {
+                KetNoi[Context.ConnectionId] = maAdmin.Value;
                 await Groups.Add(
                     Context.ConnectionId,
                     TenNhom(maAdmin.Value));

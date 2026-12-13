@@ -36,11 +36,15 @@ namespace Do_an
             // Khoi tao tai khoan Admin mac dinh.
             XacThucService.TaoAdminMacDinh();
 
-            // Khoi phuc dang nhap tu Cookie.
-            XacThucService.KhoiPhucTuCookie();
-
             // Khoi dong SePay API Polling moi 5 giay.
             SePayPollingService.Start();
+        }
+
+        // AcquireRequestState là lúc Session đã sẵn sàng cho từng request.
+        protected void Application_AcquireRequestState(object sender, EventArgs e)
+        {
+            if (Context != null && Context.Session != null)
+                XacThucService.KhoiPhucTuCookie();
         }
 
         protected void Application_End()

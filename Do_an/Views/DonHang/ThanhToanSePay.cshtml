@@ -119,7 +119,7 @@
                         @Model.SoTien.ToString("N0") đ
                     </h4>
 
-                    <img src="@qrUrl"
+                    <img id="qrThanhToan" src="@qrUrl"
                          alt="Mã QR thanh toán SePay"
                          class="payment-qr" />
 
@@ -219,9 +219,9 @@
                              class="mt-2"
                              hidden>
 
-                            Đã hết 5 phút chờ thanh toán.
-                            Nếu bạn đã chuyển khoản, vui lòng chờ hệ thống xác nhận.
-                            Không chuyển khoản thêm lần nữa.
+                            Đã hết 5 phút giữ hàng chờ thanh toán. Không chuyển khoản thêm.
+                            Hệ thống kiểm tra và hủy đơn chưa thanh toán để trả lại tồn kho.
+                            Nếu tiền đã vào sau khi đơn hủy, khoản tiền sẽ được xử lý hoàn trả.
 
                         </div>
                     </div>

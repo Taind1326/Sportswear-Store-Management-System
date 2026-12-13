@@ -35,6 +35,12 @@ namespace Do_an.Services
             return token;
         }
 
+        public static void ThuHoiTaiKhoan(int ma)
+        {
+            foreach (var token in boNho.Where(x => ((ChatNguoiDung)x.Value).Ma == ma)
+                .Select(x => x.Key).ToList()) boNho.Remove(token);
+        }
+
         public static void ThuHoi(string phienId)
         {
             var cacToken = boNho
@@ -96,7 +102,7 @@ namespace Do_an.Services
 
         public object ThanhJs()
         {
-            string gio = NgayTinCuoi.Date == DateTime.Today
+            string gio = NgayTinCuoi.Date == Do_an.Services.DongHoHeThong.HomNay
                 ? NgayTinCuoi.ToString("HH:mm")
                 : NgayTinCuoi.ToString("dd/MM");
 
@@ -194,7 +200,7 @@ BEGIN
     SET @cuoc = SCOPE_IDENTITY();
 END;
 
-DECLARE @bayGio DATETIME2 = SYSDATETIME();
+DECLARE @bayGio DATETIME2 = DATEADD(HOUR, 7, SYSUTCDATETIME());
 
 INSERT INTO dbo.TinNhanChat
     (MaCuocTroChuyen, MaNguoiGui, LaAdminGui, NoiDung, NgayGui)

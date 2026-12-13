@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Data.Entity.Infrastructure;
 using System.Data.SqlClient;
 using System.Linq;
@@ -92,7 +92,7 @@ namespace Do_an.Controllers
                 {
                     MaTaiKhoan = maTaiKhoan,
                     MaThongBaoWebsite = id,
-                    NgayXem = DateTime.Now
+                    NgayXem = Do_an.Services.DongHoHeThong.BayGio
                 });
 
                 try
