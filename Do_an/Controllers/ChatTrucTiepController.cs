@@ -28,7 +28,7 @@ namespace Do_an.Controllers
 
             return Json(new
             {
-                token = ChatTokenService.Tao(tk.MaTaiKhoan, laAdmin),
+                token = ChatTokenService.Tao(tk.MaTaiKhoan, laAdmin, Session.SessionID),
                 laAdmin = laAdmin,
                 hoTen = tk.HoTen,
                 chuaDoc = laAdmin

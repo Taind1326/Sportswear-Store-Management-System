@@ -4,6 +4,7 @@ using System.Configuration;
 using System.Data.EntityClient;
 using System.Data.SqlClient;
 using System.Runtime.Caching;
+using System.Linq;
 
 namespace Do_an.Services
 {
@@ -12,6 +13,7 @@ namespace Do_an.Services
     {
         public int Ma { get; set; }
         public bool LaAdmin { get; set; }
+        public string PhienId { get; set; }
     }
 
     // Token ngắn hạn để mở kết nối SignalR. Cấp từ ChatTrucTiepController.Token
@@ -21,19 +23,26 @@ namespace Do_an.Services
         private static readonly MemoryCache boNho =
             new MemoryCache("sportix-chat-token");
 
-        public static string Tao(int ma, bool laAdmin)
+        public static string Tao(int ma, bool laAdmin, string phienId)
         {
             string token = Guid.NewGuid().ToString("N");
 
             boNho.Set(
                 token,
-                new ChatNguoiDung { Ma = ma, LaAdmin = laAdmin },
-                new CacheItemPolicy
-                {
-                    SlidingExpiration = TimeSpan.FromHours(12)
-                });
+                new ChatNguoiDung { Ma = ma, LaAdmin = laAdmin, PhienId = phienId },
+                new CacheItemPolicy { SlidingExpiration = TimeSpan.FromHours(12) });
 
             return token;
+        }
+
+        public static void ThuHoi(string phienId)
+        {
+            var cacToken = boNho
+                .Where(x => ((ChatNguoiDung)x.Value).PhienId == phienId)
+                .Select(x => x.Key)
+                .ToList();
+
+            foreach (string token in cacToken) boNho.Remove(token);
         }
 
         public static ChatNguoiDung Lay(string token)
