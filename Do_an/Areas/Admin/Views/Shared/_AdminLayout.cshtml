@@ -15,6 +15,7 @@
     bool trangThongKe = controller == "ThongKe";
     bool trangKhuyenMai = controller == "KhuyenMai";
     bool trangThongBaoWeb = controller == "ThongBaoWebsite";
+    bool trangChat = controller == "ChatTrucTiep";
 }
 
 <!DOCTYPE html>
@@ -93,6 +94,14 @@
                    aria-current="@(trangThongKe ? "page" : null)">
                     <i class="bi bi-bar-chart" aria-hidden="true"></i>
                     Thống kê
+                </a>
+
+                <a href="@Url.Action("Index", "ChatTrucTiep", new { area = "Admin" })"
+                   class="admin-menu-item @(trangChat ? "active" : "")"
+                   aria-current="@(trangChat ? "page" : null)">
+                    <i class="bi bi-chat-dots" aria-hidden="true"></i>
+                    Chat khách hàng
+                    <span id="chatAdminBadge" class="badge rounded-pill bg-danger ms-auto" hidden>0</span>
                 </a>
 
                 <details class="admin-menu-group"
@@ -248,6 +257,13 @@
     <script src="@Url.Content("~/Scripts/jquery.signalR-2.4.3.min.js")"></script>
     <script src="@Url.Content("~/signalr/hubs")"></script>
     <script src="@Url.Content("~/Scripts/sportix-thongbao-admin.js")"></script>
+    <script>
+        window.SPORTIX_CHAT = {
+            token: "@Url.Action("Token", "ChatTrucTiep", new { area = "" })",
+            hub: "@Url.Content("~/signalr")"
+        };
+    </script>
+    <script src="@Url.Content("~/Scripts/admin/Sportix_chat_admin.js")"></script>
 
     @RenderSection("scripts", required: false)
 </body>
