@@ -1,4 +1,5 @@
 using Do_an.Models;
+using Do_an.Services;
 using System;
 using System.Data.Entity;
 using System.Linq;
@@ -113,6 +114,100 @@ namespace Do_an.Controllers.Api
                     TongSanPham = tongSanPham,
                     TongTrang = tongTrang,
                     SanPhams = danhSach
+                });
+            }
+        }
+        // Giữ nguyên điều kiện và dữ liệu của action MVC BienThe.
+        // Route dùng query string để JS cũ chỉ cần đổi data-api trong view.
+        [HttpGet]
+        [Route("{id:int}/phanloai")]
+        [Route("{id:int}/phanloai/{maBienThe:int}")]
+        public IHttpActionResult PhanLoai(int id, int maBienThe)
+        {
+            if (!ModelState.IsValid) return BadRequest(ModelState);
+            using (var db = new SPORTIXEntities())
+            {
+                var bienThe = db.BienTheSanPhams.AsNoTracking()
+                    .Where(x => x.MaSanPham == id && x.MaBienThe == maBienThe
+                        && x.DangBan && x.SanPham.DangBan)
+                    .Select(x => new
+                    {
+                        x.MaBienThe,
+                        x.MauSac,
+                        x.KichThuoc,
+                        x.GiaBan,
+                        x.SoLuongTon,
+                        x.SanPham.PhanTramGiam
+                    }).SingleOrDefault();
+
+                if (bienThe == null) return NotFound();
+                return Ok(new
+                {
+                    bienThe.MaBienThe,
+                    MauSac = QuyTacSanPham.ChuanHoa(bienThe.MauSac),
+                    KichThuoc = QuyTacSanPham.ChuanHoa(bienThe.KichThuoc),
+                    GiaGoc = bienThe.GiaBan,
+                    GiaSauGiam = QuyTacSanPham.GiaSauGiam(
+                        bienThe.GiaBan, bienThe.PhanTramGiam),
+                    bienThe.SoLuongTon,
+                    ConHang = bienThe.SoLuongTon > 0
+                });
+            }
+        }
+
+        [HttpGet]
+        [Route("{id:int}")]
+        public IHttpActionResult ChiTiet(int id)
+        {
+            if (!ModelState.IsValid) return BadRequest(ModelState);
+            using (var db = new SPORTIXEntities())
+            {
+                // Cùng điều kiện với trang chi tiết MVC: sản phẩm phải đang bán.
+                var sp = db.SanPhams.AsNoTracking()
+                    .Include(x => x.HinhAnhSanPhams)
+                    .Include(x => x.BienTheSanPhams)
+                    .Include(x => x.ThuongHieu)
+                    .SingleOrDefault(x => x.MaSanPham == id && x.DangBan);
+                if (sp == null) return NotFound();
+
+                // Chọn rõ trường trả về, tránh serialize quan hệ EF vòng lặp.
+                return Ok(new
+                {
+                    sp.MaSanPham,
+                    sp.TenSanPham,
+                    sp.MoTa,
+                    sp.MaLoaiHang,
+                    sp.MaThuongHieu,
+                    TenThuongHieu = sp.ThuongHieu == null
+                        ? null : sp.ThuongHieu.TenThuongHieu,
+                    sp.PhanTramGiam,
+                    sp.NoiBat,
+                    sp.NgayTao,
+                    HinhAnhs = sp.HinhAnhSanPhams
+                        .Where(x => !string.IsNullOrWhiteSpace(x.DuongDanAnh))
+                        .OrderByDescending(x => x.AnhDaiDien)
+                        .ThenBy(x => x.ThuTu).ThenBy(x => x.MaHinhAnh)
+                        .Select(x => new
+                        {
+                            x.MaHinhAnh,
+                            x.DuongDanAnh,
+                            x.MoTaAnh,
+                            x.AnhDaiDien,
+                            x.ThuTu
+                        }).ToList(),
+                    PhanLoais = sp.BienTheSanPhams.Where(x => x.DangBan)
+                        .OrderBy(x => x.MauSac).ThenBy(x => x.KichThuoc)
+                        .Select(x => new
+                        {
+                            x.MaBienThe,
+                            MauSac = QuyTacSanPham.ChuanHoa(x.MauSac),
+                            KichThuoc = QuyTacSanPham.ChuanHoa(x.KichThuoc),
+                            GiaGoc = x.GiaBan,
+                            GiaSauGiam = QuyTacSanPham.GiaSauGiam(
+                                x.GiaBan, sp.PhanTramGiam),
+                            x.SoLuongTon,
+                            ConHang = x.SoLuongTon > 0
+                        }).ToList()
                 });
             }
         }

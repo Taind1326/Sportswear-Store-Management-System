@@ -69,7 +69,7 @@
 
 <div id="chiTietSanPham"
      class="sportix-detail container py-4 py-lg-5"
-     data-api="@Url.Action("BienThe", "SanPham", new { area = "", id = Model.MaSanPham })"
+     data-api="@Url.Content("~/api/sanpham/" + Model.MaSanPham + "/phanloai")"
      data-anh-mac-dinh="@anhMacDinh"
      data-gia-ban-dau="@giaBanDau">
 
@@ -81,12 +81,19 @@
         </a>
     </nav>
     <script>
-        try {
-            var urlCu = sessionStorage.getItem("dsSanPham");
-            if (urlCu) {
-                document.querySelector('nav[aria-label="Đường dẫn"] a').href = urlCu;
-            }
-        } catch (e) { }
+<script>
+    try {
+        var urlCu = sessionStorage.getItem("dsSanPham");
+        var linkQuayLai = document.querySelector(
+            'nav[aria-label="Đường dẫn"] a'
+        );
+
+        if (urlCu && linkQuayLai) {
+            linkQuayLai.setAttribute("href", urlCu);
+        }
+    } catch (e) {
+    }
+</script>
     </script>
 
     <div class="detail-card">
