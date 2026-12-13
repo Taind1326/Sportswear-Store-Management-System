@@ -81,17 +81,19 @@
         </a>
     </nav>
     <script>
-            try {
-                var urlCu = sessionStorage.getItem("dsSanPham");
-                var linkQuayLai = document.querySelector(
-                    'nav[aria-label="Đường dẫn"] a'
-                );
+<script>
+    try {
+        var urlCu = sessionStorage.getItem("dsSanPham");
+        var linkQuayLai = document.querySelector(
+            'nav[aria-label="Đường dẫn"] a'
+        );
 
-                if (urlCu && linkQuayLai) {
-                    linkQuayLai.setAttribute("href", urlCu);
-                }
-            } catch (e) {
-            }
+        if (urlCu && linkQuayLai) {
+            linkQuayLai.setAttribute("href", urlCu);
+        }
+    } catch (e) {
+    }
+</script>
     </script>
 
     <div class="detail-card">
