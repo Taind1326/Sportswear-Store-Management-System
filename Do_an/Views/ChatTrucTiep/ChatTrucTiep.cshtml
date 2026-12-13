@@ -136,6 +136,7 @@
 
             .chat-live-khung.thu-nho {
                 height: auto;
+                bottom: 84px;
             }
 
                 .chat-live-khung.thu-nho .chat-live-than {
@@ -420,6 +421,12 @@
                 khung.classList.add("thu-nho");
             });
 
+            khung.querySelector(".chat-live-dau").addEventListener("click", function (e) {
+                if (khung.classList.contains("thu-nho") && !e.target.closest(".chat-live-dieukhien")) {
+                    mo();
+                }
+            });
+
             // Mở trợ lý AI thì tự đóng khung này, tránh 2 khung chồng lên nhau.
             var nutAi = $id("chatAiNut");
             if (nutAi) nutAi.addEventListener("click", function () { dong(false); });
@@ -522,6 +529,11 @@
                     proxy = conn.createHubProxy("chatHub");
                     proxy.on("nhanTinNhan", khiCoTin);
                     proxy.on("dangGo", khiAdminGo);
+                    var dangRoiTrang = false;
+                    window.addEventListener("beforeunload", function () { dangRoiTrang = true; });
+                    proxy.on("dangXuat", function () {
+                        if (!dangRoiTrang) window.location.reload();
+                    });
 
                     conn.reconnecting(function () {
                         datTrangThai("Đang kết nối lại...");

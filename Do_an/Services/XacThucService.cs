@@ -5,6 +5,7 @@ using System.Linq;
 using System.Web;
 using Do_an.Models;
 using System.Web.Security;
+using Do_an.Hubs;
 
 namespace Do_an.Services
 {
@@ -32,6 +33,13 @@ namespace Do_an.Services
                 return ma;
 
             return null;
+        }
+
+        private static void NgatChat()
+        {
+            HttpContext ctx = HttpContext.Current;
+            if (ctx != null && ctx.Session != null)
+                ChatHub.NgatPhien(ctx.Session.SessionID);
         }
 
         // Trả về tài khoản đang đăng nhập NẾU còn tồn tại và chưa bị khóa.
@@ -78,6 +86,7 @@ namespace Do_an.Services
 
         public static void DangNhap(TaiKhoan tk)
         {
+            NgatChat();
             var session = HttpContext.Current.Session;
             session.Clear();
             session[KhoaMaTaiKhoan] = tk.MaTaiKhoan;
@@ -96,6 +105,7 @@ namespace Do_an.Services
 
         public static void DangXuat()
         {
+            NgatChat();
             XoaCookieGhiNho();
 
             if (HttpContext.Current != null && HttpContext.Current.Session != null)

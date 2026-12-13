@@ -102,6 +102,11 @@
             });
 
             proxy.on("dangGo", function (d2) { phat("dang-go", d2); });
+            var dangRoiTrang = false;
+            window.addEventListener("beforeunload", function () { dangRoiTrang = true; });
+            proxy.on("dangXuat", function () {
+                if (!dangRoiTrang) window.location.reload();
+            });
 
             proxy.on("capNhatDaDoc", function (d2) {
                 capNhatBadge(d2.chuaDoc);
