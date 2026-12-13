@@ -51,8 +51,7 @@ namespace Do_an.Areas.Admin.Controllers
                 .Include(x => x.ThuongHieu)
                 .Include(x => x.BienTheSanPhams)
                 .Include(x => x.HinhAnhSanPhams)
-                .OrderByDescending(x => x.NgayTao)
-                .ThenByDescending(x => x.MaSanPham)
+                .OrderBy(x => x.MaSanPham)
                 .Skip((trang - 1) * kichThuocTrang)
                 .Take(kichThuocTrang)
                 .ToList();

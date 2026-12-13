@@ -80,6 +80,14 @@
             Danh sách sản phẩm
         </a>
     </nav>
+    <script>
+        try {
+            var urlCu = sessionStorage.getItem("dsSanPham");
+            if (urlCu) {
+                document.querySelector('nav[aria-label="Đường dẫn"] a').href = urlCu;
+            }
+        } catch (e) { }
+    </script>
 
     <div class="detail-card">
 
