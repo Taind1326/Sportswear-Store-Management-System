@@ -1,7 +1,9 @@
+
 using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
+using System.Data.Entity;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
@@ -15,152 +17,818 @@ namespace Do_an.Services
         KhongTimThay,
         KhongCoQuyen,
         KhongTheHuy,
-        DaHuyTruocDo
+        DaHuyTruocDo,
+        ThieuThongTinHoanTien,
+        ThongTinHoanTienKhongHopLe
     }
 
     public class DonHangService
     {
         public const int KichThuocTrang = 10;
 
-        // ---------- Danh sách / chi tiết ----------
+        // =========================================================
+        // DANH SACH / CHI TIET
+        // =========================================================
 
-        // maTaiKhoan != null: chỉ lấy đơn của tài khoản đó (phía khách).
         public IQueryable<DonHang> TruyVan(
-            SPORTIXEntities db, int? maTaiKhoan, string trangThai, string tuKhoa)
+            SPORTIXEntities db,
+            int? maTaiKhoan,
+            string trangThai,
+            string tuKhoa)
         {
-            IQueryable<DonHang> q = db.DonHangs.AsNoTracking();
+            IQueryable<DonHang> q =
+                db.DonHangs.AsNoTracking();
 
             if (maTaiKhoan.HasValue)
-                q = q.Where(x => x.MaTaiKhoan == maTaiKhoan.Value);
+            {
+                q = q.Where(x =>
+                    x.MaTaiKhoan == maTaiKhoan.Value);
+            }
 
             if (!string.IsNullOrEmpty(trangThai) &&
                 TrangThaiDonHang.TatCa.Contains(trangThai))
             {
-                q = q.Where(x => x.TrangThai == trangThai);
+                q = q.Where(x =>
+                    x.TrangThai == trangThai);
             }
 
             tuKhoa = (tuKhoa ?? "").Trim().TrimStart('#');
 
             int ma;
-            if (tuKhoa.Length > 0 && int.TryParse(tuKhoa, out ma))
-                q = q.Where(x => x.MaDonHang == ma);
+
+            if (tuKhoa.Length > 0 &&
+                int.TryParse(tuKhoa, out ma))
+            {
+                q = q.Where(x =>
+                    x.MaDonHang == ma);
+            }
             else if (tuKhoa.Length > 0)
-                q = q.Where(x => false); // mã đơn là số; chuỗi khác không khớp đơn nào
+            {
+                q = q.Where(x => false);
+            }
 
             return q;
         }
 
-        // ---------- Cập nhật trạng thái (Admin) ----------
+        // =========================================================
+        // CAP NHAT TRANG THAI DON HANG
+        // =========================================================
 
-        // Chỉ cho đi tới đúng bước kế tiếp: Chờ xác nhận -> Đã xác nhận -> Đang giao -> Đã giao.
-        // Dùng UPDATE có điều kiện trạng thái cũ để hai Admin bấm cùng lúc không nhảy bước.
-        public bool ChuyenBuocKeTiep(int maDonHang, string trangThaiHienTai, out string thongBao)
+        // Chuyen khoan:
+        // Chi duoc xu ly khi SePay da xac nhan DaThanhToan.
+        //
+        // COD:
+        // Duoc xu ly khi ChuaThanhToan hoac DaThanhToan.
+        //
+        // Su dung transaction SERIALIZABLE de tranh cap nhat dong thoi.
+        public bool ChuyenBuocKeTiep(
+            int maDonHang,
+            string trangThaiHienTai,
+            out string thongBao)
         {
-            string tiepTheo = TrangThaiDonHang.TiepTheo(trangThaiHienTai);
+            string tiepTheo =
+                TrangThaiDonHang.TiepTheo(trangThaiHienTai);
 
             if (tiepTheo == null)
             {
-                thongBao = "Đơn hàng không thể chuyển sang bước tiếp theo.";
+                thongBao =
+                    "Đơn hàng không thể chuyển sang bước tiếp theo.";
+
                 return false;
             }
 
             using (var db = new SPORTIXEntities())
             {
-                int dong = db.Database.ExecuteSqlCommand(
-                    @"UPDATE dbo.DonHang
-                      SET TrangThai = @p0, NgayCapNhat = SYSDATETIME()
-                      WHERE MaDonHang = @p1 AND TrangThai = @p2",
-                    tiepTheo, maDonHang, trangThaiHienTai);
+                var ketNoi =
+                    db.Database.Connection as SqlConnection;
 
-                if (dong == 0)
+                if (ketNoi == null)
                 {
-                    thongBao = "Trạng thái đơn đã thay đổi. Vui lòng tải lại trang.";
-                    return false;
+                    throw new InvalidOperationException(
+                        "Không kết nối được SQL Server.");
+                }
+
+                ketNoi.Open();
+
+                using (var giaoDich =
+                    ketNoi.BeginTransaction(
+                        IsolationLevel.Serializable))
+                {
+                    try
+                    {
+                        string trangThaiTrongDb = null;
+
+                        // Khoa dong don hang.
+                        using (var lenh = TaoLenh(
+                            ketNoi,
+                            giaoDich,
+                            @"SELECT TrangThai
+                              FROM dbo.DonHang
+                                   WITH (UPDLOCK, HOLDLOCK)
+                              WHERE MaDonHang = @ma"))
+                        {
+                            lenh.Parameters.Add(
+                                "@ma",
+                                SqlDbType.Int).Value = maDonHang;
+
+                            object ketQua =
+                                lenh.ExecuteScalar();
+
+                            trangThaiTrongDb =
+                                ketQua == null ||
+                                ketQua == DBNull.Value
+                                    ? null
+                                    : Convert.ToString(ketQua);
+                        }
+
+                        if (trangThaiTrongDb == null)
+                        {
+                            giaoDich.Rollback();
+
+                            thongBao =
+                                "Không tìm thấy đơn hàng.";
+
+                            return false;
+                        }
+
+                        if (!string.Equals(
+                            trangThaiTrongDb,
+                            trangThaiHienTai,
+                            StringComparison.OrdinalIgnoreCase))
+                        {
+                            giaoDich.Rollback();
+
+                            thongBao =
+                                "Trạng thái đơn đã thay đổi. " +
+                                "Vui lòng tải lại trang.";
+
+                            return false;
+                        }
+
+                        string phuongThuc = null;
+                        string trangThaiThanhToan = null;
+
+                        // Lay trang thai thanh toan.
+                        using (var lenh = TaoLenh(
+                            ketNoi,
+                            giaoDich,
+                            @"SELECT TOP (1)
+                                  PhuongThuc,
+                                  TrangThai
+                              FROM dbo.ThanhToan
+                                   WITH (UPDLOCK, HOLDLOCK)
+                              WHERE MaDonHang = @ma
+                              ORDER BY MaThanhToan DESC"))
+                        {
+                            lenh.Parameters.Add(
+                                "@ma",
+                                SqlDbType.Int).Value = maDonHang;
+
+                            using (var doc =
+                                lenh.ExecuteReader())
+                            {
+                                if (doc.Read())
+                                {
+                                    phuongThuc =
+                                        doc.IsDBNull(0)
+                                            ? null
+                                            : doc.GetString(0);
+
+                                    trangThaiThanhToan =
+                                        doc.IsDBNull(1)
+                                            ? null
+                                            : doc.GetString(1);
+                                }
+                            }
+                        }
+
+                        if (string.IsNullOrWhiteSpace(phuongThuc))
+                        {
+                            giaoDich.Rollback();
+
+                            thongBao =
+                                "Đơn hàng chưa có bản ghi thanh toán hợp lệ.";
+
+                            return false;
+                        }
+
+                        bool laCod = string.Equals(
+                            phuongThuc,
+                            TrangThaiThanhToan.PhuongThucCod,
+                            StringComparison.OrdinalIgnoreCase);
+
+                        bool laChuyenKhoan = string.Equals(
+                            phuongThuc,
+                            TrangThaiThanhToan.PhuongThucChuyenKhoan,
+                            StringComparison.OrdinalIgnoreCase);
+
+                        // Chuyen khoan phai duoc SePay xac nhan.
+                        if (laChuyenKhoan &&
+                            !string.Equals(
+                                trangThaiThanhToan,
+                                TrangThaiThanhToan.DaThanhToan,
+                                StringComparison.OrdinalIgnoreCase))
+                        {
+                            giaoDich.Rollback();
+
+                            thongBao =
+                                "Chưa thể xác nhận hoặc giao đơn chuyển khoản. " +
+                                "Chỉ được xử lý tiếp sau khi SePay xác nhận đã nhận tiền.";
+
+                            return false;
+                        }
+
+                        // COD duoc xu ly khi chua thu tien hoac da thu tien.
+                        if (laCod &&
+                            !string.Equals(
+                                trangThaiThanhToan,
+                                TrangThaiThanhToan.ChuaThanhToan,
+                                StringComparison.OrdinalIgnoreCase) &&
+                            !string.Equals(
+                                trangThaiThanhToan,
+                                TrangThaiThanhToan.DaThanhToan,
+                                StringComparison.OrdinalIgnoreCase))
+                        {
+                            giaoDich.Rollback();
+
+                            thongBao =
+                                "Trạng thái thanh toán COD không hợp lệ để tiếp tục xử lý đơn.";
+
+                            return false;
+                        }
+
+                        if (!laCod && !laChuyenKhoan)
+                        {
+                            giaoDich.Rollback();
+
+                            thongBao =
+                                "Phương thức thanh toán của đơn hàng không được hỗ trợ.";
+
+                            return false;
+                        }
+
+                        // Cap nhat trang thai don hang.
+                        using (var lenh = TaoLenh(
+                            ketNoi,
+                            giaoDich,
+                            @"UPDATE dbo.DonHang
+                              SET TrangThai = @moi,
+                                  NgayCapNhat = SYSDATETIME()
+                              WHERE MaDonHang = @ma
+                                AND TrangThai = @cu"))
+                        {
+                            lenh.Parameters.Add(
+                                "@moi",
+                                SqlDbType.VarChar,
+                                20).Value = tiepTheo;
+
+                            lenh.Parameters.Add(
+                                "@ma",
+                                SqlDbType.Int).Value = maDonHang;
+
+                            lenh.Parameters.Add(
+                                "@cu",
+                                SqlDbType.VarChar,
+                                20).Value = trangThaiHienTai;
+
+                            if (lenh.ExecuteNonQuery() != 1)
+                            {
+                                giaoDich.Rollback();
+
+                                thongBao =
+                                    "Trạng thái đơn đã thay đổi. " +
+                                    "Vui lòng tải lại trang.";
+
+                                return false;
+                            }
+                        }
+
+                        giaoDich.Commit();
+                    }
+                    catch
+                    {
+                        giaoDich.Rollback();
+                        throw;
+                    }
                 }
             }
 
-            thongBao = "Đã chuyển đơn #" + maDonHang + " sang \"" +
-                       TrangThaiDonHang.Ten(tiepTheo) + "\".";
+            thongBao =
+                "Đã chuyển đơn #" + maDonHang +
+                " sang \"" +
+                TrangThaiDonHang.Ten(tiepTheo) + "\".";
+
             return true;
         }
 
-        // Xác nhận đã thu tiền COD (đơn đã giao, khoản thanh toán còn chờ).
-        public bool XacNhanThuTienCod(int maDonHang, int maAdmin, out string thongBao)
+        // =========================================================
+        // XAC NHAN THU TIEN COD
+        // =========================================================
+
+        // Chi xac nhan thu tien COD khi don da giao.
+        public bool XacNhanThuTienCod(
+            int maDonHang,
+            int maAdmin,
+            out string thongBao)
         {
             using (var db = new SPORTIXEntities())
             {
-                DonHang don = db.DonHangs.FirstOrDefault(x => x.MaDonHang == maDonHang);
+                DonHang don =
+                    db.DonHangs.FirstOrDefault(
+                        x => x.MaDonHang == maDonHang);
 
                 if (don == null)
                 {
-                    thongBao = "Không tìm thấy đơn hàng.";
+                    thongBao =
+                        "Không tìm thấy đơn hàng.";
+
                     return false;
                 }
 
                 if (don.TrangThai != TrangThaiDonHang.DaGiao)
                 {
-                    thongBao = "Chỉ xác nhận thu tiền COD khi đơn đã giao.";
+                    thongBao =
+                        "Chỉ xác nhận thu tiền COD khi đơn đã giao.";
+
                     return false;
                 }
 
-                ThanhToan tt = db.ThanhToans.FirstOrDefault(x =>
-                    x.MaDonHang == maDonHang &&
-                    x.PhuongThuc == TrangThaiThanhToan.PhuongThucCod &&
-                    x.TrangThai == TrangThaiThanhToan.ChuaThanhToan);
+                ThanhToan tt =
+                    db.ThanhToans.FirstOrDefault(
+                        x =>
+                            x.MaDonHang == maDonHang &&
+                            x.PhuongThuc ==
+                                TrangThaiThanhToan.PhuongThucCod &&
+                            x.TrangThai ==
+                                TrangThaiThanhToan.ChuaThanhToan);
 
                 if (tt == null)
                 {
-                    thongBao = "Đơn này không có khoản COD nào đang chờ thu tiền.";
+                    thongBao =
+                        "Đơn này không có khoản COD nào đang chờ thu tiền.";
+
                     return false;
                 }
 
-                tt.TrangThai = TrangThaiThanhToan.DaThanhToan;
+                tt.TrangThai =
+                    TrangThaiThanhToan.DaThanhToan;
+
                 tt.NgayThanhToan = DateTime.Now;
+
                 tt.MaNguoiXacNhan = maAdmin;
+
                 db.SaveChanges();
             }
 
-            thongBao = "Đã xác nhận thu tiền COD cho đơn #" + maDonHang + ".";
+            thongBao =
+                "Đã xác nhận thu tiền COD cho đơn #" +
+                maDonHang + ".";
+
             return true;
         }
 
-        // ---------- Hủy đơn ----------
-        // Một transaction SERIALIZABLE duy nhất:
-        //   1) khóa dòng đơn + kiểm tra quyền/trạng thái  2) đổi trạng thái + lý do
-        //   3) cộng lại tồn kho đúng biến thể (ghi LichSuTonKho)  4) trả 1 lượt mã
-        //   5) hoàn tiền mô phỏng nếu đã thanh toán.
-        // Bất kỳ bước nào lỗi => rollback toàn bộ. Gọi lần 2 trả DaHuyTruocDo, không cộng lại.
-        // maTaiKhoanSoHuu != null: phía khách, chỉ hủy được đơn của chính mình.
-        public KetQuaHuyDon HuyDon(
-            int maDonHang, string lyDo, int maNguoiThucHien, int? maTaiKhoanSoHuu)
+        // =========================================================
+        // CAP NHAT THONG TIN TAI KHOAN NHAN HOAN TIEN
+        // =========================================================
+
+        // Phuong thuc cu, giu lai de cac action hien tai khong bi loi bien dich.
+        // Luong moi: khach nhap thong tin ngay trong yeu cau huy don.
+        public bool CapNhatThongTinHoanTien(
+            int maDonHang,
+            string nganHang,
+            string soTaiKhoan,
+            string chuTaiKhoan,
+            out string thongBao)
         {
-            lyDo = (lyDo ?? "").Trim();
-            if (lyDo.Length == 0) lyDo = "Không nêu lý do";
-            if (lyDo.Length > 500) lyDo = lyDo.Substring(0, 500);
+            nganHang = (nganHang ?? "").Trim();
+            soTaiKhoan = (soTaiKhoan ?? "").Trim();
+            chuTaiKhoan = (chuTaiKhoan ?? "").Trim();
+
+            if (string.IsNullOrWhiteSpace(nganHang) ||
+                string.IsNullOrWhiteSpace(soTaiKhoan) ||
+                string.IsNullOrWhiteSpace(chuTaiKhoan))
+            {
+                thongBao =
+                    "Vui lòng nhập đầy đủ thông tin tài khoản nhận hoàn tiền.";
+
+                return false;
+            }
+
+            if (nganHang.Length > 100 ||
+                soTaiKhoan.Length > 50 ||
+                chuTaiKhoan.Length > 150)
+            {
+                thongBao =
+                    "Thông tin tài khoản vượt quá độ dài cho phép.";
+
+                return false;
+            }
 
             using (var db = new SPORTIXEntities())
             {
-                var ketNoi = db.Database.Connection as SqlConnection;
+                DonHang donHang =
+                    db.DonHangs.FirstOrDefault(
+                        x => x.MaDonHang == maDonHang);
+
+                if (donHang == null)
+                {
+                    thongBao =
+                        "Không tìm thấy đơn hàng.";
+
+                    return false;
+                }
+
+                if (donHang.TrangThai != TrangThaiDonHang.DaHuy)
+                {
+                    thongBao =
+                        "Chỉ lưu thông tin hoàn tiền cho đơn đã hủy.";
+
+                    return false;
+                }
+
+                ThanhToan thanhToan =
+                    db.ThanhToans.FirstOrDefault(
+                        x =>
+                            x.MaDonHang == maDonHang &&
+                            x.TrangThai ==
+                                TrangThaiThanhToan.ChoHoanTien);
+
+                if (thanhToan == null)
+                {
+                    thongBao =
+                        "Đơn hàng không có khoản thanh toán đang chờ hoàn tiền.";
+
+                    return false;
+                }
+
+                thanhToan.NganHangHoanTien = nganHang;
+                thanhToan.SoTaiKhoanHoanTien = soTaiKhoan;
+                thanhToan.ChuTaiKhoanHoanTien = chuTaiKhoan;
+
+                db.SaveChanges();
+            }
+
+            thongBao =
+                "Đã lưu thông tin tài khoản nhận hoàn tiền.";
+
+            return true;
+        }
+
+        // =========================================================
+        // XAC NHAN HOAN TIEN THUC TE
+        // =========================================================
+
+        // Chi chuyen sang DaHoanTien khi:
+        // 1. Don hang da huy.
+        // 2. Thanh toan dang ChoHoanTien.
+        // 3. Da co day du thong tin ngan hang nhan hoan tien.
+        // 4. Admin cung cap ma giao dich hoan tien thuc te.
+        //
+        // Ham nay KHONG tu dong chuyen tien.
+        public bool XacNhanHoanTien(
+            int maDonHang,
+            int maAdmin,
+            string maGiaoDichHoanTien,
+            out string thongBao)
+        {
+            maGiaoDichHoanTien =
+                (maGiaoDichHoanTien ?? "").Trim();
+
+            if (maGiaoDichHoanTien.Length == 0)
+            {
+                thongBao =
+                    "Vui lòng nhập mã tham chiếu giao dịch hoàn tiền thực tế.";
+
+                return false;
+            }
+
+            if (maGiaoDichHoanTien.Length > 100)
+            {
+                thongBao =
+                    "Mã giao dịch hoàn tiền không được vượt quá 100 ký tự.";
+
+                return false;
+            }
+
+            string ghiChuHoanTien =
+                "Đã hoàn tiền thực tế. Mã giao dịch hoàn tiền: " +
+                maGiaoDichHoanTien;
+
+            using (var db = new SPORTIXEntities())
+            {
+                var ketNoi =
+                    db.Database.Connection as SqlConnection;
+
                 if (ketNoi == null)
-                    throw new InvalidOperationException("Không kết nối được SQL Server.");
+                {
+                    throw new InvalidOperationException(
+                        "Không kết nối được SQL Server.");
+                }
 
                 ketNoi.Open();
 
-                using (var gd = ketNoi.BeginTransaction(IsolationLevel.Serializable))
+                using (var giaoDich =
+                    ketNoi.BeginTransaction(
+                        IsolationLevel.Serializable))
                 {
                     try
                     {
-                        KetQuaHuyDon kq = ThucHienHuy(
-                            ketNoi, gd, maDonHang, lyDo, maNguoiThucHien, maTaiKhoanSoHuu);
+                        int? maThanhToan = null;
+                        string trangThaiDon = null;
+                        int doDaiGhiChu = 0;
+                        bool daCoThongTinNganHang = false;
 
-                        if (kq == KetQuaHuyDon.ThanhCong) gd.Commit();
-                        else gd.Rollback();
+                        // Khoa dong thanh toan va don hang.
+                        using (var lenh = TaoLenh(
+                            ketNoi,
+                            giaoDich,
+                            @"SELECT TOP (1)
+                                  tt.MaThanhToan,
+                                  dh.TrangThai,
+                                  LEN(ISNULL(tt.GhiChu, N'')),
+                                  CASE
+                                      WHEN NULLIF(
+                                          LTRIM(RTRIM(tt.NganHangHoanTien)),
+                                          N''
+                                      ) IS NOT NULL
+                                       AND NULLIF(
+                                          LTRIM(RTRIM(tt.SoTaiKhoanHoanTien)),
+                                          ''
+                                      ) IS NOT NULL
+                                       AND NULLIF(
+                                          LTRIM(RTRIM(tt.ChuTaiKhoanHoanTien)),
+                                          N''
+                                      ) IS NOT NULL
+                                      THEN 1
+                                      ELSE 0
+                                  END
+                              FROM dbo.ThanhToan AS tt
+                                   WITH (UPDLOCK, HOLDLOCK)
+                              INNER JOIN dbo.DonHang AS dh
+                                   WITH (UPDLOCK, HOLDLOCK)
+                                  ON dh.MaDonHang = tt.MaDonHang
+                              WHERE tt.MaDonHang = @maDonHang
+                                AND tt.TrangThai = @choHoanTien
+                              ORDER BY tt.MaThanhToan DESC"))
+                        {
+                            lenh.Parameters.Add(
+                                "@maDonHang",
+                                SqlDbType.Int).Value = maDonHang;
 
-                        return kq;
+                            lenh.Parameters.Add(
+                                "@choHoanTien",
+                                SqlDbType.VarChar,
+                                20).Value =
+                                    TrangThaiThanhToan.ChoHoanTien;
+
+                            using (var doc =
+                                lenh.ExecuteReader())
+                            {
+                                if (doc.Read())
+                                {
+                                    maThanhToan =
+                                        doc.GetInt32(0);
+
+                                    trangThaiDon =
+                                        doc.IsDBNull(1)
+                                            ? null
+                                            : doc.GetString(1);
+
+                                    doDaiGhiChu =
+                                        doc.IsDBNull(2)
+                                            ? 0
+                                            : doc.GetInt32(2);
+
+                                    daCoThongTinNganHang =
+                                        !doc.IsDBNull(3) &&
+                                        doc.GetInt32(3) == 1;
+                                }
+                            }
+                        }
+
+                        if (!maThanhToan.HasValue)
+                        {
+                            giaoDich.Rollback();
+
+                            thongBao =
+                                "Không tìm thấy khoản thanh toán đang chờ hoàn tiền.";
+
+                            return false;
+                        }
+
+                        if (!string.Equals(
+                            trangThaiDon,
+                            TrangThaiDonHang.DaHuy,
+                            StringComparison.OrdinalIgnoreCase))
+                        {
+                            giaoDich.Rollback();
+
+                            thongBao =
+                                "Chỉ hoàn tiền cho khoản thanh toán thuộc đơn đã hủy.";
+
+                            return false;
+                        }
+
+                        if (!daCoThongTinNganHang)
+                        {
+                            giaoDich.Rollback();
+
+                            thongBao =
+                                "Vui lòng lưu đầy đủ ngân hàng, số tài khoản " +
+                                "và tên chủ tài khoản trước khi xác nhận hoàn tiền.";
+
+                            return false;
+                        }
+
+                        // Bao dam khong ghi de metadata SePay trong GhiChu.
+                        int doDaiThem =
+                            ghiChuHoanTien.Length +
+                            (doDaiGhiChu > 0 ? 3 : 0);
+
+                        if (doDaiGhiChu + doDaiThem > 1000)
+                        {
+                            giaoDich.Rollback();
+
+                            thongBao =
+                                "Ghi chú thanh toán không còn đủ chỗ lưu mã hoàn tiền. " +
+                                "Chưa thay đổi trạng thái thanh toán.";
+
+                            return false;
+                        }
+
+                        // Cap nhat trang thai sau khi da kiem tra.
+                        using (var lenh = TaoLenh(
+                            ketNoi,
+                            giaoDich,
+                            @"UPDATE dbo.ThanhToan
+                              SET TrangThai = @daHoanTien,
+                                  NgayHoanTien = SYSDATETIME(),
+                                  MaNguoiXacNhan = @maAdmin,
+                                  GhiChu = CASE
+                                      WHEN ISNULL(GhiChu, N'') = N''
+                                          THEN @ghiChu
+                                      ELSE GhiChu + N' | ' + @ghiChu
+                                  END
+                              WHERE MaThanhToan = @maThanhToan
+                                AND TrangThai = @choHoanTien"))
+                        {
+                            lenh.Parameters.Add(
+                                "@daHoanTien",
+                                SqlDbType.VarChar,
+                                20).Value =
+                                    TrangThaiThanhToan.DaHoanTien;
+
+                            lenh.Parameters.Add(
+                                "@maAdmin",
+                                SqlDbType.Int).Value = maAdmin;
+
+                            lenh.Parameters.Add(
+                                "@ghiChu",
+                                SqlDbType.NVarChar,
+                                200).Value = ghiChuHoanTien;
+
+                            lenh.Parameters.Add(
+                                "@maThanhToan",
+                                SqlDbType.Int).Value =
+                                    maThanhToan.Value;
+
+                            lenh.Parameters.Add(
+                                "@choHoanTien",
+                                SqlDbType.VarChar,
+                                20).Value =
+                                    TrangThaiThanhToan.ChoHoanTien;
+
+                            if (lenh.ExecuteNonQuery() != 1)
+                            {
+                                giaoDich.Rollback();
+
+                                thongBao =
+                                    "Khoản thanh toán đã thay đổi. " +
+                                    "Vui lòng tải lại trang.";
+
+                                return false;
+                            }
+                        }
+
+                        giaoDich.Commit();
                     }
                     catch
                     {
-                        gd.Rollback();
+                        giaoDich.Rollback();
+                        throw;
+                    }
+                }
+            }
+
+            thongBao =
+                "Đã ghi nhận hoàn tiền thực tế cho đơn #" +
+                maDonHang + ".";
+
+            return true;
+        }
+
+        // =========================================================
+        // HUY DON - CHI KHACH HANG SO HUU DON MOI DUOC HUY
+        // =========================================================
+
+        // Chi khach hang so huu don moi duoc huy.
+        //
+        // Neu la ChuyenKhoan + DaThanhToan:
+        // - Bat buoc nhap du 3 thong tin nhan hoan tien.
+        // - Luu thong tin vao ThanhToan.
+        // - Chuyen TrangThai thanh toan sang ChoHoanTien.
+        //
+        // Neu la ChuyenKhoan + ChuaThanhToan hoac COD:
+        // - Khong bat buoc nhap thong tin hoan tien.
+        //
+        // Tat ca thay doi nam trong mot transaction SERIALIZABLE.
+        public KetQuaHuyDon HuyDon(
+            int maDonHang,
+            string lyDo,
+            int maNguoiThucHien,
+            int? maTaiKhoanSoHuu,
+            string nganHangHoanTien = null,
+            string soTaiKhoanHoanTien = null,
+            string chuTaiKhoanHoanTien = null)
+        {
+            // Khong cho Admin hoac nguoi khong co tai khoan so huu huy don.
+            if (!maTaiKhoanSoHuu.HasValue)
+            {
+                return KetQuaHuyDon.KhongCoQuyen;
+            }
+
+            // Nguoi thuc hien phai dung la tai khoan so huu don.
+            if (maNguoiThucHien != maTaiKhoanSoHuu.Value)
+            {
+                return KetQuaHuyDon.KhongCoQuyen;
+            }
+
+            lyDo = (lyDo ?? "").Trim();
+
+            if (lyDo.Length == 0)
+            {
+                lyDo = "Không nêu lý do";
+            }
+
+            if (lyDo.Length > 500)
+            {
+                lyDo = lyDo.Substring(0, 500);
+            }
+
+            nganHangHoanTien =
+                (nganHangHoanTien ?? "").Trim();
+
+            soTaiKhoanHoanTien =
+                (soTaiKhoanHoanTien ?? "").Trim();
+
+            chuTaiKhoanHoanTien =
+                (chuTaiKhoanHoanTien ?? "").Trim();
+
+            using (var db = new SPORTIXEntities())
+            {
+                var ketNoi =
+                    db.Database.Connection as SqlConnection;
+
+                if (ketNoi == null)
+                {
+                    throw new InvalidOperationException(
+                        "Không kết nối được SQL Server.");
+                }
+
+                ketNoi.Open();
+
+                using (var giaoDich =
+                    ketNoi.BeginTransaction(
+                        IsolationLevel.Serializable))
+                {
+                    try
+                    {
+                        KetQuaHuyDon ketQua = ThucHienHuy(
+                            ketNoi,
+                            giaoDich,
+                            maDonHang,
+                            lyDo,
+                            maNguoiThucHien,
+                            maTaiKhoanSoHuu,
+                            nganHangHoanTien,
+                            soTaiKhoanHoanTien,
+                            chuTaiKhoanHoanTien
+                        );
+
+                        if (ketQua == KetQuaHuyDon.ThanhCong)
+                        {
+                            giaoDich.Commit();
+                        }
+                        else
+                        {
+                            giaoDich.Rollback();
+                        }
+
+                        return ketQua;
+                    }
+                    catch
+                    {
+                        giaoDich.Rollback();
                         throw;
                     }
                 }
@@ -168,69 +836,200 @@ namespace Do_an.Services
         }
 
         private static KetQuaHuyDon ThucHienHuy(
-            SqlConnection kn, SqlTransaction gd,
-            int maDonHang, string lyDo, int maNguoiThucHien, int? maTaiKhoanSoHuu)
+            SqlConnection kn,
+            SqlTransaction gd,
+            int maDonHang,
+            string lyDo,
+            int maNguoiThucHien,
+            int? maTaiKhoanSoHuu,
+            string nganHangHoanTien,
+            string soTaiKhoanHoanTien,
+            string chuTaiKhoanHoanTien)
         {
             int maChuDon;
             string trangThai;
             int? maGiamGia;
 
-            using (var lenh = TaoLenh(kn, gd,
+            // Khoa dong don hang.
+            using (var lenh = TaoLenh(
+                kn,
+                gd,
                 @"SELECT MaTaiKhoan, TrangThai, MaGiamGia
                   FROM dbo.DonHang WITH (UPDLOCK, HOLDLOCK)
                   WHERE MaDonHang = @ma"))
             {
-                lenh.Parameters.Add("@ma", SqlDbType.Int).Value = maDonHang;
+                lenh.Parameters.Add(
+                    "@ma",
+                    SqlDbType.Int).Value = maDonHang;
 
                 using (var rd = lenh.ExecuteReader())
                 {
-                    if (!rd.Read()) return KetQuaHuyDon.KhongTimThay;
+                    if (!rd.Read())
+                    {
+                        return KetQuaHuyDon.KhongTimThay;
+                    }
 
                     maChuDon = rd.GetInt32(0);
                     trangThai = rd.GetString(1);
-                    maGiamGia = rd.IsDBNull(2) ? (int?)null : rd.GetInt32(2);
+
+                    maGiamGia = rd.IsDBNull(2)
+                        ? (int?)null
+                        : rd.GetInt32(2);
                 }
             }
 
-            if (maTaiKhoanSoHuu.HasValue && maTaiKhoanSoHuu.Value != maChuDon)
-                return KetQuaHuyDon.KhongCoQuyen;
-
-            if (trangThai == TrangThaiDonHang.DaHuy)
-                return KetQuaHuyDon.DaHuyTruocDo;
-
-            // Khách chỉ được hủy khi Chờ xác nhận; Admin hủy được cả Đã xác nhận.
-            bool duocHuy = maTaiKhoanSoHuu.HasValue
-                ? trangThai == TrangThaiDonHang.ChoXacNhan
-                : TrangThaiDonHang.ChoPhepHuy(trangThai);
-
-            if (!duocHuy) return KetQuaHuyDon.KhongTheHuy;
-
-            // 1-2) đổi trạng thái + lý do
-            using (var lenh = TaoLenh(kn, gd,
-                @"UPDATE dbo.DonHang
-                  SET TrangThai = @tt, LyDoHuy = @lydo, NgayCapNhat = SYSDATETIME()
-                  WHERE MaDonHang = @ma"))
+            // Kiem tra quyen so huu.
+            if (!maTaiKhoanSoHuu.HasValue ||
+                maTaiKhoanSoHuu.Value != maChuDon ||
+                maNguoiThucHien != maChuDon)
             {
-                lenh.Parameters.Add("@tt", SqlDbType.VarChar, 20).Value = TrangThaiDonHang.DaHuy;
-                lenh.Parameters.Add("@lydo", SqlDbType.NVarChar, 500).Value = lyDo;
-                lenh.Parameters.Add("@ma", SqlDbType.Int).Value = maDonHang;
-                lenh.ExecuteNonQuery();
+                return KetQuaHuyDon.KhongCoQuyen;
             }
 
-            // 3) hoàn tồn kho theo từng dòng (gộp theo biến thể), ghi lịch sử tồn kho
+            // Da huy truoc do.
+            if (trangThai == TrangThaiDonHang.DaHuy)
+            {
+                return KetQuaHuyDon.DaHuyTruocDo;
+            }
+
+            // Khach chi duoc huy khi don dang ChoXacNhan.
+            if (trangThai != TrangThaiDonHang.ChoXacNhan)
+            {
+                return KetQuaHuyDon.KhongTheHuy;
+            }
+
+            // Khoa va doc trang thai thanh toan truoc khi huy.
+            // Can truy van trong transaction de khong tin du lieu tu trinh duyet.
+            string phuongThucThanhToan = null;
+            string trangThaiThanhToan = null;
+
+            using (var lenh = TaoLenh(
+                kn,
+                gd,
+                @"SELECT TOP (1)
+                      PhuongThuc,
+                      TrangThai
+                  FROM dbo.ThanhToan WITH (UPDLOCK, HOLDLOCK)
+                  WHERE MaDonHang = @ma
+                  ORDER BY MaThanhToan DESC"))
+            {
+                lenh.Parameters.Add(
+                    "@ma",
+                    SqlDbType.Int).Value = maDonHang;
+
+                using (var rd = lenh.ExecuteReader())
+                {
+                    if (rd.Read())
+                    {
+                        phuongThucThanhToan =
+                            rd.IsDBNull(0)
+                                ? null
+                                : rd.GetString(0);
+
+                        trangThaiThanhToan =
+                            rd.IsDBNull(1)
+                                ? null
+                                : rd.GetString(1);
+                    }
+                }
+            }
+
+            bool laChuyenKhoanDaThanhToan =
+                string.Equals(
+                    phuongThucThanhToan,
+                    TrangThaiThanhToan.PhuongThucChuyenKhoan,
+                    StringComparison.OrdinalIgnoreCase
+                ) &&
+                string.Equals(
+                    trangThaiThanhToan,
+                    TrangThaiThanhToan.DaThanhToan,
+                    StringComparison.OrdinalIgnoreCase
+                );
+
+            // Chi don chuyen khoan da duoc SePay xac nhan nhan tien
+            // moi bat buoc cung cap thong tin nhan hoan tien.
+            if (laChuyenKhoanDaThanhToan)
+            {
+                if (string.IsNullOrWhiteSpace(nganHangHoanTien) ||
+                    string.IsNullOrWhiteSpace(soTaiKhoanHoanTien) ||
+                    string.IsNullOrWhiteSpace(chuTaiKhoanHoanTien))
+                {
+                    return KetQuaHuyDon.ThieuThongTinHoanTien;
+                }
+
+                if (nganHangHoanTien.Length > 100 ||
+                    soTaiKhoanHoanTien.Length > 50 ||
+                    chuTaiKhoanHoanTien.Length > 150)
+                {
+                    return KetQuaHuyDon.ThongTinHoanTienKhongHopLe;
+                }
+            }
+
+            // 1-2. Cap nhat trang thai va ly do huy.
+            using (var lenh = TaoLenh(
+                kn,
+                gd,
+                @"UPDATE dbo.DonHang
+                  SET TrangThai = @tt,
+                      LyDoHuy = @lydo,
+                      NgayCapNhat = SYSDATETIME()
+                  WHERE MaDonHang = @ma
+                    AND TrangThai = @trangThaiCu"))
+            {
+                lenh.Parameters.Add(
+                    "@tt",
+                    SqlDbType.VarChar,
+                    20).Value = TrangThaiDonHang.DaHuy;
+
+                lenh.Parameters.Add(
+                    "@lydo",
+                    SqlDbType.NVarChar,
+                    500).Value = lyDo;
+
+                lenh.Parameters.Add(
+                    "@ma",
+                    SqlDbType.Int).Value = maDonHang;
+
+                lenh.Parameters.Add(
+                    "@trangThaiCu",
+                    SqlDbType.VarChar,
+                    20).Value = trangThai;
+
+                if (lenh.ExecuteNonQuery() != 1)
+                {
+                    throw new InvalidOperationException(
+                        "Không thể cập nhật trạng thái hủy đơn.");
+                }
+            }
+
+            // 3. Hoan ton kho theo tung bien the.
+            // Gop so luong theo MaBienThe.
             var dong = new List<Tuple<int, int>>();
 
-            using (var lenh = TaoLenh(kn, gd,
+            using (var lenh = TaoLenh(
+                kn,
+                gd,
                 @"SELECT MaBienThe, SUM(SoLuong)
-                  FROM dbo.ChiTietDonHang WHERE MaDonHang = @ma
-                  GROUP BY MaBienThe ORDER BY MaBienThe"))
+                  FROM dbo.ChiTietDonHang
+                  WHERE MaDonHang = @ma
+                  GROUP BY MaBienThe
+                  ORDER BY MaBienThe"))
             {
-                lenh.Parameters.Add("@ma", SqlDbType.Int).Value = maDonHang;
+                lenh.Parameters.Add(
+                    "@ma",
+                    SqlDbType.Int).Value = maDonHang;
 
                 using (var rd = lenh.ExecuteReader())
                 {
                     while (rd.Read())
-                        dong.Add(Tuple.Create(rd.GetInt32(0), rd.GetInt32(1)));
+                    {
+                        dong.Add(
+                            Tuple.Create(
+                                rd.GetInt32(0),
+                                rd.GetInt32(1)
+                            )
+                        );
+                    }
                 }
             }
 
@@ -238,82 +1037,217 @@ namespace Do_an.Services
             {
                 int tonTruoc;
 
-                using (var lenh = TaoLenh(kn, gd,
-                    @"SELECT SoLuongTon FROM dbo.BienTheSanPham WITH (UPDLOCK, HOLDLOCK)
+                // Khoa bien the de tranh cap nhat ton kho dong thoi.
+                using (var lenh = TaoLenh(
+                    kn,
+                    gd,
+                    @"SELECT SoLuongTon
+                      FROM dbo.BienTheSanPham
+                           WITH (UPDLOCK, HOLDLOCK)
                       WHERE MaBienThe = @bt"))
                 {
-                    lenh.Parameters.Add("@bt", SqlDbType.Int).Value = d.Item1;
-                    object o = lenh.ExecuteScalar();
-                    if (o == null)
+                    lenh.Parameters.Add(
+                        "@bt",
+                        SqlDbType.Int).Value = d.Item1;
+
+                    object ketQua =
+                        lenh.ExecuteScalar();
+
+                    if (ketQua == null ||
+                        ketQua == DBNull.Value)
+                    {
                         throw new InvalidOperationException(
-                            "Không tìm thấy biến thể #" + d.Item1 + " để hoàn tồn kho.");
-                    tonTruoc = Convert.ToInt32(o);
+                            "Không tìm thấy biến thể #" +
+                            d.Item1 +
+                            " để hoàn tồn kho.");
+                    }
+
+                    tonTruoc = Convert.ToInt32(ketQua);
                 }
 
-                using (var lenh = TaoLenh(kn, gd,
-                    @"UPDATE dbo.BienTheSanPham SET SoLuongTon = SoLuongTon + @sl
+                using (var lenh = TaoLenh(
+                    kn,
+                    gd,
+                    @"UPDATE dbo.BienTheSanPham
+                      SET SoLuongTon = SoLuongTon + @sl
                       WHERE MaBienThe = @bt;
+
                       INSERT INTO dbo.LichSuTonKho
-                        (YeuCauId, MaBienThe, MaTaiKhoan, SoLuongThem, TonTruoc, TonSau, LyDo, NgayTao)
-                      VALUES (@yc, @bt, @tk, @sl, @truoc, @truoc + @sl, @lydo, GETDATE());"))
+                      (
+                          YeuCauId,
+                          MaBienThe,
+                          MaTaiKhoan,
+                          SoLuongThem,
+                          TonTruoc,
+                          TonSau,
+                          LyDo,
+                          NgayTao
+                      )
+                      VALUES
+                      (
+                          @yc,
+                          @bt,
+                          @tk,
+                          @sl,
+                          @truoc,
+                          @truoc + @sl,
+                          @lydo,
+                          GETDATE()
+                      );"))
                 {
-                    lenh.Parameters.Add("@sl", SqlDbType.Int).Value = d.Item2;
-                    lenh.Parameters.Add("@bt", SqlDbType.Int).Value = d.Item1;
-                    lenh.Parameters.Add("@yc", SqlDbType.UniqueIdentifier).Value =
-                        YeuCauHoanKho(maDonHang, d.Item1);
-                    lenh.Parameters.Add("@tk", SqlDbType.Int).Value = maNguoiThucHien;
-                    lenh.Parameters.Add("@truoc", SqlDbType.Int).Value = tonTruoc;
-                    lenh.Parameters.Add("@lydo", SqlDbType.NVarChar, 500).Value =
-                        "Hoàn tồn do hủy đơn #" + maDonHang;
+                    lenh.Parameters.Add(
+                        "@sl",
+                        SqlDbType.Int).Value = d.Item2;
+
+                    lenh.Parameters.Add(
+                        "@bt",
+                        SqlDbType.Int).Value = d.Item1;
+
+                    lenh.Parameters.Add(
+                        "@yc",
+                        SqlDbType.UniqueIdentifier).Value =
+                            YeuCauHoanKho(maDonHang, d.Item1);
+
+                    lenh.Parameters.Add(
+                        "@tk",
+                        SqlDbType.Int).Value = maNguoiThucHien;
+
+                    lenh.Parameters.Add(
+                        "@truoc",
+                        SqlDbType.Int).Value = tonTruoc;
+
+                    lenh.Parameters.Add(
+                        "@lydo",
+                        SqlDbType.NVarChar,
+                        500).Value =
+                            "Hoàn tồn do hủy đơn #" + maDonHang;
+
                     lenh.ExecuteNonQuery();
                 }
             }
 
-            // 4) trả lại 1 lượt dùng mã (không để âm)
+            // 4. Tra lai mot luot dung ma giam gia.
             if (maGiamGia.HasValue)
             {
-                using (var lenh = TaoLenh(kn, gd,
-                    @"UPDATE dbo.MaGiamGia SET SoLuotDaDung = SoLuotDaDung - 1
-                      WHERE MaGiamGia = @mg AND SoLuotDaDung > 0"))
+                using (var lenh = TaoLenh(
+                    kn,
+                    gd,
+                    @"UPDATE dbo.MaGiamGia
+                      SET SoLuotDaDung = SoLuotDaDung - 1
+                      WHERE MaGiamGia = @mg
+                        AND SoLuotDaDung > 0"))
                 {
-                    lenh.Parameters.Add("@mg", SqlDbType.Int).Value = maGiamGia.Value;
+                    lenh.Parameters.Add(
+                        "@mg",
+                        SqlDbType.Int).Value = maGiamGia.Value;
+
                     lenh.ExecuteNonQuery();
                 }
             }
 
-            // 5) hoàn tiền mô phỏng cho khoản đã thanh toán
-            using (var lenh = TaoLenh(kn, gd,
-                @"UPDATE dbo.ThanhToan
-                  SET TrangThai = @moi, NgayHoanTien = SYSDATETIME(),
-                      GhiChu = LEFT(ISNULL(GhiChu + N' | ', N'') + @gc, 1000)
-                  WHERE MaDonHang = @ma AND TrangThai = @cu"))
+            // 5. Chi chuyen thanh ChoHoanTien neu chuyen khoan da nhan tien.
+            // Luu thong tin tai khoan nhan hoan trong cung transaction.
+            //
+            // Khong sua GhiChu tai day vi GhiChu dang duoc dung de luu
+            // metadata QR/VA cua SePay.
+            if (laChuyenKhoanDaThanhToan)
             {
-                lenh.Parameters.Add("@moi", SqlDbType.VarChar, 20).Value = TrangThaiThanhToan.DaHoanTien;
-                lenh.Parameters.Add("@cu", SqlDbType.VarChar, 20).Value = TrangThaiThanhToan.DaThanhToan;
-                lenh.Parameters.Add("@gc", SqlDbType.NVarChar, 200).Value = "Hoàn tiền mô phỏng do hủy đơn";
-                lenh.Parameters.Add("@ma", SqlDbType.Int).Value = maDonHang;
-                lenh.ExecuteNonQuery();
+                using (var lenh = TaoLenh(
+                    kn,
+                    gd,
+                    @"UPDATE dbo.ThanhToan
+                      SET TrangThai = @moi,
+                          NgayHoanTien = NULL,
+                          NganHangHoanTien = @nganHang,
+                          SoTaiKhoanHoanTien = @soTaiKhoan,
+                          ChuTaiKhoanHoanTien = @chuTaiKhoan
+                      WHERE MaDonHang = @ma
+                        AND PhuongThuc = @phuongThuc
+                        AND TrangThai = @cu"))
+                {
+                    lenh.Parameters.Add(
+                        "@moi",
+                        SqlDbType.VarChar,
+                        20).Value =
+                            TrangThaiThanhToan.ChoHoanTien;
+
+                    lenh.Parameters.Add(
+                        "@nganHang",
+                        SqlDbType.NVarChar,
+                        100).Value = nganHangHoanTien;
+
+                    lenh.Parameters.Add(
+                        "@soTaiKhoan",
+                        SqlDbType.VarChar,
+                        50).Value = soTaiKhoanHoanTien;
+
+                    lenh.Parameters.Add(
+                        "@chuTaiKhoan",
+                        SqlDbType.NVarChar,
+                        150).Value = chuTaiKhoanHoanTien;
+
+                    lenh.Parameters.Add(
+                        "@ma",
+                        SqlDbType.Int).Value = maDonHang;
+
+                    lenh.Parameters.Add(
+                        "@phuongThuc",
+                        SqlDbType.VarChar,
+                        20).Value =
+                            TrangThaiThanhToan.PhuongThucChuyenKhoan;
+
+                    lenh.Parameters.Add(
+                        "@cu",
+                        SqlDbType.VarChar,
+                        20).Value =
+                            TrangThaiThanhToan.DaThanhToan;
+
+                    if (lenh.ExecuteNonQuery() != 1)
+                    {
+                        throw new InvalidOperationException(
+                            "Không thể cập nhật trạng thái chờ hoàn tiền. " +
+                            "Toàn bộ thao tác hủy đơn đã được hoàn tác.");
+                    }
+                }
             }
 
             return KetQuaHuyDon.ThanhCong;
         }
 
-        private static SqlCommand TaoLenh(SqlConnection kn, SqlTransaction gd, string sql)
+        // =========================================================
+        // SQL COMMAND DUNG CHUNG
+        // =========================================================
+
+        private static SqlCommand TaoLenh(
+            SqlConnection kn,
+            SqlTransaction gd,
+            string sql)
         {
             var lenh = kn.CreateCommand();
+
             lenh.Transaction = gd;
             lenh.CommandText = sql;
+
             return lenh;
         }
 
-        // Guid xác định theo (đơn, biến thể): nếu vì lý do nào đó chạy lại thì khóa
-        // LichSuTonKho.YeuCauId trùng sẽ làm transaction lỗi thay vì cộng tồn hai lần.
-        private static Guid YeuCauHoanKho(int maDonHang, int maBienThe)
+        // Guid xac dinh theo (don hang, bien the).
+        // Neu chay lai, YeuCauId trung se ngan cong ton kho hai lan.
+        private static Guid YeuCauHoanKho(
+            int maDonHang,
+            int maBienThe)
         {
             using (var md5 = MD5.Create())
             {
                 byte[] h = md5.ComputeHash(
-                    Encoding.UTF8.GetBytes("huy-don:" + maDonHang + ":" + maBienThe));
+                    Encoding.UTF8.GetBytes(
+                        "huy-don:" +
+                        maDonHang +
+                        ":" +
+                        maBienThe
+                    )
+                );
+
                 return new Guid(h);
             }
         }

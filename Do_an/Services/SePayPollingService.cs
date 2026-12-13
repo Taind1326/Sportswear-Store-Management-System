@@ -560,8 +560,8 @@ namespace Do_an.Services
         // =========================================================
 
         private static void XuLyGiaoDich(
-            SqlConnection connection,
-            SePayApiTransaction item)
+    SqlConnection connection,
+    SePayApiTransaction item)
         {
             if (item == null || item.Id == Guid.Empty)
             {
@@ -575,21 +575,15 @@ namespace Do_an.Services
             if (transferType != "in" && transferType != "out")
             {
                 throw new Exception(
-                    "TransferType khong hop le: "
-                    + transferType);
+                    "TransferType khong hop le: " + transferType);
             }
 
             using (SqlTransaction transaction =
-                   connection.BeginTransaction(
-                       IsolationLevel.Serializable))
+                   connection.BeginTransaction(IsolationLevel.Serializable))
             {
                 try
                 {
-                    // Neu giao dich da duoc ghi log thi bo qua.
-                    if (DaTonTaiGiaoDich(
-                            connection,
-                            transaction,
-                            item.Id))
+                    if (DaTonTaiGiaoDich(connection, transaction, item.Id))
                     {
                         transaction.Commit();
                         return;
@@ -603,34 +597,29 @@ namespace Do_an.Services
                             : item.Code.Trim();
 
                     string processingStatus = "KhongKhop";
-
                     string processingMessage = "";
 
                     if (item.BankAccountId != _bankAccountId)
                     {
                         processingStatus = "TuChoi";
-
                         processingMessage =
                             "Giao dich khong thuoc tai khoan SePay da cau hinh.";
                     }
                     else if (transferType != "in")
                     {
                         processingStatus = "TuChoi";
-
                         processingMessage =
                             "Giao dich khong phai tien chuyen vao.";
                     }
                     else if (item.AmountIn <= 0)
                     {
                         processingStatus = "TuChoi";
-
                         processingMessage =
                             "So tien chuyen vao khong hop le.";
                     }
                     else if (string.IsNullOrWhiteSpace(paymentCode))
                     {
                         processingStatus = "KhongKhop";
-
                         processingMessage =
                             "Giao dich khong co ma thanh toan.";
                     }
@@ -644,54 +633,50 @@ namespace Do_an.Services
                         if (payment == null)
                         {
                             processingStatus = "KhongKhop";
-
                             processingMessage =
-                                "Khong tim thay thanh toan co MaThamChieu = "
-                                + paymentCode;
+                                "Khong tim thay thanh toan co MaThamChieu = " +
+                                paymentCode;
                         }
-                        else if (string.Equals(
-                                     payment.TrangThai,
-                                     "DaThanhToan",
-                                     StringComparison.OrdinalIgnoreCase))
+                        else if (
+                            string.Equals(
+                                payment.TrangThai,
+                                TrangThaiThanhToan.DaThanhToan,
+                                StringComparison.OrdinalIgnoreCase)
+                            ||
+                            string.Equals(
+                                payment.TrangThai,
+                                TrangThaiThanhToan.ChoHoanTien,
+                                StringComparison.OrdinalIgnoreCase)
+                            ||
+                            string.Equals(
+                                payment.TrangThai,
+                                TrangThaiThanhToan.DaHoanTien,
+                                StringComparison.OrdinalIgnoreCase))
                         {
                             processingStatus = "DaThanhToanTruoc";
-
                             processingMessage =
-                                "Thanh toan nay da duoc xac nhan truoc do.";
+                                "Khoan thanh toan da duoc ghi nhan truoc do; " +
+                                "khong cong nhan them lan nua.";
                         }
                         else if (!string.Equals(
-                                     payment.TrangThai,
-                                     "ChuaThanhToan",
-                                     StringComparison.OrdinalIgnoreCase))
+                            payment.TrangThai,
+                            TrangThaiThanhToan.ChuaThanhToan,
+                            StringComparison.OrdinalIgnoreCase))
                         {
                             processingStatus = "TuChoi";
-
                             processingMessage =
-                                "Trang thai thanh toan khong hop le: "
-                                + payment.TrangThai;
-                        }
-                        else if (string.Equals(
-                                     payment.TrangThaiDonHang,
-                                     "DaHuy",
-                                     StringComparison.OrdinalIgnoreCase))
-                        {
-                            processingStatus = "DonDaHuy";
-
-                            processingMessage =
-                                "Don hang da bi huy.";
+                                "Trang thai thanh toan khong hop le: " +
+                                payment.TrangThai;
                         }
                         else if (item.AmountIn != payment.SoTien)
                         {
                             processingStatus = "TuChoi";
-
                             processingMessage =
                                 "So tien nhan duoc khong khop so tien can thanh toan.";
                         }
-                        else if (string.IsNullOrWhiteSpace(
-                                     payment.MaThamChieu))
+                        else if (string.IsNullOrWhiteSpace(payment.MaThamChieu))
                         {
                             processingStatus = "KhongKhop";
-
                             processingMessage =
                                 "Thanh toan khong co MaThamChieu.";
                         }
@@ -703,18 +688,37 @@ namespace Do_an.Services
                             if (metadata == null)
                             {
                                 processingStatus = "KhongKhop";
-
                                 processingMessage =
                                     "Khong doc duoc metadata SePay trong GhiChu.";
                             }
                             else if (!KiemTraMetadata(
-                                         item,
-                                         payment,
-                                         paymentCode,
-                                         metadata,
-                                         out processingMessage))
+                                item,
+                                payment,
+                                paymentCode,
+                                metadata,
+                                out processingMessage))
                             {
                                 processingStatus = "TuChoi";
+                            }
+                            else if (string.Equals(
+                                payment.TrangThaiDonHang,
+                                TrangThaiDonHang.DaHuy,
+                                StringComparison.OrdinalIgnoreCase))
+                            {
+                                // Tiền đã vào tài khoản nhưng đơn đã hủy.
+                                // Ghi nhận tiền đã nhận và chuyển sang chờ hoàn tiền.
+                                CapNhatThanhToanChoHoanTien(
+                                    connection,
+                                    transaction,
+                                    payment,
+                                    item.AmountIn,
+                                    paymentCode);
+
+                                processingStatus = "ChoHoanTien";
+
+                                processingMessage =
+                                    "Tien da duoc SePay ghi nhan sau khi don da huy; " +
+                                    "can hoan tien cho khach.";
                             }
                             else
                             {
@@ -745,12 +749,12 @@ namespace Do_an.Services
                     transaction.Commit();
 
                     Trace.TraceInformation(
-                        "[SePay Polling] Transaction "
-                        + item.Id
-                        + " - "
-                        + processingStatus
-                        + " - "
-                        + processingMessage);
+                        "[SePay Polling] Transaction " +
+                        item.Id +
+                        " - " +
+                        processingStatus +
+                        " - " +
+                        processingMessage);
                 }
                 catch
                 {
@@ -985,7 +989,73 @@ namespace Do_an.Services
                 return null;
             }
         }
+        private static void CapNhatThanhToanChoHoanTien(
+    SqlConnection connection,
+    SqlTransaction transaction,
+    PaymentInfo payment,
+    long amount,
+    string paymentCode)
+        {
+            if (payment == null)
+            {
+                throw new ArgumentNullException("payment");
+            }
 
+            using (SqlCommand command = new SqlCommand(
+                @"UPDATE dbo.ThanhToan
+          SET TrangThai = @choHoanTien,
+              NgayThanhToan = COALESCE(NgayThanhToan, SYSDATETIME()),
+              GhiChu = LEFT(
+                  CASE
+                      WHEN ISNULL(GhiChu, N'') = N''
+                          THEN N'ChoHoanTien'
+                      ELSE GhiChu + N' | ChoHoanTien'
+                  END,
+                  1000)
+          WHERE MaThanhToan = @paymentId
+            AND TrangThai = @chuaThanhToan
+            AND MaThamChieu = @code
+            AND SoTien = @amount",
+                connection,
+                transaction))
+            {
+                command.Parameters.Add(
+                    "@choHoanTien",
+                    SqlDbType.VarChar,
+                    20
+                ).Value = TrangThaiThanhToan.ChoHoanTien;
+
+                command.Parameters.Add(
+                    "@paymentId",
+                    SqlDbType.Int
+                ).Value = payment.MaThanhToan;
+
+                command.Parameters.Add(
+                    "@chuaThanhToan",
+                    SqlDbType.VarChar,
+                    20
+                ).Value = TrangThaiThanhToan.ChuaThanhToan;
+
+                command.Parameters.Add(
+                    "@code",
+                    SqlDbType.NVarChar,
+                    100
+                ).Value = paymentCode;
+
+                command.Parameters.Add(
+                    "@amount",
+                    SqlDbType.Decimal
+                ).Value = Convert.ToDecimal(amount);
+
+                int rows = command.ExecuteNonQuery();
+
+                if (rows != 1)
+                {
+                    throw new Exception(
+                        "Khong the ghi nhan giao dich vao khoan cho hoan tien.");
+                }
+            }
+        }
         // =========================================================
         // CAP NHAT THANH TOAN
         // =========================================================

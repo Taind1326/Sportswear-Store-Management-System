@@ -2,9 +2,6 @@ using System.Collections.Generic;
 
 namespace Do_an.Services
 {
-    // Hằng số trạng thái dùng chung cho đơn hàng, thanh toán, mã giảm giá.
-    // Các cột TrangThai/LoaiGiam/PhuongThuc là varchar (không dấu), nên dùng mã ASCII.
-    // Nếu script SQL của nhóm đặt giá trị khác, chỉ cần sửa tại file này.
     public static class TrangThaiDonHang
     {
         public const string ChoXacNhan = "ChoXacNhan";
@@ -47,7 +44,6 @@ namespace Do_an.Services
             }
         }
 
-        // Trạng thái kế tiếp hợp lệ (không gồm Đã hủy, hủy đi qua HuyDon).
         public static string TiepTheo(string ma)
         {
             switch (ma)
@@ -69,6 +65,7 @@ namespace Do_an.Services
     {
         public const string ChuaThanhToan = "ChuaThanhToan";
         public const string DaThanhToan = "DaThanhToan";
+        public const string ChoHoanTien = "ChoHoanTien";
         public const string DaHoanTien = "DaHoanTien";
 
         public const string PhuongThucCod = "COD";
@@ -80,6 +77,7 @@ namespace Do_an.Services
             {
                 case ChuaThanhToan: return "Chưa thanh toán";
                 case DaThanhToan: return "Đã thanh toán";
+                case ChoHoanTien: return "Chờ hoàn tiền";
                 case DaHoanTien: return "Đã hoàn tiền";
                 default: return ma;
             }

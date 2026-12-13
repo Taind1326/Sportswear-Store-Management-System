@@ -1,4 +1,3 @@
-
 (function () {
     "use strict";
 
@@ -18,7 +17,6 @@
             document.getElementById("thongBaoHetHan");
 
         let countdownInterval = null;
-
         let daHetHan = false;
 
         function capNhatDemNguoc() {
@@ -76,10 +74,8 @@
 
         if (countdownBox && countdownText) {
 
-            // Cap nhat ngay khi mo trang.
             capNhatDemNguoc();
 
-            // Cap nhat moi giay.
             countdownInterval = window.setInterval(
                 capNhatDemNguoc,
                 1000
@@ -102,13 +98,16 @@
             const successUrl =
                 statusBox.getAttribute("data-success-url");
 
-            let dangKiemTra = false;
+            const detailUrl =
+                statusBox.getAttribute("data-detail-url");
 
+            let dangKiemTra = false;
             let daThanhToan = false;
+            let daDieuHuong = false;
 
             async function kiemTraThanhToan() {
 
-                if (dangKiemTra || daThanhToan) {
+                if (dangKiemTra || daThanhToan || daDieuHuong) {
                     return;
                 }
 
@@ -130,7 +129,12 @@
 
                     const data = await response.json();
 
-                    if (data.hopLe && data.daThanhToan) {
+                    // Da nhan tien va don chua bi huy.
+                    if (
+                        data.hopLe &&
+                        data.daThanhToan &&
+                        !data.donDaHuy
+                    ) {
 
                         daThanhToan = true;
 
@@ -144,6 +148,53 @@
 
                         if (successUrl) {
                             window.location.replace(successUrl);
+                        }
+
+                        return;
+                    }
+
+                    // Don da huy va khoan tien dang cho hoan.
+                    if (
+                        data.hopLe &&
+                        data.choHoanTien
+                    ) {
+
+                        daDieuHuong = true;
+
+                        clearInterval(countdownInterval);
+
+                        statusBox.className =
+                            "alert alert-warning mt-4";
+
+                        statusBox.textContent =
+                            "Đơn hàng đã hủy. Hệ thống đã nhận tiền và đang chờ hoàn tiền.";
+
+                        if (detailUrl) {
+                            window.location.replace(detailUrl);
+                        }
+
+                        return;
+                    }
+
+                    // Da hoan tien hoac don da huy.
+                    if (
+                        data.hopLe &&
+                        (data.daHoanTien || data.donDaHuy)
+                    ) {
+
+                        daDieuHuong = true;
+
+                        clearInterval(countdownInterval);
+
+                        statusBox.className =
+                            "alert alert-warning mt-4";
+
+                        statusBox.textContent = data.daHoanTien
+                            ? "Khoản thanh toán đã được hoàn tiền."
+                            : "Đơn hàng đã bị hủy và không thể tiếp tục thanh toán.";
+
+                        if (detailUrl) {
+                            window.location.replace(detailUrl);
                         }
 
                         return;
@@ -173,7 +224,7 @@
                     dangKiemTra = false;
                 }
 
-                if (!daThanhToan && statusUrl) {
+                if (!daThanhToan && !daDieuHuong && statusUrl) {
 
                     window.setTimeout(
                         kiemTraThanhToan,
@@ -233,7 +284,6 @@
         }
     }
 
-    // Dam bao cac phan tu HTML da duoc tai.
     if (document.readyState === "loading") {
 
         document.addEventListener(

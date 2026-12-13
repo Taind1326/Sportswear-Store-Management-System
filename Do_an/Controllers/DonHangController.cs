@@ -136,12 +136,17 @@ namespace Do_an.Controllers
         }
 
         // =====================================================
-        // TV4: HỦY ĐƠN
+        // TV4: KHÁCH HÀNG HỦY ĐƠN
         // =====================================================
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Huy(int id, string lyDo)
+        public ActionResult Huy(
+            int id,
+            string lyDo,
+            string nganHangHoanTien,
+            string soTaiKhoanHoanTien,
+            string chuTaiKhoanHoanTien)
         {
             int? maTaiKhoan = XacThucService.LayMaTaiKhoanHienTai();
 
@@ -152,25 +157,58 @@ namespace Do_an.Controllers
                 id,
                 lyDo,
                 maTaiKhoan.Value,
-                maTaiKhoan.Value
+                maTaiKhoan.Value,
+                nganHangHoanTien,
+                soTaiKhoanHoanTien,
+                chuTaiKhoanHoanTien
             );
 
             switch (kq)
             {
                 case KetQuaHuyDon.ThanhCong:
-                    TempData["ThanhCong"] = "Đã hủy đơn #" + id + ".";
+
+                    TempData["ThanhCong"] =
+                        "Đã hủy đơn #" + id + ".";
+
                     break;
 
                 case KetQuaHuyDon.DaHuyTruocDo:
-                    TempData["Loi"] = "Đơn hàng này đã được hủy trước đó.";
+
+                    TempData["Loi"] =
+                        "Đơn hàng này đã được hủy trước đó.";
+
                     break;
 
                 case KetQuaHuyDon.KhongTheHuy:
+
                     TempData["Loi"] =
                         "Chỉ hủy được đơn đang ở trạng thái Chờ xác nhận.";
+
                     break;
 
+                case KetQuaHuyDon.ThieuThongTinHoanTien:
+
+                    TempData["Loi"] =
+                        "Bạn đã thanh toán chuyển khoản. " +
+                        "Vui lòng nhập đầy đủ ngân hàng, số tài khoản " +
+                        "và tên chủ tài khoản để nhận hoàn tiền.";
+
+                    break;
+
+                case KetQuaHuyDon.ThongTinHoanTienKhongHopLe:
+
+                    TempData["Loi"] =
+                        "Thông tin nhận hoàn tiền vượt quá độ dài cho phép. " +
+                        "Vui lòng kiểm tra lại.";
+
+                    break;
+
+                case KetQuaHuyDon.KhongCoQuyen:
+
+                    return new HttpStatusCodeResult(403);
+
                 default:
+
                     return HttpNotFound();
             }
 
@@ -508,8 +546,7 @@ namespace Do_an.Controllers
                             );
                     }
 
-
-                    // 5. Tao ban ghi thanh toan.
+                    // 5. Tạo bản ghi thanh toán.
                     db.ThanhToans.Add(new ThanhToan
                     {
                         MaDonHang = donHang.MaDonHang,
@@ -517,7 +554,6 @@ namespace Do_an.Controllers
                         SoTien = tongTien,
                         TrangThai = "ChuaThanhToan",
 
-                        // Tao ma duy nhat cho moi don chuyen khoan.
                         MaThamChieu = phuongThuc == "ChuyenKhoan"
                             ? "SPX" + Guid.NewGuid().ToString("N").ToUpperInvariant()
                             : maThanhToan,
@@ -528,7 +564,6 @@ namespace Do_an.Controllers
                             ? "Chờ xác nhận chuyển khoản SePay."
                             : null
                     });
-
 
                     // 6. Xóa các dòng giỏ hàng.
                     foreach (var dong in danhSachGioHang)
@@ -614,7 +649,8 @@ namespace Do_an.Controllers
 
                 if (thanhToan == null)
                     return HttpNotFound();
-                // Thoi diem het han dem nguoc 5 phut.
+
+                // Thời điểm hết hạn đếm ngược 5 phút.
                 DateTime ngayTaoThanhToan = DateTime.SpecifyKind(
                     thanhToan.NgayTao,
                     DateTimeKind.Unspecified
@@ -721,6 +757,12 @@ namespace Do_an.Controllers
                     new { id = id }
                 );
 
+                ViewBag.ChiTietUrl = Url.Action(
+                    "ChiTiet",
+                    "DonHang",
+                    new { id = id }
+                );
+
                 return View("ThanhToanSePay", thanhToan);
             }
         }
@@ -732,37 +774,69 @@ namespace Do_an.Controllers
         [HttpGet]
         public ActionResult KiemTraThanhToan(int id)
         {
-            int? maTaiKhoan = XacThucService.LayMaTaiKhoanHienTai();
+            int? maTaiKhoan =
+                XacThucService.LayMaTaiKhoanHienTai();
 
             if (!maTaiKhoan.HasValue)
+            {
                 return Json(new
                 {
                     hopLe = false,
                     daThanhToan = false
                 }, JsonRequestBehavior.AllowGet);
+            }
 
             using (var db = new SPORTIXEntities())
             {
-                var donHang = db.DonHangs.AsNoTracking()
+                var donHang = db.DonHangs
+                    .AsNoTracking()
                     .FirstOrDefault(x =>
                         x.MaDonHang == id &&
                         x.MaTaiKhoan == maTaiKhoan.Value
                     );
 
                 if (donHang == null)
+                {
                     return HttpNotFound();
+                }
 
-                var thanhToan = db.ThanhToans.AsNoTracking()
-                    .FirstOrDefault(x => x.MaDonHang == id);
+                var thanhToan = db.ThanhToans
+                    .AsNoTracking()
+                    .Where(x =>
+                        x.MaDonHang == id &&
+                        x.PhuongThuc ==
+                            TrangThaiThanhToan.PhuongThucChuyenKhoan
+                    )
+                    .OrderByDescending(x => x.MaThanhToan)
+                    .FirstOrDefault();
 
                 if (thanhToan == null)
+                {
                     return HttpNotFound();
+                }
 
                 return Json(new
                 {
                     hopLe = true,
-                    daThanhToan = thanhToan.TrangThai == "DaThanhToan",
+
+                    daThanhToan =
+                        thanhToan.TrangThai ==
+                        TrangThaiThanhToan.DaThanhToan,
+
+                    choHoanTien =
+                        thanhToan.TrangThai ==
+                        TrangThaiThanhToan.ChoHoanTien,
+
+                    daHoanTien =
+                        thanhToan.TrangThai ==
+                        TrangThaiThanhToan.DaHoanTien,
+
+                    donDaHuy =
+                        donHang.TrangThai ==
+                        TrangThaiDonHang.DaHuy,
+
                     trangThai = thanhToan.TrangThai
+
                 }, JsonRequestBehavior.AllowGet);
             }
         }

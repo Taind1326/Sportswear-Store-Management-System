@@ -203,6 +203,9 @@
           <Property Name="NgayTao" Type="datetime2" Precision="7" Nullable="false" />
           <Property Name="NgayThanhToan" Type="datetime2" Precision="7" />
           <Property Name="NgayHoanTien" Type="datetime2" Precision="7" />
+          <Property Name="NganHangHoanTien" Type="nvarchar" MaxLength="100" />
+          <Property Name="SoTaiKhoanHoanTien" Type="varchar" MaxLength="50" />
+          <Property Name="ChuTaiKhoanHoanTien" Type="nvarchar" MaxLength="150" />
           <Property Name="MaNguoiXacNhan" Type="int" />
           <Property Name="GhiChu" Type="nvarchar" MaxLength="1000" />
         </EntityType>
@@ -245,7 +248,7 @@
           <Property Name="MoTa" Type="nvarchar" MaxLength="500" />
           <Property Name="HoatDong" Type="bit" Nullable="false" />
         </EntityType>
-        <Association Name="FK__BienTheSa__MaSan__59063A47">
+        <Association Name="FK__BienTheSa__MaSan__6C190EBB">
           <End Role="SanPham" Type="Self.SanPham" Multiplicity="1" />
           <End Role="BienTheSanPham" Type="Self.BienTheSanPham" Multiplicity="*" />
           <ReferentialConstraint>
@@ -257,7 +260,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__CanhBaoTo__MaBie__37703C52">
+        <Association Name="FK__CanhBaoTo__MaBie__4B7734FF">
           <End Role="BienTheSanPham" Type="Self.BienTheSanPham" Multiplicity="1" />
           <End Role="CanhBaoTonKho" Type="Self.CanhBaoTonKho" Multiplicity="0..1" />
           <ReferentialConstraint>
@@ -269,7 +272,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__ChiTietDo__MaBie__0B91BA14">
+        <Association Name="FK__ChiTietDo__MaBie__1EA48E88">
           <End Role="BienTheSanPham" Type="Self.BienTheSanPham" Multiplicity="1" />
           <End Role="ChiTietDonHang" Type="Self.ChiTietDonHang" Multiplicity="*" />
           <ReferentialConstraint>
@@ -281,7 +284,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__ChiTietDo__MaDon__0A9D95DB">
+        <Association Name="FK__ChiTietDo__MaDon__1DB06A4F">
           <End Role="DonHang" Type="Self.DonHang" Multiplicity="1" />
           <End Role="ChiTietDonHang" Type="Self.ChiTietDonHang" Multiplicity="*" />
           <ReferentialConstraint>
@@ -293,7 +296,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__ChiTietGi__MaBie__6B24EA82">
+        <Association Name="FK__ChiTietGi__MaBie__7E37BEF6">
           <End Role="BienTheSanPham" Type="Self.BienTheSanPham" Multiplicity="1" />
           <End Role="ChiTietGioHang" Type="Self.ChiTietGioHang" Multiplicity="*" />
           <ReferentialConstraint>
@@ -305,7 +308,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__ChiTietGi__MaGio__6A30C649">
+        <Association Name="FK__ChiTietGi__MaGio__7D439ABD">
           <End Role="GioHang" Type="Self.GioHang" Multiplicity="1" />
           <End Role="ChiTietGioHang" Type="Self.ChiTietGioHang" Multiplicity="*" />
           <ReferentialConstraint>
@@ -317,7 +320,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__DiaChi__MaTaiKho__403A8C7D">
+        <Association Name="FK__DiaChi__MaTaiKho__534D60F1">
           <End Role="TaiKhoan" Type="Self.TaiKhoan" Multiplicity="1" />
           <End Role="DiaChi" Type="Self.DiaChi" Multiplicity="*" />
           <ReferentialConstraint>
@@ -329,7 +332,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__DonHang__MaGiamG__01142BA1">
+        <Association Name="FK__DonHang__MaGiamG__14270015">
           <End Role="MaGiamGia" Type="Self.MaGiamGia" Multiplicity="0..1" />
           <End Role="DonHang" Type="Self.DonHang" Multiplicity="*" />
           <ReferentialConstraint>
@@ -341,7 +344,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__DonHang__MaTaiKh__00200768">
+        <Association Name="FK__DonHang__MaTaiKh__1332DBDC">
           <End Role="TaiKhoan" Type="Self.TaiKhoan" Multiplicity="1" />
           <End Role="DonHang" Type="Self.DonHang" Multiplicity="*" />
           <ReferentialConstraint>
@@ -353,7 +356,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__GioHang__MaTaiKh__66603565">
+        <Association Name="FK__GioHang__MaTaiKh__797309D9">
           <End Role="TaiKhoan" Type="Self.TaiKhoan" Multiplicity="1" />
           <End Role="GioHang" Type="Self.GioHang" Multiplicity="*" />
           <ReferentialConstraint>
@@ -365,7 +368,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__HinhAnhSa__MaSan__5FB337D6">
+        <Association Name="FK__HinhAnhSa__MaSan__72C60C4A">
           <End Role="SanPham" Type="Self.SanPham" Multiplicity="1" />
           <End Role="HinhAnhSanPham" Type="Self.HinhAnhSanPham" Multiplicity="*" />
           <ReferentialConstraint>
@@ -377,7 +380,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__LichSuTon__MaBie__2CF2ADDF">
+        <Association Name="FK__LichSuTon__MaBie__40F9A68C">
           <End Role="BienTheSanPham" Type="Self.BienTheSanPham" Multiplicity="1" />
           <End Role="LichSuTonKho" Type="Self.LichSuTonKho" Multiplicity="*" />
           <ReferentialConstraint>
@@ -389,7 +392,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__LichSuTon__MaTai__2DE6D218">
+        <Association Name="FK__LichSuTon__MaTai__41EDCAC5">
           <End Role="TaiKhoan" Type="Self.TaiKhoan" Multiplicity="1" />
           <End Role="LichSuTonKho" Type="Self.LichSuTonKho" Multiplicity="*" />
           <ReferentialConstraint>
@@ -401,7 +404,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__SanPham__MaLoaiH__4E88ABD4">
+        <Association Name="FK__SanPham__MaLoaiH__619B8048">
           <End Role="LoaiHang" Type="Self.LoaiHang" Multiplicity="1" />
           <End Role="SanPham" Type="Self.SanPham" Multiplicity="*" />
           <ReferentialConstraint>
@@ -413,7 +416,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__SanPham__MaThuon__4F7CD00D">
+        <Association Name="FK__SanPham__MaThuon__628FA481">
           <End Role="ThuongHieu" Type="Self.ThuongHieu" Multiplicity="1" />
           <End Role="SanPham" Type="Self.SanPham" Multiplicity="*" />
           <ReferentialConstraint>
@@ -425,7 +428,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__ThanhToan__MaDon__151B244E">
+        <Association Name="FK__ThanhToan__MaDon__282DF8C2">
           <End Role="DonHang" Type="Self.DonHang" Multiplicity="1" />
           <End Role="ThanhToan" Type="Self.ThanhToan" Multiplicity="*" />
           <ReferentialConstraint>
@@ -437,7 +440,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__ThanhToan__MaNgu__160F4887">
+        <Association Name="FK__ThanhToan__MaNgu__29221CFB">
           <End Role="TaiKhoan" Type="Self.TaiKhoan" Multiplicity="0..1" />
           <End Role="ThanhToan" Type="Self.ThanhToan" Multiplicity="*" />
           <ReferentialConstraint>
@@ -449,7 +452,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__ThongBao__MaDonH__208CD6FA">
+        <Association Name="FK__ThongBao__MaDonH__3493CFA7">
           <End Role="DonHang" Type="Self.DonHang" Multiplicity="0..1" />
           <End Role="ThongBao" Type="Self.ThongBao" Multiplicity="*" />
           <ReferentialConstraint>
@@ -461,7 +464,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__ThongBao__MaTaiK__1F98B2C1">
+        <Association Name="FK__ThongBao__MaTaiK__339FAB6E">
           <End Role="TaiKhoan" Type="Self.TaiKhoan" Multiplicity="1" />
           <End Role="ThongBao" Type="Self.ThongBao" Multiplicity="*" />
           <ReferentialConstraint>
@@ -473,7 +476,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__ThongBaoW__MaNgu__25518C17">
+        <Association Name="FK__ThongBaoW__MaNgu__395884C4">
           <End Role="TaiKhoan" Type="Self.TaiKhoan" Multiplicity="1" />
           <End Role="ThongBaoWebsite" Type="Self.ThongBaoWebsite" Multiplicity="*" />
           <ReferentialConstraint>
@@ -530,83 +533,83 @@
           <EntitySet Name="ThongBao" EntityType="Self.ThongBao" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="ThongBaoWebsite" EntityType="Self.ThongBaoWebsite" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="ThuongHieu" EntityType="Self.ThuongHieu" Schema="dbo" store:Type="Tables" />
-          <AssociationSet Name="FK__BienTheSa__MaSan__59063A47" Association="Self.FK__BienTheSa__MaSan__59063A47">
+          <AssociationSet Name="FK__BienTheSa__MaSan__6C190EBB" Association="Self.FK__BienTheSa__MaSan__6C190EBB">
             <End Role="SanPham" EntitySet="SanPham" />
             <End Role="BienTheSanPham" EntitySet="BienTheSanPham" />
           </AssociationSet>
-          <AssociationSet Name="FK__CanhBaoTo__MaBie__37703C52" Association="Self.FK__CanhBaoTo__MaBie__37703C52">
+          <AssociationSet Name="FK__CanhBaoTo__MaBie__4B7734FF" Association="Self.FK__CanhBaoTo__MaBie__4B7734FF">
             <End Role="BienTheSanPham" EntitySet="BienTheSanPham" />
             <End Role="CanhBaoTonKho" EntitySet="CanhBaoTonKho" />
           </AssociationSet>
-          <AssociationSet Name="FK__ChiTietDo__MaBie__0B91BA14" Association="Self.FK__ChiTietDo__MaBie__0B91BA14">
+          <AssociationSet Name="FK__ChiTietDo__MaBie__1EA48E88" Association="Self.FK__ChiTietDo__MaBie__1EA48E88">
             <End Role="BienTheSanPham" EntitySet="BienTheSanPham" />
             <End Role="ChiTietDonHang" EntitySet="ChiTietDonHang" />
           </AssociationSet>
-          <AssociationSet Name="FK__ChiTietDo__MaDon__0A9D95DB" Association="Self.FK__ChiTietDo__MaDon__0A9D95DB">
+          <AssociationSet Name="FK__ChiTietDo__MaDon__1DB06A4F" Association="Self.FK__ChiTietDo__MaDon__1DB06A4F">
             <End Role="DonHang" EntitySet="DonHang" />
             <End Role="ChiTietDonHang" EntitySet="ChiTietDonHang" />
           </AssociationSet>
-          <AssociationSet Name="FK__ChiTietGi__MaBie__6B24EA82" Association="Self.FK__ChiTietGi__MaBie__6B24EA82">
+          <AssociationSet Name="FK__ChiTietGi__MaBie__7E37BEF6" Association="Self.FK__ChiTietGi__MaBie__7E37BEF6">
             <End Role="BienTheSanPham" EntitySet="BienTheSanPham" />
             <End Role="ChiTietGioHang" EntitySet="ChiTietGioHang" />
           </AssociationSet>
-          <AssociationSet Name="FK__ChiTietGi__MaGio__6A30C649" Association="Self.FK__ChiTietGi__MaGio__6A30C649">
+          <AssociationSet Name="FK__ChiTietGi__MaGio__7D439ABD" Association="Self.FK__ChiTietGi__MaGio__7D439ABD">
             <End Role="GioHang" EntitySet="GioHang" />
             <End Role="ChiTietGioHang" EntitySet="ChiTietGioHang" />
           </AssociationSet>
-          <AssociationSet Name="FK__DiaChi__MaTaiKho__403A8C7D" Association="Self.FK__DiaChi__MaTaiKho__403A8C7D">
+          <AssociationSet Name="FK__DiaChi__MaTaiKho__534D60F1" Association="Self.FK__DiaChi__MaTaiKho__534D60F1">
             <End Role="TaiKhoan" EntitySet="TaiKhoan" />
             <End Role="DiaChi" EntitySet="DiaChi" />
           </AssociationSet>
-          <AssociationSet Name="FK__DonHang__MaGiamG__01142BA1" Association="Self.FK__DonHang__MaGiamG__01142BA1">
+          <AssociationSet Name="FK__DonHang__MaGiamG__14270015" Association="Self.FK__DonHang__MaGiamG__14270015">
             <End Role="MaGiamGia" EntitySet="MaGiamGia" />
             <End Role="DonHang" EntitySet="DonHang" />
           </AssociationSet>
-          <AssociationSet Name="FK__DonHang__MaTaiKh__00200768" Association="Self.FK__DonHang__MaTaiKh__00200768">
+          <AssociationSet Name="FK__DonHang__MaTaiKh__1332DBDC" Association="Self.FK__DonHang__MaTaiKh__1332DBDC">
             <End Role="TaiKhoan" EntitySet="TaiKhoan" />
             <End Role="DonHang" EntitySet="DonHang" />
           </AssociationSet>
-          <AssociationSet Name="FK__GioHang__MaTaiKh__66603565" Association="Self.FK__GioHang__MaTaiKh__66603565">
+          <AssociationSet Name="FK__GioHang__MaTaiKh__797309D9" Association="Self.FK__GioHang__MaTaiKh__797309D9">
             <End Role="TaiKhoan" EntitySet="TaiKhoan" />
             <End Role="GioHang" EntitySet="GioHang" />
           </AssociationSet>
-          <AssociationSet Name="FK__HinhAnhSa__MaSan__5FB337D6" Association="Self.FK__HinhAnhSa__MaSan__5FB337D6">
+          <AssociationSet Name="FK__HinhAnhSa__MaSan__72C60C4A" Association="Self.FK__HinhAnhSa__MaSan__72C60C4A">
             <End Role="SanPham" EntitySet="SanPham" />
             <End Role="HinhAnhSanPham" EntitySet="HinhAnhSanPham" />
           </AssociationSet>
-          <AssociationSet Name="FK__LichSuTon__MaBie__2CF2ADDF" Association="Self.FK__LichSuTon__MaBie__2CF2ADDF">
+          <AssociationSet Name="FK__LichSuTon__MaBie__40F9A68C" Association="Self.FK__LichSuTon__MaBie__40F9A68C">
             <End Role="BienTheSanPham" EntitySet="BienTheSanPham" />
             <End Role="LichSuTonKho" EntitySet="LichSuTonKho" />
           </AssociationSet>
-          <AssociationSet Name="FK__LichSuTon__MaTai__2DE6D218" Association="Self.FK__LichSuTon__MaTai__2DE6D218">
+          <AssociationSet Name="FK__LichSuTon__MaTai__41EDCAC5" Association="Self.FK__LichSuTon__MaTai__41EDCAC5">
             <End Role="TaiKhoan" EntitySet="TaiKhoan" />
             <End Role="LichSuTonKho" EntitySet="LichSuTonKho" />
           </AssociationSet>
-          <AssociationSet Name="FK__SanPham__MaLoaiH__4E88ABD4" Association="Self.FK__SanPham__MaLoaiH__4E88ABD4">
+          <AssociationSet Name="FK__SanPham__MaLoaiH__619B8048" Association="Self.FK__SanPham__MaLoaiH__619B8048">
             <End Role="LoaiHang" EntitySet="LoaiHang" />
             <End Role="SanPham" EntitySet="SanPham" />
           </AssociationSet>
-          <AssociationSet Name="FK__SanPham__MaThuon__4F7CD00D" Association="Self.FK__SanPham__MaThuon__4F7CD00D">
+          <AssociationSet Name="FK__SanPham__MaThuon__628FA481" Association="Self.FK__SanPham__MaThuon__628FA481">
             <End Role="ThuongHieu" EntitySet="ThuongHieu" />
             <End Role="SanPham" EntitySet="SanPham" />
           </AssociationSet>
-          <AssociationSet Name="FK__ThanhToan__MaDon__151B244E" Association="Self.FK__ThanhToan__MaDon__151B244E">
+          <AssociationSet Name="FK__ThanhToan__MaDon__282DF8C2" Association="Self.FK__ThanhToan__MaDon__282DF8C2">
             <End Role="DonHang" EntitySet="DonHang" />
             <End Role="ThanhToan" EntitySet="ThanhToan" />
           </AssociationSet>
-          <AssociationSet Name="FK__ThanhToan__MaNgu__160F4887" Association="Self.FK__ThanhToan__MaNgu__160F4887">
+          <AssociationSet Name="FK__ThanhToan__MaNgu__29221CFB" Association="Self.FK__ThanhToan__MaNgu__29221CFB">
             <End Role="TaiKhoan" EntitySet="TaiKhoan" />
             <End Role="ThanhToan" EntitySet="ThanhToan" />
           </AssociationSet>
-          <AssociationSet Name="FK__ThongBao__MaDonH__208CD6FA" Association="Self.FK__ThongBao__MaDonH__208CD6FA">
+          <AssociationSet Name="FK__ThongBao__MaDonH__3493CFA7" Association="Self.FK__ThongBao__MaDonH__3493CFA7">
             <End Role="DonHang" EntitySet="DonHang" />
             <End Role="ThongBao" EntitySet="ThongBao" />
           </AssociationSet>
-          <AssociationSet Name="FK__ThongBao__MaTaiK__1F98B2C1" Association="Self.FK__ThongBao__MaTaiK__1F98B2C1">
+          <AssociationSet Name="FK__ThongBao__MaTaiK__339FAB6E" Association="Self.FK__ThongBao__MaTaiK__339FAB6E">
             <End Role="TaiKhoan" EntitySet="TaiKhoan" />
             <End Role="ThongBao" EntitySet="ThongBao" />
           </AssociationSet>
-          <AssociationSet Name="FK__ThongBaoW__MaNgu__25518C17" Association="Self.FK__ThongBaoW__MaNgu__25518C17">
+          <AssociationSet Name="FK__ThongBaoW__MaNgu__395884C4" Association="Self.FK__ThongBaoW__MaNgu__395884C4">
             <End Role="TaiKhoan" EntitySet="TaiKhoan" />
             <End Role="ThongBaoWebsite" EntitySet="ThongBaoWebsite" />
           </AssociationSet>
@@ -851,6 +854,9 @@
           <Property Name="GhiChu" Type="String" MaxLength="1000" FixedLength="false" Unicode="true" />
           <NavigationProperty Name="DonHang" Relationship="Self.FK__ThanhToan__MaDon__14270015" FromRole="ThanhToan" ToRole="DonHang" />
           <NavigationProperty Name="TaiKhoan" Relationship="Self.FK__ThanhToan__MaNgu__151B244E" FromRole="ThanhToan" ToRole="TaiKhoan" />
+          <Property Name="NganHangHoanTien" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="SoTaiKhoanHoanTien" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="ChuTaiKhoanHoanTien" Type="String" MaxLength="150" FixedLength="false" Unicode="true" />
         </EntityType>
         <EntityType Name="ThongBao">
           <Key>
@@ -1478,6 +1484,9 @@
           <EntitySetMapping Name="ThanhToans">
             <EntityTypeMapping TypeName="SPORTIXModel.ThanhToan">
               <MappingFragment StoreEntitySet="ThanhToan">
+                <ScalarProperty Name="ChuTaiKhoanHoanTien" ColumnName="ChuTaiKhoanHoanTien" />
+                <ScalarProperty Name="SoTaiKhoanHoanTien" ColumnName="SoTaiKhoanHoanTien" />
+                <ScalarProperty Name="NganHangHoanTien" ColumnName="NganHangHoanTien" />
                 <ScalarProperty Name="MaThanhToan" ColumnName="MaThanhToan" />
                 <ScalarProperty Name="MaDonHang" ColumnName="MaDonHang" />
                 <ScalarProperty Name="PhuongThuc" ColumnName="PhuongThuc" />

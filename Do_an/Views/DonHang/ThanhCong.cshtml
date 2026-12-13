@@ -1,10 +1,14 @@
-﻿
-@model Do_an.Models.DonHang
+﻿@model Do_an.Models.DonHang
+@using Do_an.Services
 
 @{
-    ViewBag.Title = "Đặt hàng thành công";
+    ViewBag.Title =
+        Model.TrangThai == TrangThaiDonHang.DaHuy
+            ? "Đơn hàng đã hủy"
+            : "Thông tin đơn hàng";
 
-    var thanhToan = ViewBag.ThanhToan as Do_an.Models.ThanhToan;
+    var thanhToan =
+        ViewBag.ThanhToan as Do_an.Models.ThanhToan;
 }
 
 <div class="sportix-shopping container py-5">
@@ -16,20 +20,36 @@
                aria-hidden="true"></i>
         </div>
 
-        <h2 class="fw-bold text-success">
-            ĐẶT HÀNG THÀNH CÔNG!
-        </h2>
+        @if (Model.TrangThai == TrangThaiDonHang.DaHuy)
+        {
+            <h2 class="fw-bold text-secondary">
+                ĐƠN HÀNG ĐÃ HỦY
+            </h2>
 
-        <p class="text-secondary mt-3">
-            Cảm ơn bạn đã mua sắm tại SPORTIX.
-            Đơn hàng của bạn đã được ghi nhận.
-        </p>
+            <p class="text-secondary mt-3">
+                Đơn hàng này đã được hủy.
+                Vui lòng xem trạng thái thanh toán bên dưới.
+            </p>
+        }
+        else
+        {
+            <h2 class="fw-bold text-success">
+                ĐẶT HÀNG THÀNH CÔNG!
+            </h2>
+
+            <p class="text-secondary mt-3">
+                Cảm ơn bạn đã mua sắm tại SPORTIX.
+                Đơn hàng của bạn đã được ghi nhận.
+            </p>
+        }
 
         <div class="card shadow-sm mt-4">
 
             <div class="card-body text-start">
 
-                <h5 class="fw-bold mb-3">Thông tin đơn hàng</h5>
+                <h5 class="fw-bold mb-3">
+                    Thông tin đơn hàng
+                </h5>
 
                 <div class="d-flex justify-content-between mb-3">
                     <span>Mã đơn hàng</span>
@@ -48,16 +68,21 @@
 
                 <div class="d-flex justify-content-between mb-3">
                     <span>Ngày đặt</span>
-                    <strong>@Model.NgayDat.ToString("dd/MM/yyyy HH:mm")</strong>
+                    <strong>
+                        @Model.NgayDat.ToString("dd/MM/yyyy HH:mm")
+                    </strong>
                 </div>
 
                 <div class="d-flex justify-content-between mb-3">
                     <span>Trạng thái đơn hàng</span>
-                    <strong class="text-primary">Chờ xác nhận</strong>
+                    <strong class="text-primary">
+                        @TrangThaiDonHang.Ten(Model.TrangThai)
+                    </strong>
                 </div>
 
                 <div class="d-flex justify-content-between mb-3">
                     <span>Phương thức thanh toán</span>
+
                     <strong>
                         @(thanhToan == null
                             ? "Chưa xác định"
@@ -69,27 +94,29 @@
 
                 <div class="d-flex justify-content-between mb-3">
                     <span>Trạng thái thanh toán</span>
+
                     <strong>
                         @(thanhToan == null
                             ? "Chưa xác định"
-                            : thanhToan.TrangThai == "DaThanhToan"
-                                ? "Đã thanh toán"
-                                : "Chưa thanh toán")
+                            : TrangThaiThanhToan.Ten(thanhToan.TrangThai))
                     </strong>
                 </div>
 
                 <hr />
 
                 <div class="d-flex justify-content-between align-items-center">
-                    <span class="fw-bold">Tổng thanh toán</span>
+
+                    <span class="fw-bold">
+                        Tổng thanh toán
+                    </span>
 
                     <span class="fs-4 fw-bold text-danger">
                         @((Model.TongTien ?? 0m).ToString("N0")) đ
                     </span>
+
                 </div>
 
             </div>
-
         </div>
 
         <div class="mt-4">
@@ -107,9 +134,9 @@
         </div>
 
     </div>
-
 </div>
 
 @section Styles {
-    <link href="@Url.Content("~/Content/mua-sam.css")" rel="stylesheet" />
+    <link href="@Url.Content("~/Content/mua-sam.css")"
+          rel="stylesheet" />
 }
