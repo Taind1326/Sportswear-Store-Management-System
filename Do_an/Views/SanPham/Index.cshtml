@@ -146,28 +146,7 @@
         "SanPham",
         new { area = "" });
 
-    int trangBatDau = Math.Max(
-        1,
-        Math.Min(trang - 2, tongTrang - 4));
 
-    int trangKetThuc = Math.Min(
-        tongTrang,
-        trangBatDau + 4);
-
-    Func<int, string> urlTrang = soTrang => Url.Action(
-        "Index",
-        "SanPham",
-        new
-        {
-            area = "",
-            trang = soTrang,
-            tuKhoa = Request.QueryString["tuKhoa"],
-            loaiHang = Request.QueryString["loaiHang"],
-            thuongHieu = Request.QueryString["thuongHieu"],
-            giaTu = Request.QueryString["giaTu"],
-            giaDen = Request.QueryString["giaDen"],
-            sapXep = Request.QueryString["sapXep"]
-        });
 }
 
 @section Styles {
@@ -252,8 +231,13 @@
         FormMethod.Get,
         new
         {
+            id = "boLocSanPham",
             @class = "row g-4 align-items-start",
-            data_skip_splash = "true"
+            data_skip_splash = "true",
+            data_api_url = Url.Content("~/api/sanpham"),
+            data_detail_url = Url.Action("ChiTiet", "SanPham", new { area = "" }),
+            data_app_root = Url.Content("~/"),
+            novalidate = "novalidate"
         }))
     {
         @Html.Hidden("giaTu", (object)ViewBag.GiaTu)
@@ -277,28 +261,30 @@
 
                     <div class="mb-4">
                         @Html.Label(
-                            "loaiHang",
-                            "Danh mục",
-                            new { @class = "form-label fw-semibold" })
+                                 "loaiHang",
+                                 "Danh mục",
+                                 new { @class = "form-label fw-semibold" })
 
                         @Html.DropDownList(
-                            "loaiHang",
-                            (SelectList)ViewBag.LoaiHang,
-                            "Tất cả danh mục",
-                            new { @class = "form-select" })
+                                 "loaiHang",
+                                 (SelectList)ViewBag.LoaiHang,
+                                 "Tất cả danh mục",
+                                 new { @class = "form-select" })
+                        <span class="text-danger d-block small mt-1" data-error-for="loaiHang" aria-live="polite"></span>
                     </div>
 
                     <div class="mb-4">
                         @Html.Label(
-                            "thuongHieu",
-                            "Thương hiệu",
-                            new { @class = "form-label fw-semibold" })
+                                 "thuongHieu",
+                                 "Thương hiệu",
+                                 new { @class = "form-label fw-semibold" })
 
                         @Html.DropDownList(
-                            "thuongHieu",
-                            (SelectList)ViewBag.ThuongHieu,
-                            "Tất cả thương hiệu",
-                            new { @class = "form-select" })
+                                 "thuongHieu",
+                                 (SelectList)ViewBag.ThuongHieu,
+                                 "Tất cả thương hiệu",
+                                 new { @class = "form-select" })
+                        <span class="text-danger d-block small mt-1" data-error-for="thuongHieu" aria-live="polite"></span>
                     </div>
 
                     <div class="mb-4">
@@ -323,6 +309,8 @@
                                max="@giaToiDa.ToString(CultureInfo.InvariantCulture)"
                                step="1"
                                value="@giaDangChon.ToString(CultureInfo.InvariantCulture)" />
+                        <span class="text-danger d-block small mt-1" data-error-for="giaDen" aria-live="polite"></span>
+                        <span class="text-danger d-block small mt-1" data-error-for="giaTu" aria-live="polite"></span>
 
                         <div class="d-flex justify-content-between small text-secondary">
                             <span>0 đ</span>
@@ -332,20 +320,22 @@
 
                     <div class="mb-4">
                         @Html.Label(
-                            "sapXep",
-                            "Sắp xếp",
-                            new { @class = "form-label fw-semibold" })
+                                 "sapXep",
+                                 "Sắp xếp",
+                                 new { @class = "form-label fw-semibold" })
 
                         @Html.DropDownList(
-                            "sapXep",
-                            (SelectList)ViewBag.SapXep,
-                            new { @class = "form-select" })
+                                 "sapXep",
+                                 (SelectList)ViewBag.SapXep,
+                                 new { @class = "form-select" })
+                        <span class="text-danger d-block small mt-1" data-error-for="sapXep" aria-live="polite"></span>
                     </div>
 
                     <button type="submit"
                             class="btn btn-primary w-100">
                         Áp dụng bộ lọc
                     </button>
+                    <p id="loiTaiSanPham" class="text-danger small mt-2 mb-0" role="alert"></p>
                 </div>
             </div>
         </aside>
@@ -359,26 +349,30 @@
                         Danh sách sản phẩm
                     </h2>
 
-                    <p class="small text-secondary mb-0">
+                    <p id="thongKeSanPham" class="small text-secondary mb-0" aria-live="polite">
                         Hiển thị @Model.Count / @tongSanPham sản phẩm
                     </p>
                 </div>
 
                 <div class="d-flex gap-2">
                     @Html.Label(
-                        "tuKhoa",
-                        "Tìm sản phẩm",
-                        new { @class = "visually-hidden" })
+                             "tuKhoa",
+                             "Tìm sản phẩm",
+                             new { @class = "visually-hidden" })
 
-                    @Html.TextBox(
-                        "tuKhoa",
-                        (string)ViewBag.TuKhoa,
-                        new
-                        {
-                            @class = "form-control",
-                            type = "search",
-                            placeholder = "Tìm theo tên sản phẩm"
-                        })
+                    <div class="flex-grow-1">
+                        @Html.TextBox(
+                                 "tuKhoa",
+                                 (string)ViewBag.TuKhoa,
+                                 new
+                                 {
+                                     @class = "form-control",
+                                     type = "search",
+                                     placeholder = "Tìm theo tên sản phẩm",
+                                     maxlength = "200"
+                                 })
+                        <span class="text-danger d-block small mt-1" data-error-for="tuKhoa" aria-live="polite"></span>
+                    </div>
 
                     <button type="submit"
                             class="btn btn-outline-primary"
@@ -389,177 +383,47 @@
                 </div>
             </div>
 
-            @Html.ValidationSummary(
-                false,
-                "",
-                new { @class = "text-danger mb-3" })
+            <div id="ketQuaSanPham" aria-busy="false">
+                @if (Model.Count == 0)
+                {
+                    <div class="card border-0">
+                        <div class="card-body text-center py-5">
+                            <i class="bi bi-search fs-2 text-primary"
+                               aria-hidden="true"></i>
 
-            @if (Model.Count == 0)
-            {
-                <div class="card border-0">
-                    <div class="card-body text-center py-5">
-                        <i class="bi bi-search fs-2 text-primary"
-                           aria-hidden="true"></i>
+                            <h3 class="h5 mt-3">
+                                Không tìm thấy sản phẩm
+                            </h3>
 
-                        <h3 class="h5 mt-3">
-                            Không tìm thấy sản phẩm
-                        </h3>
+                            <p class="text-secondary">
+                                Thử đổi từ khóa hoặc xóa bộ lọc
+                                để xem thêm sản phẩm.
+                            </p>
 
-                        <p class="text-secondary">
-                            Thử đổi từ khóa hoặc xóa bộ lọc
-                            để xem thêm sản phẩm.
-                        </p>
-
-                        <a class="btn btn-outline-primary"
-                           href="@urlDanhSach"
-                           data-skip-splash="true">
-                            Xóa bộ lọc
-                        </a>
-                    </div>
-                </div>
-            }
-            else
-            {
-                <div class="catalog-product-grid">
-                    @foreach (var sanPham in Model)
-                    {
-                        <div class="catalog-product-item" data-reveal>
-                            @TheSanPham(sanPham, false, thoiDiem)
+                            <a class="btn btn-outline-primary"
+                               href="@urlDanhSach"
+                               data-skip-splash="true">
+                                Xóa bộ lọc
+                            </a>
                         </div>
-                    }
-                </div>
-            }
+                    </div>
+                }
+                else
+                {
+                    <div class="catalog-product-grid">
+                        @foreach (var sanPham in Model)
+                        {
+                            <div class="catalog-product-item" data-reveal>
+                                @TheSanPham(sanPham, false, thoiDiem)
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
         </section>
 
-        <nav class="col-12 mt-4"
-             aria-label="Phân trang sản phẩm">
-            <ul class="pagination justify-content-center flex-wrap gap-1 mb-2">
-                @if (trang > 1)
-                {
-                    <li class="page-item">
-                        <a class="page-link"
-                           href="@urlTrang(1)"
-                           data-skip-splash="true"
-                           aria-label="Trang đầu">
-                            &laquo;
-                        </a>
-                    </li>
-
-                    <li class="page-item">
-                        <a class="page-link"
-                           href="@urlTrang(trang - 1)"
-                           data-skip-splash="true"
-                           aria-label="Trang trước"
-                           rel="prev">
-                            &lsaquo;
-                        </a>
-                    </li>
-                }
-                else
-                {
-                    <li class="page-item disabled">
-                        <span class="page-link"
-                              aria-label="Trang đầu"
-                              aria-disabled="true">
-                            &laquo;
-                        </span>
-                    </li>
-
-                    <li class="page-item disabled">
-                        <span class="page-link"
-                              aria-label="Trang trước"
-                              aria-disabled="true">
-                            &lsaquo;
-                        </span>
-                    </li>
-                }
-
-                @if (trangBatDau > 1)
-                {
-                    <li class="page-item disabled">
-                        <span class="page-link">…</span>
-                    </li>
-                }
-
-                @for (int soTrang = trangBatDau;
-                    soTrang <= trangKetThuc;
-                    soTrang++)
-                {
-                    if (soTrang == trang)
-                    {
-                        <li class="page-item active">
-                            <span class="page-link"
-                                  aria-current="page"
-                                  aria-label="@("Trang " + soTrang)">
-                                @soTrang
-                            </span>
-                        </li>
-                    }
-                    else
-                    {
-                        <li class="page-item">
-                            <a class="page-link"
-                               href="@urlTrang(soTrang)"
-                               data-skip-splash="true"
-                               aria-label="@("Trang " + soTrang)">
-                                @soTrang
-                            </a>
-                        </li>
-                    }
-                }
-
-                @if (trangKetThuc < tongTrang)
-                {
-                    <li class="page-item disabled">
-                        <span class="page-link">…</span>
-                    </li>
-                }
-
-                @if (trang < tongTrang)
-                {
-                    <li class="page-item">
-                        <a class="page-link"
-                           href="@urlTrang(trang + 1)"
-                           data-skip-splash="true"
-                           aria-label="Trang sau"
-                           rel="next">
-                            &rsaquo;
-                        </a>
-                    </li>
-
-                    <li class="page-item">
-                        <a class="page-link"
-                           href="@urlTrang(tongTrang)"
-                           data-skip-splash="true"
-                           aria-label="Trang cuối">
-                            &raquo;
-                        </a>
-                    </li>
-                }
-                else
-                {
-                    <li class="page-item disabled">
-                        <span class="page-link"
-                              aria-label="Trang sau"
-                              aria-disabled="true">
-                            &rsaquo;
-                        </span>
-                    </li>
-
-                    <li class="page-item disabled">
-                        <span class="page-link"
-                              aria-label="Trang cuối"
-                              aria-disabled="true">
-                            &raquo;
-                        </span>
-                    </li>
-                }
-            </ul>
-
-            <p class="small text-secondary text-center mb-0">
-                Trang @trang / @tongTrang
-            </p>
-        </nav>
+        <nav id="phanTrangSanPham" class="col-12 mt-4"
+             aria-label="Phân trang sản phẩm"></nav>
     }
 </div>
 
