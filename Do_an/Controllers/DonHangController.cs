@@ -73,7 +73,10 @@ namespace Do_an.Controllers
 
                 trang = Math.Max(1, Math.Min(trang, tongTrang));
 
+                // Nạp thanh toán cùng danh sách trước khi DbContext đóng.
+                // View dùng dữ liệu này để hiện trạng thái và thanh toán tiếp.
                 var ds = q
+                    .Include(x => x.ThanhToans)
                     .OrderByDescending(x => x.NgayDat)
                     .ThenByDescending(x => x.MaDonHang)
                     .Skip(
@@ -283,7 +286,28 @@ namespace Do_an.Controllers
 
                 if (model.DongHang.Count == 0)
                 {
-                    TempData["ThongBaoLoi"] = "Giỏ hàng đang trống.";
+                    int maDonVuaTao;
+
+                    if (int.TryParse(
+                        Convert.ToString(Session["MaDonHangVuaTao"]),
+                        out maDonVuaTao))
+                    {
+                        var donVuaTao = db.DonHangs
+                            .AsNoTracking()
+                            .FirstOrDefault(x =>
+                                x.MaDonHang == maDonVuaTao &&
+                                x.MaTaiKhoan == maTaiKhoan.Value);
+
+                        if (donVuaTao != null)
+                        {
+                            return RedirectToAction(
+                                "ChiTiet",
+                                new { id = donVuaTao.MaDonHang });
+                        }
+
+                        Session.Remove("MaDonHangVuaTao");
+                    }
+
                     return RedirectToAction("Index", "GioHang");
                 }
 
@@ -577,6 +601,8 @@ namespace Do_an.Controllers
 
                     giaoDich.Commit();
                 }
+
+                Session["MaDonHangVuaTao"] = maDonHangMoi;
 
                 TempData["ThongBao"] =
                     "Đã tạo đơn hàng #" + maDonHangMoi + ".";
