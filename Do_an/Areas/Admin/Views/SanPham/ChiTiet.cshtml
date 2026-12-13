@@ -352,9 +352,18 @@
 </div>
 
 <div class="mt-4">
-    <a href="@Url.Action("Index", "SanPham", new { area = "Admin" })"
+    <a id="veDanhSach"
+       href="@Url.Action("Index", "SanPham", new { area = "Admin" })"
        class="btn btn-outline-secondary">
         <i class="bi bi-arrow-left" aria-hidden="true"></i>
         Về danh sách sản phẩm
     </a>
 </div>
+<script>
+    try {
+        var urlCu = sessionStorage.getItem("dsSanPhamAdmin");
+        if (urlCu) {
+            document.getElementById("veDanhSach").href = urlCu;
+        }
+    } catch (e) { }
+</script>
