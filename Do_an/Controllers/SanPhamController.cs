@@ -19,7 +19,6 @@ namespace Do_an.Controllers
             string sapXep,
             int trang = 1)
         {
-            const int kichThuocTrang = 12;
             tuKhoa = (tuKhoa ?? "").Trim();
 
             using (var db = new SPORTIXEntities())
@@ -58,88 +57,9 @@ namespace Do_an.Controllers
                     5000000L,
                     (long)giaCaoNhat);
 
-                if (tuKhoa.Length > 0)
-                {
-                    query = query.Where(x =>
-                        x.TenSanPham.Contains(tuKhoa));
-                }
-
-                if (loaiHang.HasValue)
-                {
-                    query = query.Where(x =>
-                        x.MaLoaiHang == loaiHang.Value);
-                }
-
-                if (thuongHieu.HasValue)
-                {
-                    query = query.Where(x =>
-                        x.MaThuongHieu == thuongHieu.Value);
-                }
-
-                var bangGia = query.Select(x => new
-                {
-                    x.MaSanPham,
-                    x.NgayTao,
-                    Gia = Math.Floor(
-                        x.BienTheSanPhams
-                            .Where(bt => bt.DangBan)
-                            .Min(bt => bt.GiaBan)
-                        * (100 - x.PhanTramGiam) / 100m + 0.5m)
-                });
-
-                if (giaTu.HasValue && giaTu.Value >= 0)
-                {
-                    bangGia = bangGia.Where(x =>
-                        x.Gia >= giaTu.Value);
-                }
-
-                if (giaDen.HasValue && giaDen.Value >= 0)
-                {
-                    bangGia = bangGia.Where(x =>
-                        x.Gia <= giaDen.Value);
-                }
-
-                if (giaTu.HasValue &&
-                    giaDen.HasValue &&
-                    giaTu.Value > giaDen.Value)
-                {
-                    ModelState.AddModelError(
-                        "",
-                        "Giá từ phải nhỏ hơn hoặc bằng giá đến.");
-                }
-
-                int tongSanPham = bangGia.Count();
-
-                int tongTrang = Math.Max(
-                    1,
-                    (int)Math.Ceiling(
-                        tongSanPham / (double)kichThuocTrang));
-
-                trang = Math.Max(1, Math.Min(trang, tongTrang));
-
-                var thuTu = sapXep == "gia-tang"
-                    ? bangGia.OrderBy(x => x.Gia)
-                    : sapXep == "gia-giam"
-                        ? bangGia.OrderByDescending(x => x.Gia)
-                        : bangGia.OrderByDescending(x => x.NgayTao);
-
-                var maSanPhams = thuTu
-                    .ThenByDescending(x => x.MaSanPham)
-                    .Skip((trang - 1) * kichThuocTrang)
-                    .Take(kichThuocTrang)
-                    .Select(x => x.MaSanPham)
-                    .ToList();
-
-                var sanPhams = db.SanPhams.AsNoTracking()
-                    .Include(x => x.LoaiHang)
-                    .Include(x => x.HinhAnhSanPhams)
-                    .Include(x => x.BienTheSanPhams)
-                    .Where(x =>
-                        x.DangBan &&
-                        maSanPhams.Contains(x.MaSanPham))
-                    .ToList()
-                    .ToDictionary(x => x.MaSanPham);
-
+                // Danh sách, tìm kiếm, lọc và phân trang được tải qua
+                // GET /api/sanpham bởi Scripts/san-pham.js.
+                // MVC chỉ nạp dữ liệu cho giao diện và bộ lọc.
                 var loaiHangs = db.LoaiHangs
                     .Where(x =>
                         x.HoatDong ||
@@ -188,14 +108,11 @@ namespace Do_an.Controllers
                 ViewBag.TuKhoa = tuKhoa;
                 ViewBag.GiaTu = giaTu;
                 ViewBag.GiaDen = giaDen;
-                ViewBag.Trang = trang;
-                ViewBag.TongTrang = tongTrang;
-                ViewBag.TongSanPham = tongSanPham;
+                ViewBag.Trang = 1;
+                ViewBag.TongTrang = 1;
+                ViewBag.TongSanPham = 0;
 
-                return View(maSanPhams
-                    .Where(sanPhams.ContainsKey)
-                    .Select(ma => sanPhams[ma])
-                    .ToList());
+                return View(new System.Collections.Generic.List<SanPham>());
             }
         }
 
