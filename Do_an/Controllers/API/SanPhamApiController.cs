@@ -76,8 +76,8 @@ namespace Do_an.Controllers.Api
                     GiaSauGiam = Math.Floor(
                         x.BienTheSanPhams.Where(bt => bt.DangBan).Min(bt => bt.GiaBan)
                         * (100 - x.PhanTramGiam) / 100m + 0.5m),
-                    SoLuongTon = x.BienTheSanPhams.Where(bt => bt.DangBan)
-                        .Sum(bt => (long)bt.SoLuongTon),
+                    ConHang = x.BienTheSanPhams.Any(bt =>
+                        bt.DangBan && bt.SoLuongTon > 0),
                     DuongDanAnh = x.HinhAnhSanPhams
                         .OrderByDescending(a => a.AnhDaiDien)
                         .ThenBy(a => a.ThuTu)
