@@ -1,516 +1,585 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="15.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
-  <PropertyGroup>
-    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
-    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProductVersion>
-    </ProductVersion>
-    <SchemaVersion>2.0</SchemaVersion>
-    <ProjectGuid>{59474A60-B0FC-473B-AD28-6E5996A4BBC7}</ProjectGuid>
-    <ProjectTypeGuids>{349c5851-65df-11da-9384-00065b846f21};{fae04ec0-301f-11d3-bf4b-00c04f79efbc}</ProjectTypeGuids>
-    <OutputType>Library</OutputType>
-    <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>Do_an</RootNamespace>
-    <AssemblyName>Do_an</AssemblyName>
-    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
-    <MvcBuildViews>false</MvcBuildViews>
-    <UseIISExpress>true</UseIISExpress>
-    <Use64BitIISExpress />
-    <IISExpressSSLPort>44354</IISExpressSSLPort>
-    <IISExpressAnonymousAuthentication />
-    <IISExpressWindowsAuthentication />
-    <IISExpressUseClassicPipelineMode />
-    <UseGlobalApplicationHostFile />
-    <NuGetPackageImportStamp>
-    </NuGetPackageImportStamp>
-  </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
-    <DebugSymbols>true</DebugSymbols>
-    <DebugType>full</DebugType>
-    <Optimize>false</Optimize>
-    <OutputPath>bin\</OutputPath>
-    <DefineConstants>DEBUG;TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
-  </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
-    <DebugSymbols>true</DebugSymbols>
-    <DebugType>pdbonly</DebugType>
-    <Optimize>true</Optimize>
-    <OutputPath>bin\</OutputPath>
-    <DefineConstants>TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
-  </PropertyGroup>
-  <ItemGroup>
-    <Reference Include="Antlr3.Runtime, Version=3.5.0.2, Culture=neutral, PublicKeyToken=eb42632606e9261f, processorArchitecture=MSIL">
-      <HintPath>..\packages\Antlr.3.5.0.2\lib\Antlr3.Runtime.dll</HintPath>
-    </Reference>
-    <Reference Include="EntityFramework, Version=5.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
-      <HintPath>..\packages\EntityFramework.5.0.0\lib\net45\EntityFramework.dll</HintPath>
-    </Reference>
-    <Reference Include="Hangfire.Core, Version=1.8.25.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Hangfire.Core.1.8.25\lib\net46\Hangfire.Core.dll</HintPath>
-    </Reference>
-    <Reference Include="Hangfire.SqlServer, Version=1.8.25.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Hangfire.SqlServer.1.8.25\lib\net451\Hangfire.SqlServer.dll</HintPath>
-    </Reference>
-    <Reference Include="Microsoft.AspNet.SignalR.Core, Version=2.4.3.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
-      <HintPath>..\packages\Microsoft.AspNet.SignalR.Core.2.4.3\lib\net45\Microsoft.AspNet.SignalR.Core.dll</HintPath>
-    </Reference>
-    <Reference Include="Microsoft.AspNet.SignalR.SystemWeb, Version=2.4.3.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
-      <HintPath>..\packages\Microsoft.AspNet.SignalR.SystemWeb.2.4.3\lib\net45\Microsoft.AspNet.SignalR.SystemWeb.dll</HintPath>
-    </Reference>
-    <Reference Include="Microsoft.CodeDom.Providers.DotNetCompilerPlatform, Version=4.1.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
-      <HintPath>..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.4.1.0\lib\net472\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.dll</HintPath>
-    </Reference>
-    <Reference Include="Microsoft.CSharp" />
-    <Reference Include="Microsoft.Owin, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
-      <HintPath>..\packages\Microsoft.Owin.3.0.0\lib\net45\Microsoft.Owin.dll</HintPath>
-    </Reference>
-    <Reference Include="Microsoft.Owin.Host.SystemWeb, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
-      <HintPath>..\packages\Microsoft.Owin.Host.SystemWeb.3.0.0\lib\net45\Microsoft.Owin.Host.SystemWeb.dll</HintPath>
-    </Reference>
-    <Reference Include="Microsoft.Owin.Security, Version=2.1.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
-      <HintPath>..\packages\Microsoft.Owin.Security.2.1.0\lib\net45\Microsoft.Owin.Security.dll</HintPath>
-    </Reference>
-    <Reference Include="Microsoft.Web.Infrastructure, Version=2.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
-      <HintPath>..\packages\Microsoft.Web.Infrastructure.2.0.0\lib\net40\Microsoft.Web.Infrastructure.dll</HintPath>
-    </Reference>
-    <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
-      <HintPath>..\packages\Newtonsoft.Json.13.0.3\lib\net45\Newtonsoft.Json.dll</HintPath>
-    </Reference>
-    <Reference Include="Owin, Version=1.0.0.0, Culture=neutral, PublicKeyToken=f0ebd12fd5e55cc5, processorArchitecture=MSIL">
-      <HintPath>..\packages\Owin.1.0\lib\net40\Owin.dll</HintPath>
-    </Reference>
-    <Reference Include="System" />
-    <Reference Include="System.Data" />
-    <Reference Include="System.Data.Entity" />
-    <Reference Include="System.Drawing" />
-    <Reference Include="System.Net.Http.Formatting, Version=5.2.9.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
-      <HintPath>..\packages\Microsoft.AspNet.WebApi.Client.5.2.9\lib\net45\System.Net.Http.Formatting.dll</HintPath>
-    </Reference>
-    <Reference Include="System.Runtime.Caching" />
-    <Reference Include="System.Runtime.Serialization" />
-    <Reference Include="System.Security" />
-    <Reference Include="System.Web.DynamicData" />
-    <Reference Include="System.Web.Entity" />
-    <Reference Include="System.Web.ApplicationServices" />
-    <Reference Include="System.ComponentModel.DataAnnotations" />
-    <Reference Include="System.Core" />
-    <Reference Include="System.Data.DataSetExtensions" />
-    <Reference Include="System.Web.Helpers, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
-      <HintPath>..\packages\Microsoft.AspNet.WebPages.3.2.9\lib\net45\System.Web.Helpers.dll</HintPath>
-    </Reference>
-    <Reference Include="System.Web.Http, Version=5.2.9.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
-      <HintPath>..\packages\Microsoft.AspNet.WebApi.Core.5.2.9\lib\net45\System.Web.Http.dll</HintPath>
-    </Reference>
-    <Reference Include="System.Web.Http.WebHost, Version=5.2.9.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
-      <HintPath>..\packages\Microsoft.AspNet.WebApi.WebHost.5.2.9\lib\net45\System.Web.Http.WebHost.dll</HintPath>
-    </Reference>
-    <Reference Include="System.Web.Mvc, Version=5.2.9.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
-      <HintPath>..\packages\Microsoft.AspNet.Mvc.5.2.9\lib\net45\System.Web.Mvc.dll</HintPath>
-    </Reference>
-    <Reference Include="System.Web.Optimization, Version=1.1.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
-      <HintPath>..\packages\Microsoft.AspNet.Web.Optimization.1.1.3\lib\net40\System.Web.Optimization.dll</HintPath>
-    </Reference>
-    <Reference Include="System.Web.Razor, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
-      <HintPath>..\packages\Microsoft.AspNet.Razor.3.2.9\lib\net45\System.Web.Razor.dll</HintPath>
-    </Reference>
-    <Reference Include="System.Web.WebPages, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
-      <HintPath>..\packages\Microsoft.AspNet.WebPages.3.2.9\lib\net45\System.Web.WebPages.dll</HintPath>
-    </Reference>
-    <Reference Include="System.Web.WebPages.Deployment, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
-      <HintPath>..\packages\Microsoft.AspNet.WebPages.3.2.9\lib\net45\System.Web.WebPages.Deployment.dll</HintPath>
-    </Reference>
-    <Reference Include="System.Web.WebPages.Razor, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
-      <HintPath>..\packages\Microsoft.AspNet.WebPages.3.2.9\lib\net45\System.Web.WebPages.Razor.dll</HintPath>
-    </Reference>
-    <Reference Include="System.Xml.Linq" />
-    <Reference Include="System.Web" />
-    <Reference Include="System.Web.Extensions" />
-    <Reference Include="System.Web.Abstractions" />
-    <Reference Include="System.Web.Routing" />
-    <Reference Include="System.Xml" />
-    <Reference Include="System.Configuration" />
-    <Reference Include="System.Web.Services" />
-    <Reference Include="System.EnterpriseServices" />
-    <Reference Include="System.Net.Http">
-    </Reference>
-    <Reference Include="System.Net.Http.WebRequest">
-    </Reference>
-    <Reference Include="WebGrease, Version=1.6.5135.21930, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
-      <HintPath>..\packages\WebGrease.1.6.0\lib\WebGrease.dll</HintPath>
-    </Reference>
-  </ItemGroup>
-  <ItemGroup>
-    <Compile Include="App_Start\BundleConfig.cs" />
-    <Compile Include="App_Start\FilterConfig.cs" />
-    <Compile Include="App_Start\RouteConfig.cs" />
-    <Compile Include="App_Start\WebApiConfig.cs" />
-    <Compile Include="Areas\Admin\AdminAreaRegistration.cs" />
-    <Compile Include="Areas\Admin\Controllers\DashboardController.cs" />
-    <Compile Include="Areas\Admin\Controllers\DonHangController.cs" />
-    <Compile Include="Areas\Admin\Controllers\KhuyenMaiController.cs" />
-    <Compile Include="Areas\Admin\Controllers\ThongBaoController.cs" />
-    <Compile Include="Areas\Admin\Controllers\ThongBaoWebsiteController.cs" />
-    <Compile Include="Areas\Admin\Controllers\LoaiHangController.cs" />
-    <Compile Include="Areas\Admin\Controllers\SanPhamController.cs" />
-    <Compile Include="Areas\Admin\Controllers\TaiKhoanController.cs" />
-    <Compile Include="Areas\Admin\Controllers\ThongKeController.cs" />
-    <Compile Include="Areas\Admin\Controllers\ThuongHieuController.cs" />
-    <Compile Include="Areas\Admin\Controllers\XoaSanPhamController.cs" />
-    <Compile Include="Controllers\API\DiaChiController.cs" />
-    <Compile Include="Controllers\DonHangController.cs" />
-    <Compile Include="Controllers\GioHangController.cs" />
-    <Compile Include="Controllers\HomeController.cs" />
-    <Compile Include="Controllers\SanPhamController.cs" />
-    <Compile Include="Controllers\TaiKhoanController.cs" />
-    <Compile Include="Controllers\TroLyAIController.cs" />
-    <Compile Include="Controllers\ThongBaoWebsiteController.cs" />
-    <Compile Include="Services\GoogleAuthService.cs" />
-    <Compile Include="Services\QuenMatKhauService.cs" />
-    <Compile Include="Global.asax.cs">
-      <DependentUpon>Global.asax</DependentUpon>
-    </Compile>
-    <Compile Include="Hubs\ThongBaoHub.cs" />
-    <Compile Include="Jobs\KiemTraTonKhoJob.cs" />
-    <Compile Include="Models\BienTheSanPham.cs">
-      <DependentUpon>SPORTIX.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Models\CanhBaoTonKho.cs">
-      <DependentUpon>SPORTIX.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Models\ChiTietDonHang.cs">
-      <DependentUpon>SPORTIX.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Models\ChiTietGioHang.cs">
-      <DependentUpon>SPORTIX.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Models\DiaChi.cs">
-      <DependentUpon>SPORTIX.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Models\DonHang.cs">
-      <DependentUpon>SPORTIX.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Models\GioHang.cs">
-      <DependentUpon>SPORTIX.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Models\HinhAnhSanPham.cs">
-      <DependentUpon>SPORTIX.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Models\LichSuTonKho.cs">
-      <DependentUpon>SPORTIX.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Models\LoaiHang.cs">
-      <DependentUpon>SPORTIX.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Models\LuotXemThongBaoWebsite.cs">
-      <DependentUpon>SPORTIX.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Models\MaGiamGia.cs">
-      <DependentUpon>SPORTIX.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Models\SanPham.cs">
-      <DependentUpon>SPORTIX.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Models\SPORTIX.Context.cs">
-      <AutoGen>True</AutoGen>
-      <DesignTime>True</DesignTime>
-      <DependentUpon>SPORTIX.Context.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Models\SPORTIX.cs">
-      <AutoGen>True</AutoGen>
-      <DesignTime>True</DesignTime>
-      <DependentUpon>SPORTIX.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Models\SPORTIX.Designer.cs">
-      <AutoGen>True</AutoGen>
-      <DesignTime>True</DesignTime>
-      <DependentUpon>SPORTIX.edmx</DependentUpon>
-    </Compile>
-    <Compile Include="Models\TaiKhoan.cs">
-      <DependentUpon>SPORTIX.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Models\ThanhToan.cs">
-      <DependentUpon>SPORTIX.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Models\ThongBao.cs">
-      <DependentUpon>SPORTIX.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Models\ThongBaoWebsite.cs">
-      <DependentUpon>SPORTIX.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Models\ThuongHieu.cs">
-      <DependentUpon>SPORTIX.tt</DependentUpon>
-    </Compile>
-    <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="Services\CanhBaoTonKhoService.cs" />
-    <Compile Include="Services\DonHangService.cs" />
-    <Compile Include="Services\KhuyenMaiService.cs" />
-    <Compile Include="Services\SePayApiService.cs" />
-    <Compile Include="Services\SePayPollingService.cs" />
-    <Compile Include="Services\TrangThaiHangSo.cs" />
-    <Compile Include="Services\GeminiService.cs" />
-    <Compile Include="Services\HinhAnhSanPhamService.cs" />
-    <Compile Include="Services\MatKhauHelper.cs" />
-    <Compile Include="Services\QuyTacSanPham.cs" />
-    <Compile Include="Services\SanPhamService.cs" />
-    <Compile Include="Services\ThongBaoService.cs" />
-    <Compile Include="Services\ThongKeService.cs" />
-    <Compile Include="Services\TonKhoService.cs" />
-    <Compile Include="Services\TroLyAIService.cs" />
-    <Compile Include="Services\XacThucAttributes.cs" />
-    <Compile Include="Services\XacThucService.cs" />
-    <Compile Include="Startup.cs" />
-    <Compile Include="ViewModels\BoSungHangViewModel.cs" />
-    <Compile Include="ViewModels\DangKyViewModel.cs" />
-    <Compile Include="ViewModels\DangNhapViewModel.cs" />
-    <Compile Include="ViewModels\DashboardViewModel.cs" />
-    <Compile Include="ViewModels\DatHangViewModel.cs" />
-    <Compile Include="ViewModels\DonHangViewModel.cs" />
-    <Compile Include="ViewModels\KhuyenMaiViewModel.cs" />
-    <Compile Include="ViewModels\ThongBaoViewModel.cs" />
-    <Compile Include="ViewModels\GioHangViewModel.cs" />
-    <Compile Include="ViewModels\LoaiHangViewModel.cs" />
-    <Compile Include="ViewModels\SanPhamChiTietViewModel.cs" />
-    <Compile Include="ViewModels\SuaPhanLoaiViewModel.cs" />
-    <Compile Include="ViewModels\SuaSanPhamViewModel.cs" />
-    <Compile Include="ViewModels\TaiKhoanViewModel.cs" />
-    <Compile Include="ViewModels\ThemHinhAnhViewModel.cs" />
-    <Compile Include="ViewModels\ThemPhanLoaiViewModel.cs" />
-    <Compile Include="ViewModels\ThemSanPhamViewModel.cs" />
-    <Compile Include="ViewModels\ThongKeViewModel.cs" />
-    <Compile Include="ViewModels\TrangChuViewModel.cs" />
-  </ItemGroup>
-  <ItemGroup>
-    <Content Include="Areas\Admin\Views\Dashboard\Index.cshtml" />
-    <Content Include="Areas\Admin\Views\SanPham\Index.cshtml" />
-    <Content Include="Areas\Admin\Views\SanPham\ChiTiet.cshtml" />
-    <Content Include="Areas\Admin\Views\SanPham\Them.cshtml" />
-    <Content Include="Areas\Admin\Views\SanPham\ThemPhanLoai.cshtml" />
-    <Content Include="Areas\Admin\Views\SanPham\Sua.cshtml" />
-    <Content Include="Areas\Admin\Views\SanPham\SuaPhanLoai.cshtml" />
-    <Content Include="Areas\Admin\Views\SanPham\BoSungHang.cshtml" />
-    <Content Include="Areas\Admin\Views\LoaiHang\Index.cshtml" />
-    <Content Include="Areas\Admin\Views\LoaiHang\Form.cshtml" />
-    <Content Include="Areas\Admin\Views\TaiKhoan\Index.cshtml" />
-    <Content Include="Areas\Admin\Views\DonHang\Index.cshtml" />
-    <Content Include="Areas\Admin\Views\DonHang\ChiTiet.cshtml" />
-    <Content Include="Areas\Admin\Views\KhuyenMai\Index.cshtml" />
-    <Content Include="Areas\Admin\Views\KhuyenMai\Form.cshtml" />
-    <Content Include="Areas\Admin\Views\ThongBaoWebsite\Index.cshtml" />
-    <Content Include="Areas\Admin\Views\ThongBaoWebsite\Form.cshtml" />
-    <Content Include="Content\admin-thong-ke.css" />
-    <Content Include="Content\auth.css" />
-    <Content Include="Content\chi-tiet-san-pham.css" />
-    <Content Include="Content\khuyen-mai-popup.css" />
-    <Content Include="Content\mua-sam.css" />
-    <Content Include="Scripts\admin\thong-ke.js" />
-    <Content Include="Scripts\auth.js" />
-    <Content Include="Scripts\chi-tiet-san-pham.js" />
-    <Content Include="Scripts\dia-chi.js" />
-    <Content Include="Scripts\khuyen-mai-popup.js" />
-    <Content Include="Scripts\mua-sam.js" />
-    <Content Include="Scripts\thanh-toan.js" />
-    <Content Include="Views\ThongBaoWebsite\Index.cshtml" />
-    <Content Include="Views\ThongBaoWebsite\GanDay.cshtml" />
-    <Content Include="Scripts\sportix-thongbao-admin.js" />
-    <Content Include="Areas\Admin\Views\ThongKe\Index.cshtml" />
-    <None Include="Areas\Admin\Views\Web.config" />
-    <Content Include="Content\admin.css" />
-    <Content Include="Content\bootstrap-grid.css" />
-    <Content Include="Content\bootstrap-grid.min.css" />
-    <Content Include="Content\bootstrap-grid.rtl.css" />
-    <Content Include="Content\bootstrap-grid.rtl.min.css" />
-    <Content Include="Content\bootstrap-reboot.css" />
-    <Content Include="Content\bootstrap-reboot.min.css" />
-    <Content Include="Content\bootstrap-reboot.rtl.css" />
-    <Content Include="Content\bootstrap-reboot.rtl.min.css" />
-    <Content Include="Content\bootstrap-utilities.css" />
-    <Content Include="Content\bootstrap-utilities.min.css" />
-    <Content Include="Content\bootstrap-utilities.rtl.css" />
-    <Content Include="Content\bootstrap-utilities.rtl.min.css" />
-    <Content Include="Content\bootstrap.css" />
-    <Content Include="Content\bootstrap.min.css" />
-    <Content Include="Content\bootstrap.rtl.css" />
-    <Content Include="Content\bootstrap.rtl.min.css" />
-    <Content Include="Scripts\bootstrap.bundle.js" />
-    <Content Include="Scripts\bootstrap.bundle.min.js" />
-    <Content Include="Scripts\bootstrap.esm.js" />
-    <Content Include="Scripts\bootstrap.esm.min.js" />
-    <Content Include="Scripts\bootstrap.js" />
-    <Content Include="Scripts\bootstrap.min.js" />
-    <None Include="Scripts\jquery-3.7.0.intellisense.js" />
-    <Content Include="Scripts\jquery-3.7.0.js" />
-    <Content Include="Scripts\jquery-3.7.0.min.js" />
-    <Content Include="Scripts\jquery-3.7.0.slim.js" />
-    <Content Include="Scripts\jquery-3.7.0.slim.min.js" />
-    <None Include="Scripts\jquery.validate-vsdoc.js" />
-    <Content Include="Scripts\jquery.signalR-2.4.3.js" />
-    <Content Include="Scripts\jquery.signalR-2.4.3.min.js" />
-    <Content Include="Scripts\jquery.validate.js" />
-    <Content Include="Scripts\jquery.validate.min.js" />
-    <Content Include="Scripts\jquery.validate.unobtrusive.js" />
-    <Content Include="Scripts\jquery.validate.unobtrusive.min.js" />
-    <Content Include="Scripts\modernizr-2.8.3.js" />
-    <Content Include="Content\chinh-sach.css" />
-    <Content Include="Content\gioi-thieu.css" />
-    <Content Include="Content\lien-he.css" />
-    <Content Include="Content\san-pham.css" />
-    <Content Include="Content\splash.css" />
-    <Content Include="Content\tai-khoan.css" />
-    <Content Include="Content\trang-chu.css" />
-    <Content Include="Content\validation.css" />
-    <Content Include="favicon.ico" />
-    <Content Include="Global.asax" />
-    <Content Include="Content\Site.css" />
-    <Content Include="Content\logout-confirmation.css" />
-    <Content Include="Models\SPORTIX.Context.tt">
-      <Generator>TextTemplatingFileGenerator</Generator>
-      <DependentUpon>SPORTIX.edmx</DependentUpon>
-      <LastGenOutput>SPORTIX.Context.cs</LastGenOutput>
-    </Content>
-    <Content Include="Models\SPORTIX.tt">
-      <Generator>TextTemplatingFileGenerator</Generator>
-      <DependentUpon>SPORTIX.edmx</DependentUpon>
-      <LastGenOutput>SPORTIX.cs</LastGenOutput>
-    </Content>
-    <Content Include="Scripts\san-pham.js" />
-    <Content Include="Scripts\admin\sanpham-them.js" />
-    <Content Include="Areas\Admin\Views\_ViewStart.cshtml" />
-    <Content Include="Areas\Admin\Views\Shared\_Layout.cshtml" />
-    <Content Include="Areas\Admin\Views\Shared\_AdminLayout.cshtml" />
-    <EntityDeploy Include="Models\SPORTIX.edmx">
-      <Generator>EntityModelCodeGenerator</Generator>
-      <LastGenOutput>SPORTIX.Designer.cs</LastGenOutput>
-    </EntityDeploy>
-    <Content Include="Models\SPORTIX.edmx.diagram">
-      <DependentUpon>SPORTIX.edmx</DependentUpon>
-    </Content>
-    <Content Include="Areas\Admin\Views\XoaSanPham\Index.cshtml" />
-    <Content Include="Scripts\lien-he.js" />
-    <Content Include="Scripts\reveal.js" />
-    <Content Include="Scripts\splash.js" />
-    <Content Include="Scripts\trang-chu.js" />
-    <Content Include="Web.config" />
-    <Content Include="Web.Debug.config">
-      <DependentUpon>Web.config</DependentUpon>
-    </Content>
-    <Content Include="Web.Release.config">
-      <DependentUpon>Web.config</DependentUpon>
-    </Content>
-    <Content Include="Views\Web.config" />
-    <Content Include="Views\_ViewStart.cshtml" />
-    <Content Include="Views\Shared\Error.cshtml" />
-    <Content Include="Views\Shared\_Layout.cshtml" />
-    <Content Include="Views\Home\Index.cshtml" />
-    <Content Include="Views\Home\GioiThieu.cshtml" />
-    <Content Include="Views\Home\LienHe.cshtml" />
-    <Content Include="Views\SanPham\Index.cshtml" />
-    <Content Include="Views\TaiKhoan\DangNhap.cshtml" />
-    <Content Include="Views\TaiKhoan\DangKy.cshtml" />
-    <Content Include="Views\TaiKhoan\HoSo.cshtml" />
-    <Content Include="Views\Shared\_Header.cshtml" />
-    <Content Include="Views\Shared\_LogoutConfirmation.cshtml" />
-    <Content Include="Views\Shared\_Footer.cshtml" />
-    <Content Include="Views\Shared\_Splash.cshtml" />
-    <Content Include="Views\Shared\_ChatAI.cshtml" />
-    <Content Include="Views\Shared\_DanhMucFooter.cshtml" />
-    <Content Include="Views\Home\ChinhSachBaoMat.cshtml" />
-    <Content Include="Views\Shared\DieuKhoanDichVu.cshtml" />
-    <Content Include="Views\TaiKhoan\_TaiKhoanMenu.cshtml" />
-    <Content Include="Views\TaiKhoan\DoiMatKhau.cshtml" />
-    <Content Include="Views\TaiKhoan\DiaChi.cshtml" />
-    <Content Include="Views\GioHang\Index.cshtml" />
-    <Content Include="Views\DonHang\DatHang.cshtml" />
-    <Content Include="Views\DonHang\ThanhToanSePay.cshtml" />
-    <Content Include="Views\DonHang\ThanhCong.cshtml" />
-    <Content Include="Views\DonHang\LichSu.cshtml" />
-    <Content Include="Views\DonHang\ChiTiet.cshtml" />
-    <Content Include="Views\SanPham\ChiTiet.cshtml" />
-    <Content Include="Views\TaiKhoan\QuenMatKhau.cshtml" />
-    <Content Include="Views\TaiKhoan\XacNhanOtp.cshtml" />
-    <Content Include="Views\TaiKhoan\DatLaiMatKhau.cshtml" />
-    <Content Include="Secrets.config" />
-    <Content Include="Views\Shared\_DiaChiDropdown.cshtml" />
-  </ItemGroup>
-  <ItemGroup>
-    <Folder Include="App_Data\" />
-    <Folder Include="Areas\Admin\Views\ThuongHieu\" />
-    <Folder Include="Views\ThongKe\" />
-    <Folder Include="Views\TroLyAI\" />
-  </ItemGroup>
-  <ItemGroup>
-    <Content Include="Content\bootstrap.rtl.min.css.map" />
-    <Content Include="Content\bootstrap.rtl.css.map" />
-    <Content Include="Content\bootstrap.min.css.map" />
-    <Content Include="Content\bootstrap.css.map" />
-    <Content Include="Content\bootstrap-utilities.rtl.min.css.map" />
-    <Content Include="Content\bootstrap-utilities.rtl.css.map" />
-    <Content Include="Content\bootstrap-utilities.min.css.map" />
-    <Content Include="Content\bootstrap-utilities.css.map" />
-    <Content Include="Content\bootstrap-reboot.rtl.min.css.map" />
-    <Content Include="Content\bootstrap-reboot.rtl.css.map" />
-    <Content Include="Content\bootstrap-reboot.min.css.map" />
-    <Content Include="Content\bootstrap-reboot.css.map" />
-    <Content Include="Content\bootstrap-grid.rtl.min.css.map" />
-    <Content Include="Content\bootstrap-grid.rtl.css.map" />
-    <Content Include="Content\bootstrap-grid.min.css.map" />
-    <Content Include="Content\bootstrap-grid.css.map" />
-    <None Include="packages.config" />
-    <Content Include="Scripts\bootstrap.min.js.map" />
-    <Content Include="Scripts\bootstrap.js.map" />
-    <Content Include="Scripts\bootstrap.esm.min.js.map" />
-    <Content Include="Scripts\bootstrap.esm.js.map" />
-    <Content Include="Scripts\bootstrap.bundle.min.js.map" />
-    <Content Include="Scripts\bootstrap.bundle.js.map" />
-    <Content Include="Scripts\jquery-3.7.0.slim.min.map" />
-    <Content Include="Scripts\jquery-3.7.0.min.map" />
-  </ItemGroup>
-  <ItemGroup>
-    <Service Include="{508349B6-6B84-4DF5-91F0-309BEEBAD82D}" />
-  </ItemGroup>
-  <PropertyGroup>
-    <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">10.0</VisualStudioVersion>
-    <VSToolsPath Condition="'$(VSToolsPath)' == ''">$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)</VSToolsPath>
-  </PropertyGroup>
-  <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
-  <Import Project="$(VSToolsPath)\WebApplications\Microsoft.WebApplication.targets" Condition="'$(VSToolsPath)' != ''" />
-  <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v10.0\WebApplications\Microsoft.WebApplication.targets" Condition="false" />
-  <Target Name="MvcBuildViews" AfterTargets="AfterBuild" Condition="'$(MvcBuildViews)'=='true'">
-    <AspNetCompiler VirtualPath="temp" PhysicalPath="$(WebProjectOutputDir)" />
-  </Target>
-  <ProjectExtensions>
-    <VisualStudio>
-      <FlavorProperties GUID="{349c5851-65df-11da-9384-00065b846f21}">
-        <WebProjectProperties>
-          <UseIIS>True</UseIIS>
-          <AutoAssignPort>True</AutoAssignPort>
-          <DevelopmentServerPort>60407</DevelopmentServerPort>
-          <DevelopmentServerVPath>/</DevelopmentServerVPath>
-          <IISUrl>https://localhost:44354/</IISUrl>
-          <NTLMAuthentication>False</NTLMAuthentication>
-          <UseCustomServer>False</UseCustomServer>
-          <CustomServerUrl>
-          </CustomServerUrl>
-          <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
-        </WebProjectProperties>
-      </FlavorProperties>
-    </VisualStudio>
-  </ProjectExtensions>
-  <!-- To modify your build process, add your task inside one of the targets below and uncomment it.
+	<Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+	<PropertyGroup>
+		<Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+		<Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+		<ProductVersion>
+		</ProductVersion>
+		<SchemaVersion>2.0</SchemaVersion>
+		<ProjectGuid>{59474A60-B0FC-473B-AD28-6E5996A4BBC7}</ProjectGuid>
+		<ProjectTypeGuids>{349c5851-65df-11da-9384-00065b846f21};{fae04ec0-301f-11d3-bf4b-00c04f79efbc}</ProjectTypeGuids>
+		<OutputType>Library</OutputType>
+		<AppDesignerFolder>Properties</AppDesignerFolder>
+		<RootNamespace>Do_an</RootNamespace>
+		<AssemblyName>Do_an</AssemblyName>
+		<TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+		<MvcBuildViews>false</MvcBuildViews>
+		<UseIISExpress>true</UseIISExpress>
+		<Use64BitIISExpress />
+		<IISExpressSSLPort>44354</IISExpressSSLPort>
+		<IISExpressAnonymousAuthentication />
+		<IISExpressWindowsAuthentication />
+		<IISExpressUseClassicPipelineMode />
+		<UseGlobalApplicationHostFile />
+		<NuGetPackageImportStamp>
+		</NuGetPackageImportStamp>
+	</PropertyGroup>
+	<PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+		<DebugSymbols>true</DebugSymbols>
+		<DebugType>full</DebugType>
+		<Optimize>false</Optimize>
+		<OutputPath>bin\</OutputPath>
+		<DefineConstants>DEBUG;TRACE</DefineConstants>
+		<ErrorReport>prompt</ErrorReport>
+		<WarningLevel>4</WarningLevel>
+	</PropertyGroup>
+	<PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+		<DebugSymbols>true</DebugSymbols>
+		<DebugType>pdbonly</DebugType>
+		<Optimize>true</Optimize>
+		<OutputPath>bin\</OutputPath>
+		<DefineConstants>TRACE</DefineConstants>
+		<ErrorReport>prompt</ErrorReport>
+		<WarningLevel>4</WarningLevel>
+	</PropertyGroup>
+	<ItemGroup>
+		<Reference Include="Antlr3.Runtime, Version=3.5.0.2, Culture=neutral, PublicKeyToken=eb42632606e9261f, processorArchitecture=MSIL">
+			<HintPath>..\packages\Antlr.3.5.0.2\lib\Antlr3.Runtime.dll</HintPath>
+		</Reference>
+		<Reference Include="EntityFramework, Version=5.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+			<HintPath>..\packages\EntityFramework.5.0.0\lib\net45\EntityFramework.dll</HintPath>
+		</Reference>
+		<Reference Include="Hangfire.Core, Version=1.8.25.0, Culture=neutral, processorArchitecture=MSIL">
+			<HintPath>..\packages\Hangfire.Core.1.8.25\lib\net46\Hangfire.Core.dll</HintPath>
+		</Reference>
+		<Reference Include="Hangfire.SqlServer, Version=1.8.25.0, Culture=neutral, processorArchitecture=MSIL">
+			<HintPath>..\packages\Hangfire.SqlServer.1.8.25\lib\net451\Hangfire.SqlServer.dll</HintPath>
+		</Reference>
+		<Reference Include="Microsoft.AspNet.SignalR.Core, Version=2.4.3.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+			<HintPath>..\packages\Microsoft.AspNet.SignalR.Core.2.4.3\lib\net45\Microsoft.AspNet.SignalR.Core.dll</HintPath>
+		</Reference>
+		<Reference Include="Microsoft.AspNet.SignalR.SystemWeb, Version=2.4.3.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+			<HintPath>..\packages\Microsoft.AspNet.SignalR.SystemWeb.2.4.3\lib\net45\Microsoft.AspNet.SignalR.SystemWeb.dll</HintPath>
+		</Reference>
+		<Reference Include="Microsoft.CodeDom.Providers.DotNetCompilerPlatform, Version=4.1.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+			<HintPath>..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.4.1.0\lib\net472\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.dll</HintPath>
+		</Reference>
+		<Reference Include="Microsoft.CSharp" />
+		<Reference Include="Microsoft.Owin, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+			<HintPath>..\packages\Microsoft.Owin.3.0.0\lib\net45\Microsoft.Owin.dll</HintPath>
+		</Reference>
+		<Reference Include="Microsoft.Owin.Host.SystemWeb, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+			<HintPath>..\packages\Microsoft.Owin.Host.SystemWeb.3.0.0\lib\net45\Microsoft.Owin.Host.SystemWeb.dll</HintPath>
+		</Reference>
+		<Reference Include="Microsoft.Owin.Security, Version=2.1.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+			<HintPath>..\packages\Microsoft.Owin.Security.2.1.0\lib\net45\Microsoft.Owin.Security.dll</HintPath>
+		</Reference>
+		<Reference Include="Microsoft.Web.Infrastructure, Version=2.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+			<HintPath>..\packages\Microsoft.Web.Infrastructure.2.0.0\lib\net40\Microsoft.Web.Infrastructure.dll</HintPath>
+		</Reference>
+		<Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+			<HintPath>..\packages\Newtonsoft.Json.13.0.3\lib\net45\Newtonsoft.Json.dll</HintPath>
+		</Reference>
+		<Reference Include="Owin, Version=1.0.0.0, Culture=neutral, PublicKeyToken=f0ebd12fd5e55cc5, processorArchitecture=MSIL">
+			<HintPath>..\packages\Owin.1.0\lib\net40\Owin.dll</HintPath>
+		</Reference>
+		<Reference Include="System" />
+		<Reference Include="System.Data" />
+		<Reference Include="System.Data.Entity" />
+		<Reference Include="System.Drawing" />
+		<Reference Include="System.Net.Http.Formatting, Version=5.2.9.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+			<HintPath>..\packages\Microsoft.AspNet.WebApi.Client.5.2.9\lib\net45\System.Net.Http.Formatting.dll</HintPath>
+		</Reference>
+		<Reference Include="System.Runtime.Caching" />
+		<Reference Include="System.Runtime.Serialization" />
+		<Reference Include="System.Security" />
+		<Reference Include="System.Web.DynamicData" />
+		<Reference Include="System.Web.Entity" />
+		<Reference Include="System.Web.ApplicationServices" />
+		<Reference Include="System.ComponentModel.DataAnnotations" />
+		<Reference Include="System.Core" />
+		<Reference Include="System.Data.DataSetExtensions" />
+		<Reference Include="System.Web.Helpers, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+			<HintPath>..\packages\Microsoft.AspNet.WebPages.3.2.9\lib\net45\System.Web.Helpers.dll</HintPath>
+		</Reference>
+		<Reference Include="System.Web.Http, Version=5.2.9.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+			<HintPath>..\packages\Microsoft.AspNet.WebApi.Core.5.2.9\lib\net45\System.Web.Http.dll</HintPath>
+		</Reference>
+		<Reference Include="System.Web.Http.WebHost, Version=5.2.9.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+			<HintPath>..\packages\Microsoft.AspNet.WebApi.WebHost.5.2.9\lib\net45\System.Web.Http.WebHost.dll</HintPath>
+		</Reference>
+		<Reference Include="System.Web.Mvc, Version=5.2.9.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+			<HintPath>..\packages\Microsoft.AspNet.Mvc.5.2.9\lib\net45\System.Web.Mvc.dll</HintPath>
+		</Reference>
+		<Reference Include="System.Web.Optimization, Version=1.1.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+			<HintPath>..\packages\Microsoft.AspNet.Web.Optimization.1.1.3\lib\net40\System.Web.Optimization.dll</HintPath>
+		</Reference>
+		<Reference Include="System.Web.Razor, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+			<HintPath>..\packages\Microsoft.AspNet.Razor.3.2.9\lib\net45\System.Web.Razor.dll</HintPath>
+		</Reference>
+		<Reference Include="System.Web.WebPages, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+			<HintPath>..\packages\Microsoft.AspNet.WebPages.3.2.9\lib\net45\System.Web.WebPages.dll</HintPath>
+		</Reference>
+		<Reference Include="System.Web.WebPages.Deployment, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+			<HintPath>..\packages\Microsoft.AspNet.WebPages.3.2.9\lib\net45\System.Web.WebPages.Deployment.dll</HintPath>
+		</Reference>
+		<Reference Include="System.Web.WebPages.Razor, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+			<HintPath>..\packages\Microsoft.AspNet.WebPages.3.2.9\lib\net45\System.Web.WebPages.Razor.dll</HintPath>
+		</Reference>
+		<Reference Include="System.Xml.Linq" />
+		<Reference Include="System.Web" />
+		<Reference Include="System.Web.Extensions" />
+		<Reference Include="System.Web.Abstractions" />
+		<Reference Include="System.Web.Routing" />
+		<Reference Include="System.Xml" />
+		<Reference Include="System.Configuration" />
+		<Reference Include="System.Web.Services" />
+		<Reference Include="System.EnterpriseServices" />
+		<Reference Include="System.Net.Http">
+		</Reference>
+		<Reference Include="System.Net.Http.WebRequest">
+		</Reference>
+		<Reference Include="WebGrease, Version=1.6.5135.21930, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+			<HintPath>..\packages\WebGrease.1.6.0\lib\WebGrease.dll</HintPath>
+		</Reference>
+	</ItemGroup>
+	<ItemGroup>
+		<Compile Include="App_Start\BundleConfig.cs" />
+		<Compile Include="App_Start\FilterConfig.cs" />
+		<Compile Include="App_Start\RouteConfig.cs" />
+		<Compile Include="App_Start\WebApiConfig.cs" />
+		<Compile Include="Areas\Admin\AdminAreaRegistration.cs" />
+		<Compile Include="Areas\Admin\Controllers\ChatTrucTiepController.cs" />
+		<Compile Include="Areas\Admin\Controllers\DashboardController.cs" />
+		<Compile Include="Areas\Admin\Controllers\DonHangController.cs" />
+		<Compile Include="Areas\Admin\Controllers\KhuyenMaiController.cs" />
+		<Compile Include="Areas\Admin\Controllers\ThongBaoController.cs" />
+		<Compile Include="Areas\Admin\Controllers\ThongBaoWebsiteController.cs" />
+		<Compile Include="Areas\Admin\Controllers\LoaiHangController.cs" />
+		<Compile Include="Areas\Admin\Controllers\SanPhamController.cs" />
+		<Compile Include="Areas\Admin\Controllers\TaiKhoanController.cs" />
+		<Compile Include="Areas\Admin\Controllers\ThongKeController.cs" />
+		<Compile Include="Areas\Admin\Controllers\ThuongHieuController.cs" />
+		<Compile Include="Areas\Admin\Controllers\XoaSanPhamController.cs" />
+		<Compile Include="Controllers\API\DiaChiController.cs" />
+		<Compile Include="Controllers\ChatTrucTiepController.cs" />
+		<Compile Include="Controllers\DefaultController.cs" />
+		<Compile Include="Controllers\DonHangController.cs" />
+		<Compile Include="Controllers\GioHangController.cs" />
+		<Compile Include="Controllers\HomeController.cs" />
+		<Compile Include="Controllers\SanPhamController.cs" />
+		<Compile Include="Controllers\TaiKhoanController.cs" />
+		<Compile Include="Controllers\TroLyAIController.cs" />
+		<Compile Include="Controllers\ThongBaoWebsiteController.cs" />
+		<Compile Include="Hubs\ChatHub.cs" />
+		<Compile Include="Services\ChatService.cs" />
+		<Compile Include="Services\GoogleAuthService.cs" />
+		<Compile Include="Services\QuenMatKhauService.cs" />
+		<Compile Include="Global.asax.cs">
+			<DependentUpon>Global.asax</DependentUpon>
+		</Compile>
+		<Compile Include="Hubs\ThongBaoHub.cs" />
+		<Compile Include="Jobs\KiemTraTonKhoJob.cs" />
+		<Compile Include="Models\BienTheSanPham.cs">
+			<DependentUpon>SPORTIX.tt</DependentUpon>
+		</Compile>
+		<Compile Include="Models\CanhBaoTonKho.cs">
+			<DependentUpon>SPORTIX.tt</DependentUpon>
+		</Compile>
+		<Compile Include="Models\ChiTietDonHang.cs">
+			<DependentUpon>SPORTIX.tt</DependentUpon>
+		</Compile>
+		<Compile Include="Models\ChiTietGioHang.cs">
+			<DependentUpon>SPORTIX.tt</DependentUpon>
+		</Compile>
+		<Compile Include="Models\DiaChi.cs">
+			<DependentUpon>SPORTIX.tt</DependentUpon>
+		</Compile>
+		<Compile Include="Models\DonHang.cs">
+			<DependentUpon>SPORTIX.tt</DependentUpon>
+		</Compile>
+		<Compile Include="Models\GioHang.cs">
+			<DependentUpon>SPORTIX.tt</DependentUpon>
+		</Compile>
+		<Compile Include="Models\HinhAnhSanPham.cs">
+			<DependentUpon>SPORTIX.tt</DependentUpon>
+		</Compile>
+		<Compile Include="Models\LichSuTonKho.cs">
+			<DependentUpon>SPORTIX.tt</DependentUpon>
+		</Compile>
+		<Compile Include="Models\LoaiHang.cs">
+			<DependentUpon>SPORTIX.tt</DependentUpon>
+		</Compile>
+		<Compile Include="Models\LuotXemThongBaoWebsite.cs">
+			<DependentUpon>SPORTIX.tt</DependentUpon>
+		</Compile>
+		<Compile Include="Models\MaGiamGia.cs">
+			<DependentUpon>SPORTIX.tt</DependentUpon>
+		</Compile>
+		<Compile Include="Models\SanPham.cs">
+			<DependentUpon>SPORTIX.tt</DependentUpon>
+		</Compile>
+		<Compile Include="Models\SPORTIX.Context.cs">
+			<AutoGen>True</AutoGen>
+			<DesignTime>True</DesignTime>
+			<DependentUpon>SPORTIX.Context.tt</DependentUpon>
+		</Compile>
+		<Compile Include="Models\SPORTIX.cs">
+			<AutoGen>True</AutoGen>
+			<DesignTime>True</DesignTime>
+			<DependentUpon>SPORTIX.tt</DependentUpon>
+		</Compile>
+		<Compile Include="Models\SPORTIX.Designer.cs">
+			<AutoGen>True</AutoGen>
+			<DesignTime>True</DesignTime>
+			<DependentUpon>SPORTIX.edmx</DependentUpon>
+		</Compile>
+		<Compile Include="Models\TaiKhoan.cs">
+			<DependentUpon>SPORTIX.tt</DependentUpon>
+		</Compile>
+		<Compile Include="Models\ThanhToan.cs">
+			<DependentUpon>SPORTIX.tt</DependentUpon>
+		</Compile>
+		<Compile Include="Models\ThongBao.cs">
+			<DependentUpon>SPORTIX.tt</DependentUpon>
+		</Compile>
+		<Compile Include="Models\ThongBaoWebsite.cs">
+			<DependentUpon>SPORTIX.tt</DependentUpon>
+		</Compile>
+		<Compile Include="Models\ThuongHieu.cs">
+			<DependentUpon>SPORTIX.tt</DependentUpon>
+		</Compile>
+		<Compile Include="Properties\AssemblyInfo.cs" />
+		<Compile Include="Services\CanhBaoTonKhoService.cs" />
+		<Compile Include="Services\DonHangService.cs" />
+		<Compile Include="Services\KhuyenMaiService.cs" />
+		<Compile Include="Services\SePayApiService.cs" />
+		<Compile Include="Services\SePayPollingService.cs" />
+		<Compile Include="Services\TrangThaiHangSo.cs" />
+		<Compile Include="Services\GeminiService.cs" />
+		<Compile Include="Services\HinhAnhSanPhamService.cs" />
+		<Compile Include="Services\MatKhauHelper.cs" />
+		<Compile Include="Services\QuyTacSanPham.cs" />
+		<Compile Include="Services\SanPhamService.cs" />
+		<Compile Include="Services\ThongBaoService.cs" />
+		<Compile Include="Services\ThongKeService.cs" />
+		<Compile Include="Services\TonKhoService.cs" />
+		<Compile Include="Services\TroLyAIService.cs" />
+		<Compile Include="Services\XacThucAttributes.cs" />
+		<Compile Include="Services\XacThucService.cs" />
+		<Compile Include="Startup.cs" />
+		<Compile Include="ViewModels\BoSungHangViewModel.cs" />
+		<Compile Include="ViewModels\DangKyViewModel.cs" />
+		<Compile Include="ViewModels\DangNhapViewModel.cs" />
+		<Compile Include="ViewModels\DashboardViewModel.cs" />
+		<Compile Include="ViewModels\DatHangViewModel.cs" />
+		<Compile Include="ViewModels\DonHangViewModel.cs" />
+		<Compile Include="ViewModels\KhuyenMaiViewModel.cs" />
+		<Compile Include="ViewModels\ThongBaoViewModel.cs" />
+		<Compile Include="ViewModels\GioHangViewModel.cs" />
+		<Compile Include="ViewModels\LoaiHangViewModel.cs" />
+		<Compile Include="ViewModels\SanPhamChiTietViewModel.cs" />
+		<Compile Include="ViewModels\SuaPhanLoaiViewModel.cs" />
+		<Compile Include="ViewModels\SuaSanPhamViewModel.cs" />
+		<Compile Include="ViewModels\TaiKhoanViewModel.cs" />
+		<Compile Include="ViewModels\ThemHinhAnhViewModel.cs" />
+		<Compile Include="ViewModels\ThemPhanLoaiViewModel.cs" />
+		<Compile Include="ViewModels\ThemSanPhamViewModel.cs" />
+		<Compile Include="ViewModels\ThongKeViewModel.cs" />
+		<Compile Include="ViewModels\TrangChuViewModel.cs" />
+	</ItemGroup>
+	<ItemGroup>
+		<Content Include="Areas\Admin\Views\Dashboard\Index.cshtml" />
+		<Content Include="Areas\Admin\Views\SanPham\Index.cshtml" />
+		<Content Include="Areas\Admin\Views\SanPham\ChiTiet.cshtml" />
+		<Content Include="Areas\Admin\Views\SanPham\Them.cshtml" />
+		<Content Include="Areas\Admin\Views\SanPham\ThemPhanLoai.cshtml" />
+		<Content Include="Areas\Admin\Views\SanPham\Sua.cshtml" />
+		<Content Include="Areas\Admin\Views\SanPham\SuaPhanLoai.cshtml" />
+		<Content Include="Areas\Admin\Views\SanPham\BoSungHang.cshtml" />
+		<Content Include="Areas\Admin\Views\LoaiHang\Index.cshtml" />
+		<Content Include="Areas\Admin\Views\LoaiHang\Form.cshtml" />
+		<Content Include="Areas\Admin\Views\TaiKhoan\Index.cshtml" />
+		<Content Include="Areas\Admin\Views\DonHang\Index.cshtml" />
+		<Content Include="Areas\Admin\Views\DonHang\ChiTiet.cshtml" />
+		<Content Include="Areas\Admin\Views\KhuyenMai\Index.cshtml" />
+		<Content Include="Areas\Admin\Views\KhuyenMai\Form.cshtml" />
+		<Content Include="Areas\Admin\Views\ThongBaoWebsite\Index.cshtml" />
+		<Content Include="Areas\Admin\Views\ThongBaoWebsite\Form.cshtml" />
+		<Content Include="Content\admin-layout.css" />
+		<Content Include="Content\admin-thong-ke.css" />
+		<Content Include="Content\auth.css" />
+		<Content Include="Content\chi-tiet-san-pham.css" />
+		<Content Include="Content\images\san-pham\07b2610ad09940b996a5173f3b3775cf.jpg" />
+		<Content Include="Content\images\san-pham\09907ce074594bc4bc587384a5650f9e.jpg" />
+		<Content Include="Content\images\san-pham\0dfe04d0dcc7452d858fd75bf1ba710f.jpg" />
+		<Content Include="Content\images\san-pham\0f9231d0b2034c259d4e2c42eb1603e9.jpg" />
+		<Content Include="Content\images\san-pham\11a1f1f8ff37402b9b4f742ac764cdfe.jpg" />
+		<Content Include="Content\images\san-pham\153a554e367e4c0986b27f08c5b03a09.jpg" />
+		<Content Include="Content\images\san-pham\206e7be385394c488cc76fade139fd31.jpg" />
+		<Content Include="Content\images\san-pham\240647935a0d48b680293a1ed82d1cd3.jpg" />
+		<Content Include="Content\images\san-pham\27025037cd2c4f0595c5bbe8ebf0cddb.jpg" />
+		<Content Include="Content\images\san-pham\2854858a7a864e4b8b80adedfb255408.jpg" />
+		<Content Include="Content\images\san-pham\28c97dde0fa546db8ceed1dec816c4b7.jpg" />
+		<Content Include="Content\images\san-pham\2cf12f57670749eeaf5e60b6e6feb417.png" />
+		<Content Include="Content\images\san-pham\3002cb2229314b87a75fd4ade4e8694f.jpg" />
+		<Content Include="Content\images\san-pham\36def2bfd9e94d00959750b07f01f84c.jpg" />
+		<Content Include="Content\images\san-pham\3e2237e6f6284fd5984776677a284ba9.jpg" />
+		<Content Include="Content\images\san-pham\3f3d1530835b439b96e9056b2431035f.jpg" />
+		<Content Include="Content\images\san-pham\4215314234b643959ed4fdd854822d4e.jpg" />
+		<Content Include="Content\images\san-pham\44bd36a715284839997c3c73a5e8c417.jpg" />
+		<Content Include="Content\images\san-pham\4dcf55c52e24466bacb8d146845a53f0.jpg" />
+		<Content Include="Content\images\san-pham\52ab45050abb4739aa511a0d6faa2692.jpg" />
+		<Content Include="Content\images\san-pham\5b4a46c2be8d44d3a16d971804947cd6.jpg" />
+		<Content Include="Content\images\san-pham\636cf91f5ce448c19e2a6eacf19de4c8.jpg" />
+		<Content Include="Content\images\san-pham\63a98be50e0340faa13130e611902b67.jpg" />
+		<Content Include="Content\images\san-pham\675f98247abc4d9184c15ab0bc0f2dad.jpg" />
+		<Content Include="Content\images\san-pham\68df787e6b4c480fb40b47b6f5cc78ce.jpg" />
+		<Content Include="Content\images\san-pham\6b26bec193f94cdf8891dcff329bf5dd.jpg" />
+		<Content Include="Content\images\san-pham\6da4ff30397b4b4b8f055555a1b622d9.jpg" />
+		<Content Include="Content\images\san-pham\710080acb6e84422a9e5bab193308183.jpg" />
+		<Content Include="Content\images\san-pham\71187b8f43904ea3b352e9a89d2472cd.jpg" />
+		<Content Include="Content\images\san-pham\7918ca113cba4bc58b4909c420624036.jpg" />
+		<Content Include="Content\images\san-pham\79de2d96da6246749bb8eeb79309b50a.jpg" />
+		<Content Include="Content\images\san-pham\7a07c152ec8948a2a77e72b3824bfd18.jpg" />
+		<Content Include="Content\images\san-pham\7a390e3bc0bb4b8fb50295a2880bdf7e.jpg" />
+		<Content Include="Content\images\san-pham\7ba2c2a4b777404ea3bc9047945207a7.jpg" />
+		<Content Include="Content\images\san-pham\8031e84ba00f4096a3ffc26e45be1b54.jpg" />
+		<Content Include="Content\images\san-pham\81d63013d7274007907888ec3a39ef74.jpg" />
+		<Content Include="Content\images\san-pham\8312ee9ea35641c38e85780b66538cf4.jpg" />
+		<Content Include="Content\images\san-pham\874d34a02f7246f89b56cc9a33b22ec6.jpg" />
+		<Content Include="Content\images\san-pham\8883ae50978b408c803e20091050458c.jpg" />
+		<Content Include="Content\images\san-pham\94c54611a56e42ed8b8d010311ee643f.jpg" />
+		<Content Include="Content\images\san-pham\94ec7a25443046b9b7a257faf7538989.jpg" />
+		<Content Include="Content\images\san-pham\9e543a1faead401f9e464bb33327be83.jpg" />
+		<Content Include="Content\images\san-pham\a378534ecf7f4f7da41b821405b0b64e.jpg" />
+		<Content Include="Content\images\san-pham\b19fa621a97647329c582a442d614577.jpg" />
+		<Content Include="Content\images\san-pham\c25c013e8f344334a5377a218c3966f6.jpg" />
+		<Content Include="Content\images\san-pham\c3dbb33eae4e4fea9ee987693adc6fb2.jpg" />
+		<Content Include="Content\images\san-pham\c4756a900b2c4871ad7a102c555636d9.jpg" />
+		<Content Include="Content\images\san-pham\c596c3ac3cc647f99fdd9e322c9d7050.jpg" />
+		<Content Include="Content\images\san-pham\c829d4b5c4cd474ba4e572c381552fb0.jpg" />
+		<Content Include="Content\images\san-pham\cddb94534f064fdbb2052458796f519e.jpg" />
+		<Content Include="Content\images\san-pham\cfb61c9c0bc545da87b1a5863362ff59.jpg" />
+		<Content Include="Content\images\san-pham\d36aff6dbeea43739b26bb62d6480dc5.jpg" />
+		<Content Include="Content\images\san-pham\df0448e64e7f493e8fb2f3d76e055e48.jpg" />
+		<Content Include="Content\images\san-pham\e1a2fe76df9d4827a4b3cf9a05d30856.jpg" />
+		<Content Include="Content\images\san-pham\ed0e8e17d9df4d7cbdadba81851f0beb.jpg" />
+		<Content Include="Content\images\san-pham\eed4ada8e5cb4baba07e39dd0647b140.jpg" />
+		<Content Include="Content\images\san-pham\f0ad3a8d283644ebbb0d0227aef2774d.jpg" />
+		<Content Include="Content\images\san-pham\f5672cd2942842728b6f032e358a6d66.jpg" />
+		<Content Include="Content\images\san-pham\f77f5e36289f42ab8f3035309211fa05.jpg" />
+		<Content Include="Content\images\san-pham\fdc3d0bbb54f4cd5b4a5bdd23d1efa70.jpg" />
+		<Content Include="Content\khuyen-mai-popup.css" />
+		<Content Include="Content\mua-sam.css" />
+		<Content Include="Scripts\admin\Sportix_chat_admin.js" />
+		<Content Include="Scripts\admin\thong-ke.js" />
+		<Content Include="Scripts\auth.js" />
+		<Content Include="Scripts\chi-tiet-san-pham.js" />
+		<Content Include="Scripts\dia-chi.js" />
+		<Content Include="Scripts\khuyen-mai-popup.js" />
+		<Content Include="Scripts\mua-sam.js" />
+		<Content Include="Scripts\thanh-toan.js" />
+		<Content Include="Views\ThongBaoWebsite\Index.cshtml" />
+		<Content Include="Views\ThongBaoWebsite\GanDay.cshtml" />
+		<Content Include="Scripts\sportix-thongbao-admin.js" />
+		<Content Include="Areas\Admin\Views\ThongKe\Index.cshtml" />
+		<Content Include="Areas\Admin\Views\ChatTrucTiep\Index.cshtml" />
+		<None Include="Areas\Admin\Views\Web.config" />
+		<Content Include="Content\admin.css" />
+		<Content Include="Content\bootstrap-grid.css" />
+		<Content Include="Content\bootstrap-grid.min.css" />
+		<Content Include="Content\bootstrap-grid.rtl.css" />
+		<Content Include="Content\bootstrap-grid.rtl.min.css" />
+		<Content Include="Content\bootstrap-reboot.css" />
+		<Content Include="Content\bootstrap-reboot.min.css" />
+		<Content Include="Content\bootstrap-reboot.rtl.css" />
+		<Content Include="Content\bootstrap-reboot.rtl.min.css" />
+		<Content Include="Content\bootstrap-utilities.css" />
+		<Content Include="Content\bootstrap-utilities.min.css" />
+		<Content Include="Content\bootstrap-utilities.rtl.css" />
+		<Content Include="Content\bootstrap-utilities.rtl.min.css" />
+		<Content Include="Content\bootstrap.css" />
+		<Content Include="Content\bootstrap.min.css" />
+		<Content Include="Content\bootstrap.rtl.css" />
+		<Content Include="Content\bootstrap.rtl.min.css" />
+		<Content Include="Scripts\bootstrap.bundle.js" />
+		<Content Include="Scripts\bootstrap.bundle.min.js" />
+		<Content Include="Scripts\bootstrap.esm.js" />
+		<Content Include="Scripts\bootstrap.esm.min.js" />
+		<Content Include="Scripts\bootstrap.js" />
+		<Content Include="Scripts\bootstrap.min.js" />
+		<None Include="Scripts\jquery-3.7.0.intellisense.js" />
+		<Content Include="Scripts\jquery-3.7.0.js" />
+		<Content Include="Scripts\jquery-3.7.0.min.js" />
+		<Content Include="Scripts\jquery-3.7.0.slim.js" />
+		<Content Include="Scripts\jquery-3.7.0.slim.min.js" />
+		<None Include="Scripts\jquery.validate-vsdoc.js" />
+		<Content Include="Scripts\jquery.signalR-2.4.3.js" />
+		<Content Include="Scripts\jquery.signalR-2.4.3.min.js" />
+		<Content Include="Scripts\jquery.validate.js" />
+		<Content Include="Scripts\jquery.validate.min.js" />
+		<Content Include="Scripts\jquery.validate.unobtrusive.js" />
+		<Content Include="Scripts\jquery.validate.unobtrusive.min.js" />
+		<Content Include="Scripts\modernizr-2.8.3.js" />
+		<Content Include="Content\chinh-sach.css" />
+		<Content Include="Content\gioi-thieu.css" />
+		<Content Include="Content\lien-he.css" />
+		<Content Include="Content\san-pham.css" />
+		<Content Include="Content\splash.css" />
+		<Content Include="Content\tai-khoan.css" />
+		<Content Include="Content\trang-chu.css" />
+		<Content Include="Content\validation.css" />
+		<Content Include="favicon.ico" />
+		<Content Include="Global.asax" />
+		<Content Include="Content\Site.css" />
+		<Content Include="Content\logout-confirmation.css" />
+		<Content Include="Models\SPORTIX.Context.tt">
+			<Generator>TextTemplatingFileGenerator</Generator>
+			<DependentUpon>SPORTIX.edmx</DependentUpon>
+			<LastGenOutput>SPORTIX.Context.cs</LastGenOutput>
+		</Content>
+		<Content Include="Models\SPORTIX.tt">
+			<Generator>TextTemplatingFileGenerator</Generator>
+			<DependentUpon>SPORTIX.edmx</DependentUpon>
+			<LastGenOutput>SPORTIX.cs</LastGenOutput>
+		</Content>
+		<Content Include="Scripts\san-pham.js" />
+		<Content Include="Scripts\admin\sanpham-them.js" />
+		<Content Include="Areas\Admin\Views\_ViewStart.cshtml" />
+		<Content Include="Areas\Admin\Views\Shared\_Layout.cshtml" />
+		<Content Include="Areas\Admin\Views\Shared\_AdminLayout.cshtml" />
+		<EntityDeploy Include="Models\SPORTIX.edmx">
+			<Generator>EntityModelCodeGenerator</Generator>
+			<LastGenOutput>SPORTIX.Designer.cs</LastGenOutput>
+		</EntityDeploy>
+		<Content Include="Models\SPORTIX.edmx.diagram">
+			<DependentUpon>SPORTIX.edmx</DependentUpon>
+		</Content>
+		<Content Include="Areas\Admin\Views\XoaSanPham\Index.cshtml" />
+		<Content Include="Scripts\lien-he.js" />
+		<Content Include="Scripts\reveal.js" />
+		<Content Include="Scripts\splash.js" />
+		<Content Include="Scripts\trang-chu.js" />
+		<Content Include="Web.config" />
+		<Content Include="Web.Debug.config">
+			<DependentUpon>Web.config</DependentUpon>
+		</Content>
+		<Content Include="Web.Release.config">
+			<DependentUpon>Web.config</DependentUpon>
+		</Content>
+		<Content Include="Views\Web.config" />
+		<Content Include="Views\_ViewStart.cshtml" />
+		<Content Include="Views\Shared\Error.cshtml" />
+		<Content Include="Views\Shared\_Layout.cshtml" />
+		<Content Include="Views\Home\Index.cshtml" />
+		<Content Include="Views\Home\GioiThieu.cshtml" />
+		<Content Include="Views\Home\LienHe.cshtml" />
+		<Content Include="Views\SanPham\Index.cshtml" />
+		<Content Include="Views\TaiKhoan\DangNhap.cshtml" />
+		<Content Include="Views\TaiKhoan\DangKy.cshtml" />
+		<Content Include="Views\TaiKhoan\HoSo.cshtml" />
+		<Content Include="Views\Shared\_Header.cshtml" />
+		<Content Include="Views\Shared\_LogoutConfirmation.cshtml" />
+		<Content Include="Views\Shared\_Footer.cshtml" />
+		<Content Include="Views\Shared\_Splash.cshtml" />
+		<Content Include="Views\Shared\_ChatAI.cshtml" />
+		<Content Include="Views\Shared\_DanhMucFooter.cshtml" />
+		<Content Include="Views\Home\ChinhSachBaoMat.cshtml" />
+		<Content Include="Views\Shared\DieuKhoanDichVu.cshtml" />
+		<Content Include="Views\TaiKhoan\_TaiKhoanMenu.cshtml" />
+		<Content Include="Views\TaiKhoan\DoiMatKhau.cshtml" />
+		<Content Include="Views\TaiKhoan\DiaChi.cshtml" />
+		<Content Include="Views\GioHang\Index.cshtml" />
+		<Content Include="Views\DonHang\DatHang.cshtml" />
+		<Content Include="Views\DonHang\ThanhToanSePay.cshtml" />
+		<Content Include="Views\DonHang\ThanhCong.cshtml" />
+		<Content Include="Views\DonHang\LichSu.cshtml" />
+		<Content Include="Views\DonHang\ChiTiet.cshtml" />
+		<Content Include="Views\SanPham\ChiTiet.cshtml" />
+		<Content Include="Views\TaiKhoan\QuenMatKhau.cshtml" />
+		<Content Include="Views\TaiKhoan\XacNhanOtp.cshtml" />
+		<Content Include="Views\TaiKhoan\DatLaiMatKhau.cshtml" />
+		<Content Include="Secrets.config" />
+		<Content Include="Views\Shared\_DiaChiDropdown.cshtml" />
+		<Content Include="Views\ChatTrucTiep\ChatTrucTiep.cshtml" />
+	</ItemGroup>
+	<ItemGroup>
+		<Folder Include="App_Data\" />
+		<Folder Include="Areas\Admin\Views\ThuongHieu\" />
+		<Folder Include="Views\ThongKe\" />
+		<Folder Include="Views\TroLyAI\" />
+	</ItemGroup>
+	<ItemGroup>
+		<Content Include="Content\bootstrap.rtl.min.css.map" />
+		<Content Include="Content\bootstrap.rtl.css.map" />
+		<Content Include="Content\bootstrap.min.css.map" />
+		<Content Include="Content\bootstrap.css.map" />
+		<Content Include="Content\bootstrap-utilities.rtl.min.css.map" />
+		<Content Include="Content\bootstrap-utilities.rtl.css.map" />
+		<Content Include="Content\bootstrap-utilities.min.css.map" />
+		<Content Include="Content\bootstrap-utilities.css.map" />
+		<Content Include="Content\bootstrap-reboot.rtl.min.css.map" />
+		<Content Include="Content\bootstrap-reboot.rtl.css.map" />
+		<Content Include="Content\bootstrap-reboot.min.css.map" />
+		<Content Include="Content\bootstrap-reboot.css.map" />
+		<Content Include="Content\bootstrap-grid.rtl.min.css.map" />
+		<Content Include="Content\bootstrap-grid.rtl.css.map" />
+		<Content Include="Content\bootstrap-grid.min.css.map" />
+		<Content Include="Content\bootstrap-grid.css.map" />
+		<None Include="packages.config" />
+		<Content Include="Scripts\bootstrap.min.js.map" />
+		<Content Include="Scripts\bootstrap.js.map" />
+		<Content Include="Scripts\bootstrap.esm.min.js.map" />
+		<Content Include="Scripts\bootstrap.esm.js.map" />
+		<Content Include="Scripts\bootstrap.bundle.min.js.map" />
+		<Content Include="Scripts\bootstrap.bundle.js.map" />
+		<Content Include="Scripts\jquery-3.7.0.slim.min.map" />
+		<Content Include="Scripts\jquery-3.7.0.min.map" />
+	</ItemGroup>
+	<ItemGroup>
+		<Service Include="{508349B6-6B84-4DF5-91F0-309BEEBAD82D}" />
+	</ItemGroup>
+	<PropertyGroup>
+		<VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">10.0</VisualStudioVersion>
+		<VSToolsPath Condition="'$(VSToolsPath)' == ''">$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)</VSToolsPath>
+	</PropertyGroup>
+	<Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
+	<Import Project="$(VSToolsPath)\WebApplications\Microsoft.WebApplication.targets" Condition="'$(VSToolsPath)' != ''" />
+	<Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v10.0\WebApplications\Microsoft.WebApplication.targets" Condition="false" />
+	<Target Name="MvcBuildViews" AfterTargets="AfterBuild" Condition="'$(MvcBuildViews)'=='true'">
+		<AspNetCompiler VirtualPath="temp" PhysicalPath="$(WebProjectOutputDir)" />
+	</Target>
+	<ProjectExtensions>
+		<VisualStudio>
+			<FlavorProperties GUID="{349c5851-65df-11da-9384-00065b846f21}">
+				<WebProjectProperties>
+					<UseIIS>True</UseIIS>
+					<AutoAssignPort>True</AutoAssignPort>
+					<DevelopmentServerPort>60407</DevelopmentServerPort>
+					<DevelopmentServerVPath>/</DevelopmentServerVPath>
+					<IISUrl>https://localhost:44354/</IISUrl>
+					<NTLMAuthentication>False</NTLMAuthentication>
+					<UseCustomServer>False</UseCustomServer>
+					<CustomServerUrl>
+					</CustomServerUrl>
+					<SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
+				</WebProjectProperties>
+			</FlavorProperties>
+		</VisualStudio>
+	</ProjectExtensions>
+	<!-- To modify your build process, add your task inside one of the targets below and uncomment it.
        Other similar extension points exist, see Microsoft.Common.targets.
   <Target Name="BeforeBuild">
   </Target>
   <Target Name="AfterBuild">
   </Target> -->
-  <Import Project="..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.4.1.0\build\net472\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.targets" Condition="Exists('..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.4.1.0\build\net472\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.targets')" />
-  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
-    <PropertyGroup>
-      <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
-    </PropertyGroup>
-    <Error Condition="!Exists('..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.4.1.0\build\net472\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.4.1.0\build\net472\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.targets'))" />
-  </Target>
+	<Import Project="..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.4.1.0\build\net472\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.targets" Condition="Exists('..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.4.1.0\build\net472\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.targets')" />
+	<Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+		<PropertyGroup>
+			<ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
+		</PropertyGroup>
+		<Error Condition="!Exists('..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.4.1.0\build\net472\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.4.1.0\build\net472\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.targets'))" />
+	</Target>
 </Project>
