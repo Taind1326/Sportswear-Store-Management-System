@@ -1,4 +1,5 @@
-﻿@model System.Collections.Generic.List<Do_an.Models.CanhBaoTonKho>
+﻿@model Do_an.ViewModels.DashboardViewModel
+@using Do_an.Services
 @using System.Globalization
 
 @{
@@ -10,7 +11,7 @@
 <div class="product-page-heading">
     <div>
         <h1>Tổng quan</h1>
-        <p>Theo dõi các phân loại cần bổ sung hàng.</p>
+        <p>Theo dõi hoạt động cửa hàng và tồn kho.</p>
     </div>
 
     <a href="@Url.Action("Index", "Dashboard", new { area = "Admin" })"
@@ -20,7 +21,42 @@
     </a>
 </div>
 
-<section class="product-panel" aria-labelledby="tieuDeCanhBao">
+<div class="dashboard-summary" aria-label="Số liệu tổng quan cửa hàng">
+    <a class="dashboard-card" href="@Url.Action("Index", "SanPham", new { area = "Admin" })">
+        <span class="dashboard-card-icon"><i class="bi bi-box-seam" aria-hidden="true"></i></span>
+        <span class="dashboard-card-content">
+            <span class="dashboard-card-label">Sản phẩm đang bán</span>
+            <strong class="dashboard-card-value">@Model.SoSanPhamDangBan.ToString("N0", vi)</strong>
+            <span class="dashboard-card-link">Quản lý sản phẩm <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+        </span>
+    </a>
+    <a class="dashboard-card dashboard-card-cyan" href="@Url.Action("Index", "TaiKhoan", new { area = "Admin" })">
+        <span class="dashboard-card-icon"><i class="bi bi-people" aria-hidden="true"></i></span>
+        <span class="dashboard-card-content">
+            <span class="dashboard-card-label">Tài khoản khách hàng</span>
+            <strong class="dashboard-card-value">@Model.SoTaiKhoanKhachHang.ToString("N0", vi)</strong>
+            <span class="dashboard-card-link">Quản lý khách hàng <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+        </span>
+    </a>
+    <a class="dashboard-card" href="@Url.Action("Index", "DonHang", new { area = "Admin", trangThai = TrangThaiDonHang.ChoXacNhan })">
+        <span class="dashboard-card-icon"><i class="bi bi-cart3" aria-hidden="true"></i></span>
+        <span class="dashboard-card-content">
+            <span class="dashboard-card-label">Đơn chờ xác nhận</span>
+            <strong class="dashboard-card-value">@Model.SoDonChoXacNhan.ToString("N0", vi)</strong>
+            <span class="dashboard-card-link">Xem đơn chờ <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+        </span>
+    </a>
+    <a class="dashboard-card dashboard-card-lime" href="#canhBaoTonKho">
+        <span class="dashboard-card-icon"><i class="bi bi-stack" aria-hidden="true"></i></span>
+        <span class="dashboard-card-content">
+            <span class="dashboard-card-label">Biến thể cần bổ sung</span>
+            <strong class="dashboard-card-value">@Model.SoBienTheCanBoSung.ToString("N0", vi)</strong>
+            <span class="dashboard-card-link">Xem cảnh báo <i class="bi bi-arrow-down" aria-hidden="true"></i></span>
+        </span>
+    </a>
+</div>
+
+<section id="canhBaoTonKho" class="product-panel dashboard-stock-panel" aria-labelledby="tieuDeCanhBao">
     <div class="mb-3">
         <h2 id="tieuDeCanhBao" class="h5 fw-bold mb-2">
             <i class="bi bi-exclamation-triangle"
@@ -29,13 +65,13 @@
         </h2>
 
         <p class="product-meta mb-0">
-            @Model.Count phân loại cần bổ sung.
+            @Model.CanhBaos.Count phân loại cần bổ sung.
             Hệ thống kiểm tra mỗi phút.
             Bấm “Tải lại” để xem dữ liệu mới.
         </p>
     </div>
 
-    @if (Model.Count == 0)
+    @if (Model.CanhBaos.Count == 0)
     {
         <div class="alert alert-info mb-0" role="status">
             Chưa có cảnh báo nhập hàng đang hoạt động.
@@ -57,7 +93,7 @@
                 </thead>
 
                 <tbody>
-                    @foreach (var canhBao in Model)
+                    @foreach (var canhBao in Model.CanhBaos)
                     {
                         var phanLoai = canhBao.BienTheSanPham;
                         var sanPham = phanLoai.SanPham;
@@ -121,3 +157,116 @@
         </div>
     }
 </section>
+
+<section class="product-panel dashboard-orders-panel" aria-labelledby="tieuDeDonMoi">
+    <div class="dashboard-panel-heading">
+        <div>
+            <h2 id="tieuDeDonMoi" class="h5 fw-bold mb-2">Đơn hàng mới nhất</h2>
+            <p class="product-meta mb-0">Tối đa 5 đơn gần nhất theo ngày đặt.</p>
+        </div>
+        <a href="@Url.Action("Index", "DonHang", new { area = "Admin" })" class="dashboard-view-all">
+            Xem tất cả <i class="bi bi-arrow-right" aria-hidden="true"></i>
+        </a>
+    </div>
+    @if (Model.DonHangMoiNhats.Count == 0)
+    {
+        <div class="alert alert-info mb-0" role="status">Chưa có đơn hàng nào.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover product-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Mã đơn</th>
+                        <th scope="col">Người nhận</th>
+                        <th scope="col">Ngày đặt</th>
+                        <th scope="col" class="text-end">Tổng tiền</th>
+                        <th scope="col">Trạng thái</th>
+                        <th scope="col" class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var don in Model.DonHangMoiNhats)
+                    {
+                        <tr>
+                            <td>
+                                <a class="product-name" href="@Url.Action("ChiTiet", "DonHang", new { area = "Admin", id = don.MaDonHang })">#@don.MaDonHang</a>
+                            </td>
+                            <td>@don.HoTenNguoiNhan</td>
+                            <td class="text-nowrap">@don.NgayDat.ToString("dd/MM/yyyy HH:mm", vi)</td>
+                            <td class="text-end text-nowrap fw-semibold">@(don.TongTien.ToString("N0", vi))đ</td>
+                            <td><span class="badge @TrangThaiDonHang.LopBadge(don.TrangThai)">@TrangThaiDonHang.Ten(don.TrangThai)</span></td>
+                            <td class="text-end">
+                                <a class="btn btn-outline-primary btn-sm" href="@Url.Action("ChiTiet", "DonHang", new { area = "Admin", id = don.MaDonHang })">Chi tiết</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+@section styles {
+    <style>
+        .sportix-admin .dashboard-summary {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+        .sportix-admin .dashboard-card {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            min-width: 0;
+            padding: 22px 18px;
+            border: 1px solid #c6e4fc;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #fff, #f6fbff);
+            color: #102644;
+            text-decoration: none;
+            box-shadow: 0 5px 16px rgba(0, 111, 230, .06);
+            transition: border-color .18s ease, box-shadow .18s ease;
+        }
+        .sportix-admin .dashboard-card:hover {
+            color: #102644;
+            border-color: #119dff;
+            box-shadow: 0 7px 22px rgba(0, 111, 230, .13);
+        }
+        .sportix-admin .dashboard-card:focus-visible,
+        .sportix-admin .dashboard-view-all:focus-visible {
+            outline: 3px solid #006fe6;
+            outline-offset: 4px;
+        }
+        .sportix-admin .dashboard-card-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 52px;
+            height: 52px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #119dff, #006fe6);
+            color: #fff;
+            font-size: 25px;
+        }
+        .sportix-admin .dashboard-card-cyan .dashboard-card-icon { background: linear-gradient(135deg, #00bbd8, #0799df); }
+        .sportix-admin .dashboard-card-lime .dashboard-card-icon { background: linear-gradient(135deg, #a8e82e, #8bd21a); color: #234306; }
+        .sportix-admin .dashboard-card-content { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+        .sportix-admin .dashboard-card-label { font-size: .92rem; font-weight: 600; line-height: 1.45; }
+        .sportix-admin .dashboard-card-value { font-size: 2rem; line-height: 1.15; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+        .sportix-admin .dashboard-card-link { color: #006fe6; font-size: .83rem; font-weight: 600; }
+        .sportix-admin .dashboard-stock-panel { margin-bottom: 24px; scroll-margin-top: 90px; }
+        .sportix-admin .dashboard-panel-heading { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+        .sportix-admin .dashboard-view-all { color: #006fe6; font-weight: 600; text-decoration: none; }
+        .sportix-admin .dashboard-orders-panel .product-table { min-width: 720px; }
+        @@media (max-width: 1199px) {
+            .sportix-admin .dashboard-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @@media (max-width: 575px) {
+            .sportix-admin .dashboard-summary { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+            .sportix-admin .dashboard-card { padding: 18px; }
+        }
+    </style>
+}

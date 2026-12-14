@@ -67,7 +67,34 @@ namespace Do_an.Areas.Admin.Controllers
                 .ThenBy(x => x.MaBienThe)
                 .ToList();
 
-            return View(canhBaos);
+            var model = new DashboardViewModel
+            {
+                // Cung dieu kien san pham dang hien thi trong danh muc khach hang.
+                SoSanPhamDangBan = db.SanPhams.AsNoTracking().Count(x =>
+                    x.DangBan && x.BienTheSanPhams.Any(bt => bt.DangBan)),
+                // Bao gom ca tai khoan khach bi khoa, khong dem Admin.
+                SoTaiKhoanKhachHang = db.TaiKhoans.AsNoTracking().Count(x =>
+                    x.VaiTro == XacThucService.VaiTroUser),
+                SoDonChoXacNhan = db.DonHangs.AsNoTracking().Count(x =>
+                    x.TrangThai == TrangThaiDonHang.ChoXacNhan),
+                CanhBaos = canhBaos,
+                // Chi doc 5 don, khong tai toan bo lich su hay quan he EF.
+                DonHangMoiNhats = db.DonHangs.AsNoTracking()
+                    .OrderByDescending(x => x.NgayDat)
+                    .ThenByDescending(x => x.MaDonHang)
+                    .Take(5)
+                    .Select(x => new DashboardDonHangItemViewModel
+                    {
+                        MaDonHang = x.MaDonHang,
+                        HoTenNguoiNhan = x.HoTenNguoiNhan,
+                        NgayDat = x.NgayDat,
+                        TongTien = x.TongTien ?? 0m,
+                        TrangThai = x.TrangThai
+                    })
+                    .ToList()
+            };
+
+            return View(model);
         }
 
         [HttpGet]
