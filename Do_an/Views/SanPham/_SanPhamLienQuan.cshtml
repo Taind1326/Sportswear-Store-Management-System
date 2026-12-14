@@ -1,0 +1,111 @@
+﻿@model Do_an.Models.SanPham
+@using Do_an.Models
+@using Do_an.Services
+@using System
+@using System.Collections.Generic
+@using System.Data.Entity
+@using System.Globalization
+@using System.Linq
+
+@{
+    // Số sản phẩm gợi ý tối đa
+    const int soLuong = 4;
+
+    int maSanPham = Model.MaSanPham;
+    int maLoaiHang = Model.MaLoaiHang;
+    int maThuongHieu = Model.MaThuongHieu;
+
+    var vi = CultureInfo.GetCultureInfo("vi-VN");
+    var thoiDiem = DongHoHeThong.BayGio;
+    List<SanPham> lienQuan;
+
+    using (var db = new SPORTIXEntities())
+    {
+        // Ưu tiên cùng danh mục, sau đó đến cùng thương hiệu
+        lienQuan = db.SanPhams
+            .AsNoTracking()
+            .Include(x => x.LoaiHang)
+            .Include(x => x.HinhAnhSanPhams)
+            .Include(x => x.BienTheSanPhams)
+            .Where(x => x.MaSanPham != maSanPham
+                && x.DangBan
+                && x.BienTheSanPhams.Any(bt => bt.DangBan)
+                && (x.MaLoaiHang == maLoaiHang || x.MaThuongHieu == maThuongHieu))
+            .OrderByDescending(x => x.MaLoaiHang == maLoaiHang)
+            .ThenByDescending(x => x.MaThuongHieu == maThuongHieu)
+            .ThenByDescending(x => x.NoiBat)
+            .ThenByDescending(x => x.NgayTao)
+            .Take(soLuong)
+            .ToList();
+    }
+}
+
+@if (lienQuan.Count > 0)
+{
+    <section class="sportix-catalog sportix-related mt-4"
+             aria-labelledby="tieuDeLienQuan"
+             data-reveal="">
+
+        <h2 id="tieuDeLienQuan" class="h5 fw-bold mb-3">
+            Sản phẩm liên quan
+        </h2>
+
+        <div class="related-grid">
+            @foreach (var sanPham in lienQuan)
+            {
+                var anh = sanPham.HinhAnhSanPhams
+                    .Where(x => !string.IsNullOrWhiteSpace(x.DuongDanAnh))
+                    .OrderByDescending(x => x.AnhDaiDien)
+                    .ThenBy(x => x.ThuTu)
+                    .ThenBy(x => x.MaHinhAnh)
+                    .FirstOrDefault();
+
+                decimal giaGoc = sanPham.BienTheSanPhams
+                    .Where(x => x.DangBan)
+                    .Min(x => x.GiaBan);
+
+                decimal giaBan = QuyTacSanPham.GiaSauGiam(giaGoc, sanPham.PhanTramGiam);
+
+                string nhan = QuyTacSanPham.Nhan(sanPham.PhanTramGiam, sanPham.NgayTao, thoiDiem);
+                string lopNhan = nhan == "Hàng mới" ? "catalog-badge-new"
+                    : nhan == "Giảm giá" ? "catalog-badge-sale" : "";
+
+                <a class="catalog-card"
+                   href="@Url.Action("ChiTiet", "SanPham", new { area = "", id = sanPham.MaSanPham })">
+                    <div class="catalog-card-media">
+                        @if (anh != null)
+                        {
+                            <img src="@Url.Content(anh.DuongDanAnh)" alt="" loading="lazy" />
+                        }
+                        else
+                        {
+                            <span class="catalog-card-placeholder">Chưa có ảnh</span>
+                        }
+
+                        @if (!string.IsNullOrEmpty(nhan))
+                        {
+                            <span class="catalog-badge @lopNhan">@nhan</span>
+                        }
+                    </div>
+
+                    <div class="catalog-card-body">
+                        <p class="catalog-card-category">
+                            @(sanPham.LoaiHang == null ? "Sản phẩm thể thao" : sanPham.LoaiHang.TenLoaiHang)
+                        </p>
+
+                        <h3>@sanPham.TenSanPham</h3>
+
+                        <div class="catalog-card-prices">
+                            <strong>Từ @giaBan.ToString("N0", vi) đ</strong>
+
+                            @if (sanPham.PhanTramGiam > 0)
+                            {
+                                <del>@giaGoc.ToString("N0", vi) đ</del>
+                            }
+                        </div>
+                    </div>
+                </a>
+            }
+        </div>
+    </section>
+}
