@@ -63,6 +63,7 @@
 
 @section Styles {
     <link href="@Url.Content("~/Content/mua-sam.css")" rel="stylesheet" />
+    <link href="@Url.Content("~/Content/san-pham.css")" rel="stylesheet" />
     <link href="@Url.Content("~/Content/chi-tiet-san-pham.css")"
           rel="stylesheet" />
 }
@@ -80,7 +81,7 @@
             Danh sách sản phẩm
         </a>
     </nav>
-<div class="detail-card">
+    <div class="detail-card">
 
         <div>
             <div class="detail-main-image">
@@ -322,7 +323,7 @@
             <p>@Model.MoTa</p>
         </section>
     }
-
+    @Html.Partial("_SanPhamLienQuan", Model)
 </div>
 
 @section Scripts {
