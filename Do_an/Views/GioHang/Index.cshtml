@@ -155,24 +155,10 @@
                             </td>
 
                             <td>
-                                @using (Html.BeginForm(
-                                    "Xoa",
-                                    "GioHang",
-                                    FormMethod.Post,
-                                    new { @class = "m-0", novalidate = "novalidate" }))
-                                {
-                                    @Html.AntiForgeryToken()
-
-                                    <input type="hidden"
-                                           name="id"
-                                           value="@item.MaChiTietGioHang" />
-
-                                    <button type="submit"
-                                            class="cart-btn cart-btn-delete"
-                                            data-confirm-delete="true">
-                                        Xóa
-                                    </button>
-                                }
+                                <button type="button" class="cart-btn cart-btn-delete"
+                                        data-bs-toggle="modal" data-bs-target="#xoaGioHangModal-@item.MaChiTietGioHang">
+                                    Xóa
+                                </button>
                             </td>
                         </tr>
                     }
@@ -219,6 +205,34 @@
     }
 
 </div>
+
+
+@if (Model != null && Model.DongHang != null)
+{
+    foreach (var item in Model.DongHang)
+    {
+        <div class="modal fade sportix-logout" id="xoaGioHangModal-@item.MaChiTietGioHang" tabindex="-1"
+             aria-labelledby="xoaGioHangTitle-@item.MaChiTietGioHang" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-body">
+                        <span class="sportix-logout-icon" aria-hidden="true"><i class="bi bi-trash"></i></span>
+                        <h2 id="xoaGioHangTitle-@item.MaChiTietGioHang">Xóa sản phẩm khỏi giỏ?</h2>
+                        <p>Bạn có chắc muốn xóa <strong>@item.TenSanPham</strong> khỏi giỏ hàng?</p>
+                        @using (Html.BeginForm("Xoa", "GioHang", FormMethod.Post,
+                            new { @class = "sportix-logout-actions", novalidate = "novalidate" }))
+                        {
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@item.MaChiTietGioHang" />
+                            <button type="button" class="btn sportix-logout-stay" data-bs-dismiss="modal">Hủy</button>
+                            <button type="submit" class="btn sportix-logout-confirm">Xóa sản phẩm</button>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}
 
 @section Styles {
     <link href="@Url.Content("~/Content/mua-sam.css")" rel="stylesheet" />

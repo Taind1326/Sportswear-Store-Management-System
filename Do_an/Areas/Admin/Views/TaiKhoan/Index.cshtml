@@ -105,23 +105,10 @@
 
                         <td>
                             <div class="d-flex justify-content-end">
-                                @using (Html.BeginForm("DoiTrangThai", "TaiKhoan", new { area = "Admin" },
-                                    FormMethod.Post, new
-                                    {
-                                        @class = "m-0",
-                                        onsubmit = "return confirm('" + (item.HoatDong ? "Khóa" : "Mở khóa") + " tài khoản này?');"
-                                    }))
-                                {
-                                    @Html.AntiForgeryToken()
-                                    <input type="hidden" name="id" value="@item.MaTaiKhoan" />
-                                    <input type="hidden" name="tuKhoa" value="@tuKhoa" />
-                                    <input type="hidden" name="trangThai" value="@trangThai" />
-                                    <input type="hidden" name="trang" value="@trang" />
-
-                                    <button type="submit" class="btn btn-outline-secondary btn-sm">
-                                        @(item.HoatDong ? "Khóa" : "Mở khóa")
-                                    </button>
-                                }
+                                <button type="button" class="btn btn-outline-secondary btn-sm"
+                                        data-bs-toggle="modal" data-bs-target="#khoaTaiKhoanModal-@item.MaTaiKhoan">
+                                    @(item.HoatDong ? "Khóa" : "Mở khóa")
+                                </button>
                             </div>
                         </td>
                     </tr>
@@ -161,3 +148,32 @@
         }
     </div>
 </div>
+@foreach (var item in Model)
+{
+    <div class="modal fade sportix-logout" id="khoaTaiKhoanModal-@item.MaTaiKhoan" tabindex="-1"
+         aria-labelledby="khoaTaiKhoanTitle-@item.MaTaiKhoan" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-body">
+                    <span class="sportix-logout-icon" aria-hidden="true"><i class="bi bi-shield-lock"></i></span>
+                    <h2 id="khoaTaiKhoanTitle-@item.MaTaiKhoan">@(item.HoatDong ? "Khóa tài khoản?" : "Mở khóa tài khoản?")</h2>
+                    <p>
+                        @(item.HoatDong ? "Bạn có chắc muốn khóa tài khoản" : "Bạn có chắc muốn mở khóa tài khoản")
+                        <strong>@item.TenDangNhap</strong>?
+                    </p>
+                    @using (Html.BeginForm("DoiTrangThai", "TaiKhoan", new { area = "Admin" },
+                        FormMethod.Post, new { @class = "sportix-logout-actions" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@item.MaTaiKhoan" />
+                        <input type="hidden" name="tuKhoa" value="@tuKhoa" />
+                        <input type="hidden" name="trangThai" value="@trangThai" />
+                        <input type="hidden" name="trang" value="@trang" />
+                        <button type="button" class="btn sportix-logout-stay" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn sportix-logout-confirm">@(item.HoatDong ? "Khóa tài khoản" : "Mở khóa")</button>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
