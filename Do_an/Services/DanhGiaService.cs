@@ -340,7 +340,19 @@ namespace Do_an.Services
             }
             catch (Exception ex)
             {
+                Debug.WriteLine("========== LOI GUI DANH GIA ==========");
+                Debug.WriteLine(ex.ToString());
+
+                if (ex.InnerException != null)
+                {
+                    Debug.WriteLine("INNER EXCEPTION:");
+                    Debug.WriteLine(ex.InnerException.ToString());
+                }
+
+                Debug.WriteLine("======================================");
+
                 Trace.TraceError("DanhGiaService.Gui: " + ex);
+
                 return KetQuaGuiDanhGia.Loi;
             }
         }

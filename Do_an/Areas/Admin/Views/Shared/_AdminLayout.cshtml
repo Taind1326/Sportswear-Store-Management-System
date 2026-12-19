@@ -12,6 +12,7 @@
 
     bool trangTaiKhoan = controller == "TaiKhoan";
     bool trangDonHang = controller == "DonHang";
+    bool trangDanhGia = controller == "DanhGia";
     bool trangThongKe = controller == "ThongKe";
     bool trangKhuyenMai = controller == "KhuyenMai";
     bool trangThongBaoWeb = controller == "ThongBaoWebsite";
@@ -87,6 +88,13 @@
                    aria-current="@(trangDonHang ? "page" : null)">
                     <i class="bi bi-cart3" aria-hidden="true"></i>
                     Quản lý đơn hàng
+                </a>
+
+                <a href="@Url.Action("Index", "DanhGia", new { area = "Admin" })"
+                   class="admin-menu-item @(trangDanhGia ? "active" : "")"
+                   aria-current="@(trangDanhGia ? "page" : null)">
+                    <i class="bi bi-star" aria-hidden="true"></i>
+                    Quản lý đánh giá
                 </a>
 
                 <a href="@Url.Action("Index", "ThongKe", new { area = "Admin" })"

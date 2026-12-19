@@ -625,3 +625,54 @@ body.sportix-admin {
         border-color: #dc3545;
         box-shadow: 0 0 0 3px rgba(220, 53, 69, .12);
     }
+
+/* ===== Quản lý đánh giá ===== */
+.sportix-admin .review-admin-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.sportix-admin .review-admin-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 12px 14px;
+    background: #fff;
+    border: 1px solid #e3e9f0;
+    border-radius: 8px;
+}
+
+.sportix-admin .review-admin-stat-value {
+    font-size: 20px;
+    font-weight: 700;
+    color: #14263d;
+}
+
+.sportix-admin .review-admin-select {
+    width: auto;
+    min-width: 140px;
+}
+
+.sportix-admin .review-admin-stars {
+    display: inline-block;
+    font-size: 15px;
+    letter-spacing: 1px;
+    line-height: 1;
+}
+
+.sportix-admin .review-admin-stars .on {
+    color: #f5a300;
+}
+
+.sportix-admin .review-admin-stars .off {
+    color: #d5dce5;
+}
+
+.sportix-admin .review-admin-text {
+    max-width: 440px;
+    margin: 6px 0 0;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}

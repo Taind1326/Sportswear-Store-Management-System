@@ -1,0 +1,305 @@
+﻿@model Do_an.Services.TrangDanhGiaQuanTri
+@using System
+@using System.Globalization
+@using Do_an.Services
+
+@{
+    ViewBag.Title = "Quản lý đánh giá";
+
+    var vi = CultureInfo.GetCultureInfo("vi-VN");
+
+    string tuKhoa = Convert.ToString(ViewBag.TuKhoa);
+    int soSao = ViewBag.SoSao;
+    string trangThai = Convert.ToString(ViewBag.TrangThai);
+
+    int trang = Model.Trang;
+    int tongTrang = Model.TongTrang;
+
+    int batDau = Math.Max(1, Math.Min(trang - 2, tongTrang - 4));
+    int ketThuc = Math.Min(tongTrang, batDau + 4);
+
+    string urlHienTai = Request.RawUrl;
+}
+
+@helper NutTrang(int dich, string nhan, string moTa, bool voHieuHoa,
+                 string tuKhoa, int soSao, string trangThai)
+{
+    <li class="page-item @(voHieuHoa ? "disabled" : "")">
+        @if (voHieuHoa)
+        {
+            <span class="page-link" aria-disabled="true" aria-label="@moTa">@nhan</span>
+        }
+        else
+        {
+            <a class="page-link"
+               aria-label="@moTa"
+               href="@Url.Action("Index", "DanhGia", new
+                    {
+                        area = "Admin",
+                        tuKhoa = tuKhoa,
+                        soSao = soSao,
+                        trangThai = trangThai,
+                        trang = dich
+                    })">@nhan</a>
+        }
+    </li>
+}
+
+<div class="product-page-heading">
+    <div>
+        <h1>Quản lý đánh giá</h1>
+        <p>Xem nhận xét của khách hàng, ẩn nội dung không phù hợp hoặc xóa khi cần.</p>
+    </div>
+</div>
+
+@if (TempData["ThanhCong"] != null)
+{
+    <div class="alert alert-success" role="alert">@TempData["ThanhCong"]</div>
+}
+
+@if (TempData["Loi"] != null)
+{
+    <div class="alert alert-danger" role="alert">@TempData["Loi"]</div>
+}
+
+@if (Model.Loi)
+{
+    <div class="alert alert-danger" role="alert">
+        Không tải được danh sách đánh giá. Hãy kiểm tra bảng DanhGia trong cơ sở dữ liệu.
+    </div>
+}
+
+<div class="review-admin-stats">
+    <div class="review-admin-stat">
+        <span class="review-admin-stat-value">@Model.TongTatCa.ToString("N0", vi)</span>
+        <span class="product-meta">Tổng đánh giá</span>
+    </div>
+
+    <div class="review-admin-stat">
+        <span class="review-admin-stat-value">@Model.TongHienThi.ToString("N0", vi)</span>
+        <span class="product-meta">Đang hiển thị</span>
+    </div>
+
+    <div class="review-admin-stat">
+        <span class="review-admin-stat-value">@Model.TongDaAn.ToString("N0", vi)</span>
+        <span class="product-meta">Đã ẩn</span>
+    </div>
+
+    <div class="review-admin-stat">
+        <span class="review-admin-stat-value">
+            @(Model.TongHienThi > 0 ? Model.TrungBinh.ToString("0.0", vi) + " / 5" : "Chưa có")
+        </span>
+        <span class="product-meta">Điểm trung bình (đang hiển thị)</span>
+    </div>
+</div>
+
+<div class="product-panel">
+    @using (Html.BeginForm("Index", "DanhGia", new { area = "Admin" },
+        FormMethod.Get, new { @class = "product-search" }))
+    {
+        <div class="product-search-box">
+            <label for="tuKhoa" class="visually-hidden">
+                Tìm theo sản phẩm, khách hàng hoặc nội dung
+            </label>
+
+            <i class="bi bi-search" aria-hidden="true"></i>
+
+            <input type="search"
+                   id="tuKhoa"
+                   name="tuKhoa"
+                   value="@tuKhoa"
+                   maxlength="200"
+                   class="form-control"
+                   placeholder="Tìm theo sản phẩm, khách hàng hoặc nội dung..." />
+        </div>
+
+        <label for="soSao" class="visually-hidden">Lọc theo số sao</label>
+        <select id="soSao" name="soSao" class="form-select review-admin-select">
+            <option value="0" selected="@(soSao == 0)">Mọi số sao</option>
+            @for (int s = 5; s >= 1; s--)
+            {
+                <option value="@s" selected="@(soSao == s)">@s sao</option>
+            }
+        </select>
+
+        <label for="trangThai" class="visually-hidden">Lọc theo trạng thái</label>
+        <select id="trangThai" name="trangThai" class="form-select review-admin-select">
+            <option value="" selected="@(trangThai == "")">Mọi trạng thái</option>
+            <option value="hien" selected="@(trangThai == "hien")">Đang hiển thị</option>
+            <option value="an" selected="@(trangThai == "an")">Đã ẩn</option>
+        </select>
+
+        <button type="submit" class="btn btn-primary px-3">Tìm kiếm</button>
+
+        <a href="@Url.Action("Index", "DanhGia", new { area = "Admin" })"
+           class="btn btn-outline-secondary px-3">
+            <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+            Đặt lại
+        </a>
+    }
+
+    <div class="table-responsive">
+        <table class="table table-hover product-table align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Sản phẩm</th>
+                    <th scope="col">Khách hàng</th>
+                    <th scope="col">Đánh giá</th>
+                    <th scope="col">Ngày gửi</th>
+                    <th scope="col">Trạng thái</th>
+                    <th scope="col" class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @if (Model.Items.Count == 0)
+                {
+                    <tr>
+                        <td colspan="6" class="text-center text-secondary py-5">
+                            @(Model.TongTatCa == 0
+                                ? "Chưa có đánh giá nào. Đánh giá sẽ xuất hiện khi khách hàng đã nhận hàng gửi nhận xét."
+                                : "Không có đánh giá nào khớp bộ lọc.")
+                        </td>
+                    </tr>
+                }
+
+                @foreach (var d in Model.Items)
+                {
+                    <tr>
+                        <td>
+                            <a href="@(Url.Action("ChiTiet", "SanPham", new { area = "", id = d.MaSanPham }) + "#danh-gia")"
+                               target="_blank"
+                               rel="noopener"
+                               class="fw-semibold text-decoration-none">
+                                @d.TenSanPham
+                            </a>
+                        </td>
+
+                        <td>
+                            <span class="d-block">@d.HoTen</span>
+                            @if (!string.IsNullOrEmpty(d.Email))
+                            {
+                                <span class="product-meta">@d.Email</span>
+                            }
+                        </td>
+
+                        <td>
+                            <span class="review-admin-stars"
+                                  role="img"
+                                  aria-label="@(d.SoSao + " trên 5 sao")">
+                                <span class="on">@(new string('★', d.SoSao))</span><span class="off">@(new string('★', 5 - d.SoSao))</span>
+                            </span>
+
+                            @if (!string.IsNullOrWhiteSpace(d.NoiDung))
+                            {
+                                <p class="review-admin-text">@d.NoiDung</p>
+                            }
+                            else
+                            {
+                                <span class="product-meta d-block">Không có nhận xét</span>
+                            }
+                        </td>
+
+                        <td class="text-nowrap">
+                            <span class="d-block">@d.NgayTao.ToString("dd/MM/yyyy HH:mm")</span>
+
+                            @if (d.NgayCapNhat.HasValue)
+                            {
+                                <span class="product-meta">
+                                    Sửa lúc @d.NgayCapNhat.Value.ToString("dd/MM/yyyy HH:mm")
+                                </span>
+                            }
+                        </td>
+
+                        <td>
+                            <span class="status-pill @(d.HienThi ? "status-selling" : "status-stopped")">
+                                @(d.HienThi ? "Đang hiển thị" : "Đã ẩn")
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="d-flex justify-content-end flex-wrap gap-2">
+                                @using (Html.BeginForm("AnHien", "DanhGia",
+                                    new { area = "Admin" }, FormMethod.Post,
+                                    new { @class = "m-0" }))
+                                {
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@d.MaDanhGia" />
+                                    <input type="hidden" name="hienThi" value="@((!d.HienThi).ToString().ToLowerInvariant())" />
+                                    <input type="hidden" name="returnUrl" value="@urlHienTai" />
+
+                                    <button type="submit"
+                                            class="btn btn-outline-secondary btn-sm"
+                                            aria-label="@((d.HienThi ? "Ẩn" : "Hiện") + " đánh giá của " + d.HoTen)">
+                                        <i class="bi @(d.HienThi ? "bi-eye-slash" : "bi-eye")" aria-hidden="true"></i>
+                                        @(d.HienThi ? "Ẩn" : "Hiện lại")
+                                    </button>
+                                }
+
+                                @using (Html.BeginForm("Xoa", "DanhGia",
+                                    new { area = "Admin" }, FormMethod.Post,
+                                    new
+                                    {
+                                        @class = "m-0",
+                                        onsubmit = "return confirm('Xóa vĩnh viễn đánh giá này? Khách hàng sẽ có thể đánh giá lại sản phẩm.');"
+                                    }))
+                                {
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@d.MaDanhGia" />
+                                    <input type="hidden" name="returnUrl" value="@urlHienTai" />
+
+                                    <button type="submit"
+                                            class="btn btn-outline-danger btn-sm"
+                                            aria-label="@("Xóa đánh giá của " + d.HoTen)">
+                                        <i class="bi bi-trash" aria-hidden="true"></i>
+                                        Xóa
+                                    </button>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="product-panel-footer">
+        <span>
+            Hiển thị @Model.Items.Count / @Model.TongLoc đánh giá
+            · Trang @trang / @tongTrang
+        </span>
+
+        <nav aria-label="Phân trang đánh giá">
+            <ul class="pagination pagination-sm">
+                @NutTrang(1, "«", "Trang đầu", trang == 1, tuKhoa, soSao, trangThai)
+                @NutTrang(trang - 1, "‹", "Trang trước", trang == 1, tuKhoa, soSao, trangThai)
+
+                @for (int i = batDau; i <= ketThuc; i++)
+                {
+                    <li class="page-item @(i == trang ? "active" : "")">
+                        @if (i == trang)
+                        {
+                            <span class="page-link" aria-current="page">@i</span>
+                        }
+                        else
+                        {
+                            <a class="page-link"
+                               aria-label="@("Trang " + i)"
+                               href="@Url.Action("Index", "DanhGia", new
+                                    {
+                                        area = "Admin",
+                                        tuKhoa = tuKhoa,
+                                        soSao = soSao,
+                                        trangThai = trangThai,
+                                        trang = i
+                                    })">@i</a>
+                        }
+                    </li>
+                }
+
+                @NutTrang(trang + 1, "›", "Trang sau", trang == tongTrang, tuKhoa, soSao, trangThai)
+                @NutTrang(tongTrang, "»", "Trang cuối", trang == tongTrang, tuKhoa, soSao, trangThai)
+            </ul>
+        </nav>
+    </div>
+</div>
