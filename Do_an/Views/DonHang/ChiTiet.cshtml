@@ -55,6 +55,20 @@
         </div>
     }
 
+    @if (TempData["DanhGiaThanhCong"] != null)
+    {
+        <div class="alert alert-success" role="status">
+            @TempData["DanhGiaThanhCong"]
+        </div>
+    }
+
+    @if (TempData["DanhGiaLoi"] != null)
+    {
+        <div class="alert alert-danger" role="alert">
+            @TempData["DanhGiaLoi"]
+        </div>
+    }
+
     <div class="table-responsive mb-3">
         <table class="table align-middle">
             <thead>
@@ -85,6 +99,80 @@
             </tbody>
         </table>
     </div>
+
+    @if (Model.DanhGiaSanPham != null && Model.DanhGiaSanPham.Count > 0)
+    {
+        string veDonHang = Url.Action(
+            "ChiTiet",
+            "DonHang",
+            new { area = "", id = d.MaDonHang }) + "#danh-gia-don-hang";
+
+        <section id="danh-gia-don-hang"
+                 class="mb-4"
+                 aria-labelledby="tieuDeDanhGiaDon">
+
+            <h2 id="tieuDeDanhGiaDon" class="h6">Đánh giá sản phẩm</h2>
+
+            <p class="text-secondary small">
+                Đơn hàng đã được giao. Hãy chia sẻ cảm nhận của bạn
+                về từng sản phẩm để giúp những khách hàng sau.
+            </p>
+
+            @foreach (var sp in Model.DanhGiaSanPham)
+            {
+                var formDanhGia = new Do_an.ViewModels.FormDanhGiaViewModel
+                {
+                    MaSanPham = sp.MaSanPham,
+                    SoSao = sp.DanhGia == null ? 0 : sp.DanhGia.SoSao,
+                    NoiDung = sp.DanhGia == null ? null : sp.DanhGia.NoiDung,
+                    ReturnUrl = veDonHang,
+                    TenNut = sp.DanhGia == null
+                        ? "Gửi đánh giá"
+                        : "Cập nhật đánh giá"
+                };
+
+                <div class="order-review-item">
+
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+
+                        <a class="fw-semibold text-decoration-none"
+                           href="@Url.Action("ChiTiet", "SanPham", new { area = "", id = sp.MaSanPham })">
+                            @sp.TenSanPham
+                        </a>
+
+                        @if (sp.DanhGia != null)
+                        {
+                            <span class="review-stars"
+                                  style="--rating:@sp.DanhGia.SoSao"
+                                  role="img"
+                                  aria-label="Bạn đã đánh giá @sp.DanhGia.SoSao trên 5 sao">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+                        }
+
+                    </div>
+
+                    @if (sp.DanhGia != null &&
+                        !string.IsNullOrWhiteSpace(sp.DanhGia.NoiDung))
+                    {
+                        <p class="review-text">@sp.DanhGia.NoiDung</p>
+                    }
+
+                    <details class="mt-2">
+                        <summary class="text-primary fw-semibold">
+                            @(sp.DanhGia == null
+                                ? "Viết đánh giá"
+                                : "Sửa đánh giá")
+                        </summary>
+
+                        <div class="mt-3">
+                            @Html.Partial("~/Views/DanhGia/_FormDanhGia.cshtml", formDanhGia)
+                        </div>
+                    </details>
+
+                </div>
+            }
+
+        </section>
+    }
 
     <div class="row g-3">
 
@@ -464,6 +552,8 @@
 
 @section Styles {
     <link href="@Url.Content("~/Content/mua-sam.css")"
+          rel="stylesheet" />
+    <link href="@Url.Content("~/Content/danh-gia.css")"
           rel="stylesheet" />
 }
 

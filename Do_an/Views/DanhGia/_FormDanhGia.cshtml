@@ -1,0 +1,60 @@
+﻿@model Do_an.ViewModels.FormDanhGiaViewModel
+
+@{
+    string tienTo = "dg" + Model.MaSanPham;
+}
+
+@using (Html.BeginForm(
+    "Gui",
+    "DanhGia",
+    new { area = "" },
+    FormMethod.Post,
+    new { @class = "review-form" }))
+{
+    @Html.AntiForgeryToken()
+
+    <input type="hidden" name="maSanPham" value="@Model.MaSanPham" />
+    <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+
+    <fieldset class="mb-3">
+        <legend class="form-label fw-semibold mb-1">
+            Chất lượng sản phẩm
+        </legend>
+
+        <div class="review-stars-input">
+            @for (int sao = 5; sao >= 1; sao--)
+            {
+                string idSao = tienTo + "-sao-" + sao;
+
+                <input type="radio"
+                       id="@idSao"
+                       name="soSao"
+                       value="@sao"
+                       required
+                       @(Model.SoSao == sao ? "checked" : "") />
+
+                <label for="@idSao" title="@sao sao">
+                    <span aria-hidden="true">&#9733;</span>
+                    <span class="visually-hidden">@sao sao</span>
+                </label>
+            }
+        </div>
+    </fieldset>
+
+    <div class="mb-3">
+        <label for="@(tienTo)-noidung" class="form-label fw-semibold">
+            Nhận xét (tùy chọn)
+        </label>
+
+        <textarea id="@(tienTo)-noidung"
+                  name="noiDung"
+                  class="form-control"
+                  rows="3"
+                  maxlength="1000"
+                  placeholder="Chia sẻ cảm nhận của bạn về chất lượng, kích cỡ, độ vừa vặn...">@Model.NoiDung</textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        @Model.TenNut
+    </button>
+}

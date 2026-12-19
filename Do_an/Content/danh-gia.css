@@ -1,0 +1,238 @@
+﻿.review-stars {
+	--rating: 0;
+	--sao-day: #f59e0b;
+	--sao-trong: #cbd5e1;
+	display: inline-block;
+	font-size: 1rem;
+	line-height: 1;
+	letter-spacing: 2px;
+	white-space: nowrap;
+	background: linear-gradient(90deg, var(--sao-day) calc(var(--rating) / 5 * 100%), var(--sao-trong) calc(var(--rating) / 5 * 100%));
+	-webkit-background-clip: text;
+	background-clip: text;
+	-webkit-text-fill-color: transparent;
+	color: transparent;
+}
+
+.review-stars-lg {
+	font-size: 1.35rem;
+}
+
+.sportix-reviews {
+	padding: 24px;
+	border: 1px solid var(--border);
+	border-radius: 16px;
+	background: #fff;
+}
+
+	.sportix-reviews .review-note {
+		margin: 0 0 20px;
+		color: var(--muted);
+		font-size: 0.9rem;
+	}
+
+.review-summary {
+	display: grid;
+	grid-template-columns: minmax(130px, 180px) minmax(0, 1fr);
+	align-items: center;
+	gap: 24px;
+	margin-bottom: 24px;
+	padding: 16px 20px;
+	border-radius: 12px;
+	background: var(--blue-soft);
+}
+
+.review-summary-score {
+	text-align: center;
+}
+
+.review-score-number {
+	color: var(--blue-dark);
+	font-size: 2.4rem;
+	font-weight: 800;
+	line-height: 1.1;
+}
+
+.review-score-count {
+	margin-top: 4px;
+	color: var(--muted);
+	font-size: 0.875rem;
+}
+
+.review-bar {
+	display: grid;
+	grid-template-columns: 34px minmax(0, 1fr) 30px;
+	align-items: center;
+	gap: 10px;
+	margin: 4px 0;
+	font-size: 0.85rem;
+}
+
+.review-bar-label {
+	color: var(--text);
+	white-space: nowrap;
+}
+
+.review-bar-count {
+	color: var(--muted);
+	text-align: right;
+}
+
+.review-bar-track {
+	height: 8px;
+	overflow: hidden;
+	border-radius: 999px;
+	background: #fff;
+}
+
+.review-bar-fill {
+	height: 100%;
+	border-radius: 999px;
+	background: #f59e0b;
+}
+
+.review-item {
+	display: flex;
+	gap: 14px;
+	padding: 16px 0;
+	border-top: 1px solid var(--border);
+}
+
+.review-list > .review-item:first-child {
+	border-top: 0;
+}
+
+.review-avatar {
+	flex: 0 0 40px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	border-radius: 50%;
+	background: var(--blue-soft);
+	color: var(--blue-dark);
+	font-weight: 800;
+}
+
+.review-body {
+	min-width: 0;
+	flex: 1 1 auto;
+}
+
+.review-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 10px;
+}
+
+.review-verified {
+	color: #16a34a;
+	font-size: 0.8rem;
+}
+
+.review-meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 12px;
+	margin-top: 4px;
+	color: var(--muted);
+	font-size: 0.8rem;
+}
+
+.review-text {
+	margin: 8px 0 0;
+	color: var(--text);
+	line-height: 1.6;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+.review-more {
+	padding-top: 12px;
+	text-align: center;
+}
+
+.review-compose {
+	margin-bottom: 20px;
+	padding: 16px 20px;
+	border: 1px solid var(--border);
+	border-radius: 12px;
+	background: #f8fbff;
+}
+
+.review-edit > summary {
+	cursor: pointer;
+	color: var(--blue-dark);
+	font-weight: 600;
+}
+
+.review-form legend {
+	float: none;
+	width: auto;
+	padding: 0;
+	font-size: 1rem;
+}
+
+.review-stars-input {
+	display: inline-flex;
+	flex-direction: row-reverse;
+	position: relative;
+	gap: 4px;
+}
+
+	.review-stars-input input {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		opacity: 0;
+	}
+
+	.review-stars-input label {
+		margin: 0;
+		color: #cbd5e1;
+		font-size: 2rem;
+		line-height: 1;
+		cursor: pointer;
+		transition: color 0.15s;
+	}
+
+		.review-stars-input label:hover,
+		.review-stars-input label:hover ~ label,
+		.review-stars-input input:checked ~ label {
+			color: #f59e0b;
+		}
+
+	.review-stars-input input:focus-visible + label {
+		outline: 2px solid var(--blue);
+		outline-offset: 2px;
+		border-radius: 4px;
+	}
+
+.order-review-item {
+	padding: 14px 16px;
+	border: 1px solid var(--border);
+	border-radius: 12px;
+	background: #fff;
+}
+
+	.order-review-item + .order-review-item {
+		margin-top: 10px;
+	}
+
+	.order-review-item summary {
+		cursor: pointer;
+	}
+
+@media (max-width: 575.98px) {
+	.sportix-reviews {
+		padding: 16px;
+	}
+
+	.review-summary {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 12px;
+	}
+}

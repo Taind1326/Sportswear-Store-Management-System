@@ -120,21 +120,31 @@ namespace Do_an.Controllers
                 if (don == null)
                     return HttpNotFound();
 
-                return View(new ChiTietDonHangViewModel
+                var model = new ChiTietDonHangViewModel
                 {
                     Don = don,
 
                     Dong = db.ChiTietDonHangs
-                        .AsNoTracking()
-                        .Where(x => x.MaDonHang == id)
-                        .OrderBy(x => x.MaChiTietDonHang)
-                        .ToList(),
+                                .AsNoTracking()
+                                .Where(x => x.MaDonHang == id)
+                                .OrderBy(x => x.MaChiTietDonHang)
+                                .ToList(),
 
                     ThanhToans = db.ThanhToans
-                        .AsNoTracking()
-                        .Where(x => x.MaDonHang == id)
-                        .ToList()
-                });
+                                .AsNoTracking()
+                                .Where(x => x.MaDonHang == id)
+                                .ToList()
+                };
+
+                if (don.TrangThai == TrangThaiDonHang.DaGiao)
+                {
+                    model.DanhGiaSanPham = DanhGiaService.LayChoDonHang(
+                        db,
+                        maTaiKhoan.Value,
+                        model.Dong);
+                }
+
+                return View(model);
             }
         }
 

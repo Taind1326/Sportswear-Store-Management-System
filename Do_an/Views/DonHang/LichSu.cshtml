@@ -47,6 +47,11 @@
                 </div>
                 <a class="btn btn-outline-primary btn-sm"
                    href="@Url.Action("ChiTiet", "DonHang", new { area = "", id = d.MaDonHang })">Xem chi tiết</a>
+                @if (d.TrangThai == TrangThaiDonHang.DaGiao)
+                {
+                    <a class="btn btn-primary btn-sm"
+                       href="@(Url.Action("ChiTiet", "DonHang", new { area = "", id = d.MaDonHang }) + "#danh-gia-don-hang")">Đánh giá</a>
+                }
             </div>
         </div>
     }
