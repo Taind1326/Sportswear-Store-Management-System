@@ -112,6 +112,55 @@ namespace Do_an.Services
             return kq;
         }
 
+        // Điểm trung bình của nhiều sản phẩm trong một lần truy vấn (dùng cho card danh sách).
+        // Sản phẩm chưa có đánh giá hiển thị sẽ không có trong kết quả.
+        public static Dictionary<int, TomTatDanhGia> LayTomTatNhieu(IEnumerable<int> maSanPhams)
+        {
+            var kq = new Dictionary<int, TomTatDanhGia>();
+
+            if (maSanPhams == null) return kq;
+
+            List<int> ds = maSanPhams.Distinct().ToList();
+
+            if (ds.Count == 0) return kq;
+
+            try
+            {
+                using (var ctx = new DanhGiaContext())
+                {
+                    var nhom = ctx.DanhGias
+                        .Where(x =>
+                            x.HienThi &&
+                            x.SoSao >= 1 &&
+                            x.SoSao <= 5 &&
+                            ds.Contains(x.MaSanPham))
+                        .GroupBy(x => x.MaSanPham)
+                        .Select(g => new
+                        {
+                            MaSanPham = g.Key,
+                            Tong = g.Count(),
+                            TongSao = g.Sum(x => x.SoSao)
+                        })
+                        .ToList();
+
+                    foreach (var n in nhom)
+                    {
+                        kq[n.MaSanPham] = new TomTatDanhGia
+                        {
+                            Tong = n.Tong,
+                            TrungBinh = (double)n.TongSao / n.Tong
+                        };
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Trace.TraceError("DanhGiaService.LayTomTatNhieu: " + ex);
+            }
+
+            return kq;
+        }
+
         public static TrangDanhGia LayTrang(int maSanPham, int trang)
         {
             var kq = new TrangDanhGia { MaSanPham = maSanPham };

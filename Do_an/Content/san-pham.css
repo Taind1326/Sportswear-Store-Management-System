@@ -377,7 +377,7 @@
 }
 
 .sportix-catalog-page .catalog-card-body {
-    flex: 0 0 154px;
+    flex: 0 0 168px;
     min-width: 0;
     padding: 14px;
 }
@@ -480,4 +480,37 @@
         .sportix-catalog-page .catalog-card-body {
             padding: 12px;
         }
+}
+
+
+/* Điểm đánh giá trung bình trên thẻ sản phẩm */
+
+.sportix-catalog .catalog-card-rating {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 18px;
+    margin-top: -4px;
+    color: var(--text);
+    font-size: .8rem;
+    line-height: 1.2;
+}
+
+    .sportix-catalog .catalog-card-rating.is-empty {
+        color: var(--muted);
+        font-size: .75rem;
+    }
+
+.sportix-catalog .catalog-card-star {
+    color: #f5a300;
+    font-size: .95rem;
+    line-height: 1;
+}
+
+.sportix-catalog .catalog-card-score {
+    font-weight: 700;
+}
+
+.sportix-catalog .catalog-card-count {
+    color: var(--muted);
 }

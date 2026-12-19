@@ -151,6 +151,7 @@
     <Compile Include="App_Start\WebApiConfig.cs" />
     <Compile Include="Services\DanhGiaService.cs" />
     <Compile Include="Services\DanhGiaQuanTriService.cs" />
+    <Compile Include="Services\DiemSaoThe.cs" />
     <Compile Include="ViewModels\DanhGiaViewModel.cs" />
     <Compile Include="Models\DanhGia.cs" />
     <Compile Include="Areas\Admin\AdminAreaRegistration.cs" />
@@ -300,6 +301,7 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="Content\danh-gia.css" />
+    <Content Include="Content\sportix\img\logo.jpg" />
     <Content Include="Scripts\danh-gia.js" />
     <Content Include="Views\DanhGia\_DanhSachDanhGia.cshtml" />
     <Content Include="Views\DanhGia\_FormDanhGia.cshtml" />

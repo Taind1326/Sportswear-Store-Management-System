@@ -292,6 +292,9 @@
             }
             else
             {
+                var diemSao = DanhGiaService.LayTomTatNhieu(
+                    Model.SanPhamNoiBat.Select(x => x.MaSanPham));
+
                 <div class="row g-3">
                     @foreach (var sanPham in Model.SanPhamNoiBat)
                     {
@@ -361,6 +364,8 @@
                                     </p>
 
                                     <h3>@sanPham.TenSanPham</h3>
+
+                                    @DiemSaoThe.Tao(diemSao, sanPham.MaSanPham)
 
                                     <div class="catalog-card-prices">
                                         @if (giaGoc.HasValue)

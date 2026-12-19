@@ -48,6 +48,28 @@
             } catch (e) { return null; }
         }
 
+        function taoDiemSao(sp) {
+            const tong = Number(sp.SoDanhGia) || 0;
+            if (tong <= 0) {
+                return taoThe("div", "catalog-card-rating is-empty", "Chưa có đánh giá");
+            }
+            const diem = Number(sp.DiemTrungBinh).toLocaleString("vi-VN", {
+                minimumFractionDigits: 1,
+                maximumFractionDigits: 1
+            });
+            const the = taoThe("div", "catalog-card-rating");
+            the.setAttribute("role", "img");
+            the.setAttribute("aria-label", diem + " trên 5 sao, " + tong + " đánh giá");
+            const sao = taoThe("span", "catalog-card-star", "\u2605");
+            const chuDiem = taoThe("span", "catalog-card-score", diem);
+            const dem = taoThe("span", "catalog-card-count", "(" + tong + ")");
+            [sao, chuDiem, dem].forEach(function (e) {
+                e.setAttribute("aria-hidden", "true");
+            });
+            the.append(sao, chuDiem, dem);
+            return the;
+        }
+
         function taoSanPham(sp) {
             const item = taoThe("div", "catalog-product-item");
             const link = taoThe("a", "catalog-card");
@@ -78,6 +100,7 @@
             const body = taoThe("div", "catalog-card-body");
             body.appendChild(taoThe("p", "catalog-card-category", sp.TenLoaiHang || "Sản phẩm thể thao"));
             body.appendChild(taoThe("h3", "", sp.TenSanPham));
+            body.appendChild(taoDiemSao(sp));
             const gia = taoThe("div", "catalog-card-prices");
             gia.appendChild(taoThe("strong", "", "Từ " + Number(sp.GiaSauGiam).toLocaleString("vi-VN") + " đ"));
             if (sp.PhanTramGiam > 0) {

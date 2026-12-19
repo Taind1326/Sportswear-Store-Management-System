@@ -38,6 +38,9 @@
             .Take(soLuong)
             .ToList();
     }
+
+    var diemSao = DanhGiaService.LayTomTatNhieu(
+        lienQuan.Select(x => x.MaSanPham));
 }
 
 @if (lienQuan.Count > 0)
@@ -94,6 +97,8 @@
                         </p>
 
                         <h3>@sanPham.TenSanPham</h3>
+
+                        @DiemSaoThe.Tao(diemSao, sanPham.MaSanPham)
 
                         <div class="catalog-card-prices">
                             <strong>Từ @giaBan.ToString("N0", vi) đ</strong>

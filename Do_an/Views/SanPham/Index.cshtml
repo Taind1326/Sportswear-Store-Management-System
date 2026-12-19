@@ -9,7 +9,8 @@
 @helper TheSanPham(
     SanPham sanPham,
     bool laSanPhamMoi,
-    DateTime thoiDiem)
+    DateTime thoiDiem,
+    IDictionary<int, TomTatDanhGia> diemSao)
 {
     var vi = CultureInfo.GetCultureInfo("vi-VN");
 
@@ -80,6 +81,8 @@
 
             <h3>@sanPham.TenSanPham</h3>
 
+            @DiemSaoThe.Tao(diemSao, sanPham.MaSanPham)
+
             <div class="catalog-card-prices">
                 @if (giaGoc.HasValue)
                 {
@@ -115,6 +118,11 @@
 
     var sanPhamMoi = ViewBag.SanPhamMoi as IList<SanPham>
         ?? new List<SanPham>();
+
+    // Điểm đánh giá trung bình cho các card render ở server (mục "Hàng mới").
+    var diemSao = DanhGiaService.LayTomTatNhieu(
+        sanPhamMoi.Select(x => x.MaSanPham)
+            .Concat(Model.Select(x => x.MaSanPham)));
 
     int tongTrang = Math.Max(
         1,
@@ -217,7 +225,7 @@
                 @foreach (var sanPham in sanPhamMoi)
                 {
                     <li class="catalog-arrival-item">
-                        @TheSanPham(sanPham, true, thoiDiem)
+                        @TheSanPham(sanPham, true, thoiDiem, diemSao)
                     </li>
                 }
             </ul>
@@ -414,7 +422,7 @@
                         @foreach (var sanPham in Model)
                         {
                             <div class="catalog-product-item" data-reveal>
-                                @TheSanPham(sanPham, false, thoiDiem)
+                                @TheSanPham(sanPham, false, thoiDiem, diemSao)
                             </div>
                         }
                     </div>
