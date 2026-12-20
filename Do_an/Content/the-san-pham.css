@@ -92,29 +92,6 @@
 	font-weight: 800;
 }
 
-/* Nút "Chọn nhanh": ẩn, hiện khi hover / focus bàn phím */
-.catalog-quick {
-	position: absolute;
-	left: 12px;
-	right: 12px;
-	bottom: 12px;
-	z-index: 3;
-	height: 40px;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	gap: 8px;
-	border-radius: 15px;
-	background: linear-gradient(135deg, var(--blue, #119DFF), var(--blue-dark, #006FE6) 58%, var(--lime, #A8E82E));
-	color: #fff;
-	font-size: .9rem;
-	font-weight: 800;
-	opacity: 0;
-	transform: translateY(60px);
-	transition: transform .24s, opacity .24s;
-	pointer-events: none;
-}
-
 /* Nút "Chọn size / màu" */
 .catalog-choose {
 	height: 42px;
@@ -127,7 +104,7 @@
 	color: var(--blue-dark, #006FE6);
 	font-size: .9rem;
 	font-weight: 800;
-	transition: background .2s;
+	transition: background .24s, color .24s, box-shadow .24s;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -135,26 +112,21 @@
 		transform: scale(1.055);
 	}
 
-	.sportix-catalog .catalog-card:hover .catalog-quick {
-		opacity: 1;
-		transform: translateY(0);
-	}
-
 	.sportix-catalog .catalog-card:hover .catalog-choose {
-		background: #DCEFFF;
+		background: linear-gradient(135deg, var(--blue, #119DFF), var(--blue-dark, #006FE6) 58%, var(--lime, #A8E82E));
+		color: #fff;
+		box-shadow: 0 10px 22px rgba(0, 111, 230, .22);
 	}
+}
+
+.sportix-catalog .catalog-card:focus-visible .catalog-choose {
+	background: linear-gradient(135deg, var(--blue, #119DFF), var(--blue-dark, #006FE6) 58%, var(--lime, #A8E82E));
+	color: #fff;
 }
 
 .sportix-catalog .catalog-card:focus-visible .catalog-quick {
 	opacity: 1;
 	transform: translateY(0);
-}
-
-/* Màn hình cảm ứng không có hover: bỏ "Chọn nhanh", giữ "Chọn size / màu" */
-@media (hover: none) {
-	.catalog-quick {
-		display: none;
-	}
 }
 
 @media (max-width: 575.98px) {

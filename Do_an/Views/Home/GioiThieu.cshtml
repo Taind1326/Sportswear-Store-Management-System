@@ -3,13 +3,13 @@
 }
 
 @section Styles {
-    <link href="@Url.Content("~/Content/gioi-thieu.css")?v=2" rel="stylesheet" />
+    <link href="@Url.Content("~/Content/gioi-thieu.css")?v=3" rel="stylesheet" />
 }
 
 <div class="about-main">
     <div class="container">
 
-        <section class="about-hero">
+        <section class="about-hero" data-reveal="">
             <div class="about-hero-content">
                 <span class="about-tag">
                     <i class="bi bi-lightning-charge-fill" aria-hidden="true"></i>
@@ -18,12 +18,19 @@
 
                 <h1>Move Faster<br />Train Better</h1>
 
-                <p>Trang phục và dụng cụ thể thao cho nhịp vận động mỗi ngày.</p>
+                <p>
+                    SPORTIX là cửa hàng đồ thể thao hiện đại, mang đến sản phẩm chất lượng,
+                    phong cách trẻ trung và trải nghiệm mua sắm dễ dàng cho người yêu vận động.
+                </p>
 
                 <div class="about-actions">
                     <a class="about-btn-primary" href="@Url.Action("Index", "SanPham", new { area = "" })">
                         Khám phá sản phẩm
                         <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                    </a>
+
+                    <a class="about-btn-soft" href="@Url.Action("LienHe", "Home", new { area = "" })">
+                        Liên hệ tư vấn
                     </a>
                 </div>
             </div>
@@ -34,8 +41,11 @@
                 </div>
 
                 <div class="about-floating-card">
-                    <i class="bi bi-lightning-charge-fill" aria-hidden="true"></i>
-                    <span>Sẵn sàng vận động</span>
+                    <i class="bi bi-trophy-fill" aria-hidden="true"></i>
+                    <div>
+                        <strong>100%</strong>
+                        <span>Sản phẩm chất lượng</span>
+                    </div>
                 </div>
             </div>
         </section>
@@ -46,14 +56,26 @@
             </div>
 
             <div class="story-content">
-                <h2>Câu chuyện SPORTIX</h2>
-                <p>Bắt đầu từ niềm yêu thích vận động.</p>
+                <span class="section-tag">CÂU CHUYỆN THƯƠNG HIỆU</span>
+                <h2>Sinh ra từ tinh thần thể thao và lối sống năng động</h2>
+
+                <p>
+                    SPORTIX được xây dựng với mong muốn tạo nên một không gian mua sắm đồ thể thao
+                    trẻ trung, tiện lợi và đáng tin cậy.
+                </p>
+
+                <p>
+                    Không chỉ bán sản phẩm, SPORTIX muốn truyền cảm hứng để mọi người vận động nhiều hơn,
+                    tự tin hơn và sống khỏe hơn mỗi ngày.
+                </p>
             </div>
         </section>
 
         <div class="about-timeline">
             <div class="section-heading" data-reveal="">
-                <h2>Hành trình SPORTIX</h2>
+                <span class="section-tag">HÀNH TRÌNH PHÁT TRIỂN</span>
+                <h2>Cột mốc đáng nhớ của SPORTIX</h2>
+                <p>Từ một cửa hàng nhỏ đến thương hiệu thể thao hiện đại.</p>
             </div>
 
             <div class="timeline">
@@ -67,9 +89,17 @@
 
                 <section class="timeline-item" data-reveal="">
                     <div class="timeline-content">
+                        <span class="timeline-year">2012</span>
+                        <h3>Mở rộng chi nhánh</h3>
+                        <p>Phát triển thêm nhiều điểm bán, tiếp cận nhiều khách hàng yêu thể thao hơn.</p>
+                    </div>
+                </section>
+
+                <section class="timeline-item" data-reveal="">
+                    <div class="timeline-content">
                         <span class="timeline-year">2015</span>
-                        <h3>Mở rộng danh mục</h3>
-                        <p>Bổ sung trang phục, giày và dụng cụ cho nhiều môn thể thao.</p>
+                        <h3>Hợp tác thương hiệu lớn</h3>
+                        <p>Cung cấp nhiều dòng sản phẩm thể thao chất lượng và đáng tin cậy.</p>
                     </div>
                 </section>
 
@@ -77,38 +107,55 @@
                     <div class="timeline-content">
                         <span class="timeline-year">2018</span>
                         <h3>Ra mắt website</h3>
-                        <p>Khách hàng có thể xem sản phẩm, giá và các phân loại trực tuyến.</p>
+                        <p>Khách hàng có thể mua sắm trực tuyến nhanh chóng, tiện lợi mọi lúc.</p>
                     </div>
                 </section>
 
+                <section class="timeline-item" data-reveal="">
+                    <div class="timeline-content">
+                        <span class="timeline-year">2022</span>
+                        <h3>Giao hàng toàn quốc</h3>
+                        <p>Mở rộng hệ thống vận chuyển, phục vụ khách hàng ở nhiều tỉnh thành.</p>
+                    </div>
+                </section>
+
+                <section class="timeline-item" data-reveal="">
+                    <div class="timeline-content">
+                        <span class="timeline-year">2026</span>
+                        <h3>10.000+ khách hàng</h3>
+                        <p>Trở thành điểm đến quen thuộc của cộng đồng yêu thể thao tại Việt Nam.</p>
+                    </div>
+                </section>
             </div>
         </div>
 
-        <section class="about-values" data-reveal="">
-            <div class="section-heading">
+        <section class="about-values">
+            <div class="section-heading" data-reveal="">
+                <span class="section-tag">GIÁ TRỊ CỐT LÕI</span>
                 <h2>Điều làm nên SPORTIX</h2>
+                <p>Chúng tôi tập trung vào chất lượng, trải nghiệm và sự tin tưởng của khách hàng.</p>
             </div>
 
             <div class="values-grid">
-                <div class="value-card">
+                <div class="value-card" data-reveal="">
                     <i class="bi bi-patch-check-fill" aria-hidden="true"></i>
                     <h3>Chính hãng</h3>
                     <p>Sản phẩm được lựa chọn kỹ từ các thương hiệu uy tín.</p>
                 </div>
 
-                <div class="value-card">
+                <div class="value-card" data-reveal="">
                     <i class="bi bi-truck" aria-hidden="true"></i>
                     <h3>Giao nhanh</h3>
                     <p>Giao hàng linh hoạt, hỗ trợ toàn quốc nhanh chóng.</p>
                 </div>
 
-                <div class="value-card">
+                <div class="value-card" data-reveal="">
                     <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
                     <h3>Đổi trả dễ dàng</h3>
                     <p>Chính sách đổi trả rõ ràng, giúp khách hàng yên tâm mua sắm.</p>
                 </div>
 
-                <div class="value-card">
+                <div class="value-card" data-reveal="">
                     <i class="bi bi-headset" aria-hidden="true"></i>
                     <h3>Hỗ trợ tận tâm</h3>
                     <p>Đội ngũ tư vấn luôn sẵn sàng đồng hành cùng bạn.</p>
@@ -116,12 +163,49 @@
             </div>
         </section>
 
+        <section class="about-stats">
+            <div class="stat-card" data-reveal="">
+                <h3>10K+</h3>
+                <p>Khách hàng tin chọn</p>
+            </div>
+
+            <div class="stat-card" data-reveal="">
+                <h3>500+</h3>
+                <p>Sản phẩm thể thao</p>
+            </div>
+
+            <div class="stat-card" data-reveal="">
+                <h3>50+</h3>
+                <p>Thương hiệu đồng hành</p>
+            </div>
+
+            <div class="stat-card" data-reveal="">
+                <h3>99%</h3>
+                <p>Mức độ hài lòng</p>
+            </div>
+        </section>
+
         <section class="about-mission" data-reveal="">
-            <h2>Đồng hành cùng mỗi buổi tập</h2>
+            <div>
+                <span class="section-tag">SỨ MỆNH</span>
+                <h2>Đồng hành cùng hành trình chinh phục mục tiêu của bạn</h2>
+            </div>
+
+            <p>
+                SPORTIX hướng đến việc mang lại những sản phẩm thể thao chất lượng,
+                giúp khách hàng xây dựng lối sống khỏe mạnh, năng động và tự tin hơn.
+            </p>
+        </section>
+
+        <section class="about-cta" data-reveal="">
+            <h2>Sẵn sàng nâng cấp phong cách luyện tập?</h2>
+            <p>Khám phá ngay các sản phẩm thể thao nổi bật tại SPORTIX.</p>
+
             <a class="about-btn-primary" href="@Url.Action("Index", "SanPham", new { area = "" })">
-                Xem sản phẩm
+                Mua sắm ngay
                 <i class="bi bi-arrow-right" aria-hidden="true"></i>
             </a>
         </section>
+
     </div>
 </div>

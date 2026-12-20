@@ -149,10 +149,12 @@
     <Compile Include="App_Start\FilterConfig.cs" />
     <Compile Include="App_Start\RouteConfig.cs" />
     <Compile Include="App_Start\WebApiConfig.cs" />
+    <Content Include="Content\admin-bao-cao.css" />
     <Content Include="Content\gio-hang-popup.css" />
     <Compile Include="Services\DanhGiaService.cs" />
     <Compile Include="Services\DanhGiaQuanTriService.cs" />
     <Compile Include="Services\DiemSaoThe.cs" />
+    <Compile Include="ViewModels\BaoCaoHelper.cs" />
     <Compile Include="ViewModels\DanhGiaViewModel.cs" />
     <Compile Include="Models\DanhGia.cs" />
     <Compile Include="Areas\Admin\AdminAreaRegistration.cs" />
@@ -305,6 +307,7 @@
     <Content Include="Content\sportix-shop-theme.css" />
     <Content Include="Content\sportix\img\logo.jpg" />
     <Content Include="Content\the-san-pham.css" />
+    <Content Include="Scripts\admin\bao-cao.js" />
     <Content Include="Scripts\danh-gia.js" />
     <Content Include="Scripts\gio-hang-popup.js" />
     <Content Include="Views\DanhGia\_DanhSachDanhGia.cshtml" />

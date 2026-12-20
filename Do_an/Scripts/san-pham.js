@@ -98,6 +98,7 @@
 
         function taoSanPham(sp) {
             const item = taoThe("div", "catalog-product-item");
+            item.setAttribute("data-reveal", "");
             const link = taoThe("a", "catalog-card");
             const chiTiet = new URL(form.dataset.detailUrl, window.location.origin);
             chiTiet.searchParams.set("id", sp.MaSanPham);
@@ -128,9 +129,6 @@
             if (sp.PhanTramGiam > 0) {
                 media.appendChild(taoThe("span", "catalog-discount", "-" + sp.PhanTramGiam + "%"));
             }
-            const nutNhanh = taoNut("catalog-quick", "bi-bag-plus", "Chọn nhanh");
-            nutNhanh.setAttribute("aria-hidden", "true");
-            media.appendChild(nutNhanh);
 
             const body = taoThe("div", "catalog-card-body");
             body.appendChild(taoThe("p", "catalog-card-category", sp.TenLoaiHang || "Sản phẩm thể thao"));
@@ -224,6 +222,7 @@
                     fragment.appendChild(box);
                 }
                 ketQua.replaceChildren(fragment);
+                if (window.sportixReveal) window.sportixReveal(ketQua);
                 thongKe.textContent = "Hiển thị " + data.SanPhams.length + " / " + data.TongSanPham + " sản phẩm";
                 boLocDaTai = new URLSearchParams(loc);
                 boLocDaTai.set("trang", data.Trang);
