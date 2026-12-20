@@ -172,6 +172,29 @@ body.sportix-public {
 			left: 120%;
 		}
 
+/* Thanh menu giống bản Do_An_Shop: chữ đậm, viên thuốc rộng 17px hai bên.
+   Bootstrap (.navbar-expand-md .navbar-nav .nav-link) đang ép padding ngang về 0 nên cần !important. */
+.sz-navbar .sz-nav-link {
+	padding: 9px 17px !important;
+	color: #506176 !important;
+	font-size: .92rem;
+	font-weight: 900;
+}
+
+	.sz-navbar .sz-nav-link:hover,
+	.sz-navbar .sz-nav-link.active {
+		color: var(--blue-dark) !important;
+	}
+
+	.sz-navbar .sz-nav-link::after {
+		left: 18px;
+		right: 18px;
+	}
+
+.sz-navbar .sz-nav-btn {
+	padding: 11px 29px !important;
+	color: #fff !important;
+}
 /* Nút giỏ hàng */
 .sz-cart-link {
 	position: relative;

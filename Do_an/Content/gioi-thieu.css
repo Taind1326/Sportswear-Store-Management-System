@@ -1,280 +1,533 @@
-.about-main {
-    padding: 28px 0 48px;
-    background: linear-gradient(180deg, var(--blue-soft), transparent);
+﻿/* Trang Giới thiệu – phong cách lớn, rõ như bản Do_An_Shop.
+   Tiền tố .sportix-public để thắng các quy tắc .about-main trong sportix-shop-theme.css (tải sau). */
+
+:root {
+    --lime-soft: #f3ffe4;
 }
 
-    .about-main > .container {
-        display: grid;
-        gap: clamp(24px, 4vw, 40px);
-        max-width: 1064px;
+.sportix-public .about-main {
+    padding: 42px 0 78px;
+    background: radial-gradient(circle at 8% 8%, rgba(168, 232, 46, .16), transparent 24%), radial-gradient(circle at 92% 18%, rgba(17, 157, 255, .14), transparent 24%), linear-gradient(180deg, #f7fbff 0%, #eef8ff 100%);
+}
+
+    .sportix-public .about-main > .container {
+        display: block;
+        max-width: 1180px;
     }
 
-    .about-main :is(h1, h2, h3) {
-        font-weight: 800;
+    .sportix-public .about-main :is(h1, h2, h3) {
+        font-family: 'Montserrat', sans-serif;
+        font-weight: 900;
         color: var(--text);
     }
 
-    .about-main p {
+    .sportix-public .about-main p {
         margin-bottom: 0;
         color: var(--muted);
-        line-height: 1.55;
+        line-height: 1.75;
     }
 
-    .about-main :is(.about-hero, .about-story, .timeline-content, .value-card) {
-        border: 1px solid var(--border);
-        border-radius: 16px;
-        background: #fff;
-        box-shadow: 0 5px 16px rgba(15, 23, 42, .06);
-    }
-
-    .about-main .about-hero,
-    .about-main .about-story {
+    /* ---------- Hero ---------- */
+    .sportix-public .about-main .about-hero {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+        grid-template-columns: minmax(0, 1fr) 500px;
+        gap: 42px;
         align-items: center;
-        gap: clamp(16px, 3vw, 28px);
-        padding: clamp(14px, 2.5vw, 24px);
+        margin-bottom: 70px;
+        padding: 34px;
+        border-radius: 34px;
+        border: 1px solid rgba(217, 234, 248, .95);
+        background: rgba(255, 255, 255, .9);
+        box-shadow: 0 24px 70px rgba(15, 23, 42, .12);
     }
 
-    .about-main .about-tag {
-        display: inline-block;
-        margin-bottom: 12px;
-        border-left: 3px solid var(--lime);
-        padding-left: 10px;
+    .sportix-public .about-main :is(.about-tag, .section-tag) {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 14px;
+        padding: 7px 14px;
+        border: 1px solid #dcf5a8;
+        border-left: 1px solid #dcf5a8;
+        border-radius: 999px;
+        background: var(--lime-soft);
         color: var(--blue-dark);
-        font-size: .8rem;
+        font-size: .72rem;
+        font-weight: 900;
+        letter-spacing: 1.5px;
+    }
+
+    .sportix-public .about-main .about-hero h1 {
+        margin-bottom: 20px;
+        font-size: clamp(2.4rem, 5vw, 4.4rem);
         font-weight: 800;
-        letter-spacing: .04em;
+        line-height: 1.05;
+        letter-spacing: -2px;
     }
 
-    .about-main .about-hero h1 {
-        margin-bottom: 12px;
-        font-size: clamp(2rem, 4vw, 3.25rem);
-        line-height: 1.04;
-        letter-spacing: -.045em;
+    .sportix-public .about-main .about-hero p {
+        max-width: 560px;
+        font-size: 1rem;
     }
 
-    .about-main h2 {
-        margin-bottom: 8px;
-        font-size: clamp(1.25rem, 2.6vw, 1.75rem);
+    .sportix-public .about-main .about-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 26px;
     }
 
-    .about-main .about-actions {
-        margin-top: 18px;
-    }
-
-    .about-main .about-btn-primary {
+    .sportix-public .about-main :is(.about-btn-primary, .about-btn-soft) {
         display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: 8px;
-        min-height: 44px;
-        padding: 8px 16px;
-        border-radius: 9px;
-        background: var(--blue-dark);
-        color: #fff;
-        font-size: .875rem;
-        font-weight: 700;
+        height: 52px;
+        min-height: 0;
+        padding: 0 24px;
+        border: 0;
+        border-radius: 17px;
+        font-size: 1rem;
+        font-weight: 900;
         text-decoration: none;
+        transition: .2s;
     }
 
-        .about-main .about-btn-primary:hover {
-            filter: brightness(.9);
-        }
+    .sportix-public .about-main .about-btn-primary {
+        background: linear-gradient(135deg, var(--blue), var(--blue-dark) 58%, var(--lime));
+        color: #fff;
+        box-shadow: 0 16px 34px rgba(17, 157, 255, .28);
+    }
 
-        .about-main .about-btn-primary:focus-visible {
-            outline: 2px solid var(--text);
-            outline-offset: 3px;
-        }
+    .sportix-public .about-main .about-btn-soft {
+        background: var(--blue-soft);
+        color: var(--blue-dark);
+    }
 
-    .about-main .about-hero-visual {
+    .sportix-public .about-main :is(.about-btn-primary, .about-btn-soft):hover {
+        filter: none;
+        transform: translateY(-2px);
+    }
+
+    .sportix-public .about-main :is(.about-btn-primary, .about-btn-soft):focus-visible {
+        outline: 2px solid var(--text);
+        outline-offset: 3px;
+    }
+
+    .sportix-public .about-main .about-hero-visual {
         position: relative;
     }
 
-    .about-main :is(.about-visual-card, .story-image) img {
+    .sportix-public .about-main .about-visual-card {
+        overflow: hidden;
+        border: 1.5px solid var(--border);
+        border-radius: 32px;
+        background: #eef6ff;
+        box-shadow: 0 18px 45px rgba(17, 157, 255, .12);
+    }
+
+    .sportix-public .about-main :is(.about-visual-card, .story-image) img {
         display: block;
         width: 100%;
-        border-radius: 12px;
+        height: 100%;
+        border-radius: 0;
         object-fit: cover;
     }
 
-    .about-main .about-visual-card img {
-        aspect-ratio: 3 / 2;
-        max-height: 300px;
+    .sportix-public .about-main .about-visual-card img {
+        aspect-ratio: 4 / 4.4;
+        max-height: none;
     }
 
-    .about-main .about-floating-card {
+    .sportix-public .about-main .about-floating-card {
         position: absolute;
-        right: 10px;
-        bottom: 10px;
+        left: -22px;
+        right: auto;
+        bottom: 24px;
         display: flex;
         align-items: center;
-        gap: 8px;
-        padding: 8px 12px;
-        border-radius: 8px;
-        background: #fff;
-        font-size: .8rem;
-        font-weight: 700;
-    }
-
-        .about-main .about-floating-card i,
-        .about-main .value-card i {
-            color: var(--blue-dark);
-        }
-
-    .about-main .about-story {
-        grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
-        padding: 14px;
-    }
-
-    .about-main .story-image img {
-        aspect-ratio: 5 / 2;
-        max-height: 160px;
-    }
-
-    .about-main .section-heading {
-        margin-bottom: 18px;
-        text-align: center;
-    }
-
-        .about-main .section-heading::after {
-            content: "";
-            display: block;
-            width: 48px;
-            height: 3px;
-            margin: 10px auto 0;
-            border-radius: 3px;
-            background: linear-gradient(90deg, var(--blue), var(--lime));
-        }
-
-    .about-main .timeline {
-        position: relative;
-        display: grid;
-        gap: 10px;
-        max-width: 840px;
-        margin-inline: auto;
-    }
-
-        .about-main .timeline::before {
-            content: "";
-            position: absolute;
-            inset: 0 auto 0 calc(50% - 1px);
-            width: 2px;
-            background: var(--blue);
-        }
-
-    .about-main .timeline-item {
-        position: relative;
-        width: 50%;
-        padding-right: 22px;
-    }
-
-        .about-main .timeline-item:nth-child(even) {
-            margin-left: 50%;
-            padding: 0 0 0 22px;
-        }
-
-        .about-main .timeline-item::before {
-            content: "";
-            position: absolute;
-            top: 18px;
-            right: -6px;
-            width: 12px;
-            height: 12px;
-            border: 2px solid #fff;
-            border-radius: 50%;
-            background: var(--blue-dark);
-        }
-
-        .about-main .timeline-item:nth-child(even)::before {
-            right: auto;
-            left: -6px;
-        }
-
-    .about-main .timeline-content {
-        padding: 12px 15px;
-    }
-
-    .about-main .timeline-year {
-        color: var(--blue-dark);
-        font-size: .8rem;
-        font-weight: 800;
-    }
-
-    .about-main :is(.timeline-content, .value-card) h3 {
-        margin: 4px 0;
-        font-size: 1rem;
-    }
-
-    .about-main :is(.timeline-content, .value-card) p {
-        font-size: .875rem;
-    }
-
-    .about-main .values-grid {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 12px;
+        padding: 15px 18px;
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        background: rgba(255, 255, 255, .94);
+        box-shadow: 0 18px 45px rgba(15, 23, 42, .16);
     }
 
-    .about-main .value-card {
-        padding: 14px 10px;
-        text-align: center;
-    }
-
-        .about-main .value-card i {
+        .sportix-public .about-main .about-floating-card i {
             display: grid;
             place-items: center;
-            width: 36px;
-            height: 36px;
-            margin: 0 auto 7px;
-            border-radius: 50%;
-            background: var(--blue-soft);
-        }
-
-    .about-main .about-mission {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 14px;
-        padding: 20px clamp(16px, 3vw, 30px);
-        border-radius: 16px;
-        background: linear-gradient(90deg, var(--blue), var(--lime));
-    }
-
-        .about-main .about-mission h2 {
-            margin: 0;
-        }
-
-        .about-main .about-mission .about-btn-primary {
-            background: #fff;
+            flex: none;
+            width: 42px;
+            height: 42px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--blue-soft), var(--lime-soft));
             color: var(--blue-dark);
         }
 
-@media (max-width: 767.98px) {
-    .about-main .about-hero,
-    .about-main .about-story {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    .about-main .timeline::before {
-        left: 5px;
-    }
-
-    .about-main .timeline-item,
-    .about-main .timeline-item:nth-child(even) {
-        width: 100%;
-        margin-left: 0;
-        padding: 0 0 0 22px;
-    }
-
-        .about-main .timeline-item::before,
-        .about-main .timeline-item:nth-child(even)::before {
-            right: auto;
-            left: 0;
+        .sportix-public .about-main .about-floating-card strong {
+            display: block;
+            font-weight: 900;
+            color: var(--text);
         }
 
-    .about-main .values-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        .sportix-public .about-main .about-floating-card span {
+            color: var(--muted);
+            font-size: .8rem;
+            font-weight: 700;
+        }
+
+    /* ---------- Câu chuyện ---------- */
+    .sportix-public .about-main .about-story {
+        display: grid;
+        grid-template-columns: 460px minmax(0, 1fr);
+        gap: 38px;
+        align-items: center;
+        margin-bottom: 80px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
     }
+
+    .sportix-public .about-main .story-image {
+        overflow: hidden;
+        border: 1.5px solid var(--border);
+        border-radius: 30px;
+        box-shadow: 0 20px 55px rgba(15, 23, 42, .12);
+    }
+
+        .sportix-public .about-main .story-image img {
+            aspect-ratio: 4 / 3.4;
+            max-height: none;
+        }
+
+    .sportix-public .about-main .story-content {
+        padding: 34px;
+        border: 1px solid rgba(217, 234, 248, .95);
+        border-radius: 30px;
+        background: rgba(255, 255, 255, .92);
+        box-shadow: 0 20px 55px rgba(17, 157, 255, .1);
+    }
+
+    .sportix-public .about-main :is(.story-content, .section-heading, .about-mission, .about-cta) h2 {
+        margin-bottom: 14px;
+        font-size: clamp(1.8rem, 4vw, 2.8rem);
+        letter-spacing: -1px;
+    }
+
+    .sportix-public .about-main :is(.story-content, .section-heading, .about-cta) p {
+        margin-bottom: 10px;
+    }
+
+    /* ---------- Hành trình ---------- */
+    .sportix-public .about-main .about-timeline {
+        margin-bottom: 80px;
+    }
+
+    .sportix-public .about-main .section-heading {
+        max-width: 680px;
+        margin: 0 auto 36px;
+        text-align: center;
+    }
+
+        .sportix-public .about-main .section-heading::after {
+            display: none;
+        }
+
+    .sportix-public .about-main .timeline {
+        position: relative;
+        display: block;
+        max-width: none;
+        margin: 44px 0 0;
+        padding: 10px 0;
+    }
+
+        .sportix-public .about-main .timeline::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            right: auto;
+            width: 4px;
+            border-radius: 999px;
+            background: linear-gradient(to bottom, var(--blue), var(--lime));
+            box-shadow: 0 0 24px rgba(17, 157, 255, .2);
+            transform: translateX(-50%);
+        }
+
+    .sportix-public .about-main .timeline-item {
+        position: relative;
+        width: 50%;
+        margin: 0 0 44px;
+        padding: 0 56px 0 0;
+    }
+
+        .sportix-public .about-main .timeline-item:nth-child(even) {
+            margin-left: 50%;
+            padding: 0 0 0 56px;
+        }
+
+        .sportix-public .about-main .timeline-item::before {
+            content: "";
+            position: absolute;
+            top: 36px;
+            right: -12px;
+            z-index: 2;
+            width: 24px;
+            height: 24px;
+            border: 6px solid var(--blue);
+            border-radius: 50%;
+            background: #fff;
+            box-shadow: 0 0 0 8px rgba(17, 157, 255, .1);
+        }
+
+        .sportix-public .about-main .timeline-item:nth-child(even)::before {
+            right: auto;
+            left: -12px;
+        }
+
+    .sportix-public .about-main .timeline-content {
+        padding: 26px;
+        border: 1px solid rgba(217, 234, 248, .95);
+        border-radius: 26px;
+        background: rgba(255, 255, 255, .96);
+        box-shadow: 0 20px 50px rgba(17, 157, 255, .1);
+        transition: .22s;
+    }
+
+        .sportix-public .about-main .timeline-content:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 26px 65px rgba(17, 157, 255, .15);
+        }
+
+    .sportix-public .about-main .timeline-year {
+        display: inline-block;
+        margin-bottom: 12px;
+        padding: 8px 17px;
+        border-radius: 999px;
+        background: linear-gradient(135deg, var(--blue), var(--blue-dark) 58%, var(--lime));
+        color: #fff;
+        font-size: 1rem;
+        font-weight: 900;
+        box-shadow: 0 10px 24px rgba(17, 157, 255, .22);
+    }
+
+    .sportix-public .about-main .timeline-content h3 {
+        margin: 0 0 10px;
+        font-size: 1.25rem;
+    }
+
+    .sportix-public .about-main .timeline-content p {
+        font-size: 1rem;
+        line-height: 1.7;
+    }
+
+    /* ---------- Giá trị ---------- */
+    .sportix-public .about-main .about-values {
+        margin-bottom: 70px;
+    }
+
+    .sportix-public .about-main .values-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 18px;
+    }
+
+    .sportix-public .about-main .value-card {
+        padding: 26px 22px;
+        border: 1px solid rgba(217, 234, 248, .95);
+        border-radius: 26px;
+        background: rgba(255, 255, 255, .95);
+        box-shadow: 0 18px 45px rgba(17, 157, 255, .09);
+        text-align: center;
+        transition: .22s;
+    }
+
+        .sportix-public .about-main .value-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 24px 60px rgba(17, 157, 255, .14);
+        }
+
+        .sportix-public .about-main .value-card i {
+            display: grid;
+            place-items: center;
+            width: 52px;
+            height: 52px;
+            margin: 0 auto 16px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, var(--blue-soft), var(--lime-soft));
+            color: var(--blue-dark);
+            font-size: 1.45rem;
+        }
+
+        .sportix-public .about-main .value-card h3 {
+            margin: 0 0 8px;
+            font-size: 1.05rem;
+        }
+
+        .sportix-public .about-main .value-card p {
+            font-size: .88rem;
+            line-height: 1.65;
+        }
+
+    /* ---------- Số liệu ---------- */
+    .sportix-public .about-main .about-stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 18px;
+        margin-bottom: 70px;
+    }
+
+    .sportix-public .about-main .stat-card {
+        padding: 30px 20px;
+        border: 1px solid var(--border);
+        border-radius: 28px;
+        background: #fff;
+        box-shadow: 0 18px 45px rgba(17, 157, 255, .09);
+        text-align: center;
+    }
+
+        .sportix-public .about-main .stat-card h3 {
+            margin-bottom: 4px;
+            color: var(--blue-dark);
+            font-size: 2.4rem;
+        }
+
+        .sportix-public .about-main .stat-card p {
+            color: var(--muted);
+            font-weight: 800;
+        }
+
+    /* ---------- Sứ mệnh ---------- */
+    .sportix-public .about-main .about-mission {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 28px;
+        align-items: center;
+        margin-bottom: 70px;
+        padding: 38px;
+        border-radius: 32px;
+        background: linear-gradient(135deg, var(--blue), var(--blue-dark) 58%, var(--lime));
+        color: #fff;
+        box-shadow: 0 24px 70px rgba(17, 157, 255, .22);
+    }
+
+        .sportix-public .about-main .about-mission .section-tag {
+            border-color: rgba(255, 255, 255, .25);
+            background: rgba(255, 255, 255, .18);
+            color: #fff;
+        }
+
+        .sportix-public .about-main .about-mission :is(h2, p) {
+            margin: 0;
+            color: #fff;
+        }
+
+        .sportix-public .about-main .about-mission p {
+            font-size: 1rem;
+        }
+
+    /* ---------- CTA ---------- */
+    .sportix-public .about-main .about-cta {
+        padding: 46px 28px;
+        border: 1px solid rgba(217, 234, 248, .95);
+        border-radius: 32px;
+        background: rgba(255, 255, 255, .95);
+        box-shadow: 0 22px 60px rgba(15, 23, 42, .1);
+        text-align: center;
+    }
+
+        .sportix-public .about-main .about-cta p {
+            margin-bottom: 24px;
+        }
+
+/* ---------- Hiệu ứng cuộn: trượt vào theo hướng, phóng nhẹ ---------- */
+@media (prefers-reduced-motion: no-preference) {
+    .sportix-public #mainContent .about-main [data-reveal] {
+        transition: opacity .7s ease, transform .7s ease;
+    }
+
+        .sportix-public #mainContent .about-main [data-reveal].reveal-pending:not(:focus-within) {
+            transform: translateY(40px);
+        }
+
+    .sportix-public #mainContent .about-main .timeline-item[data-reveal].reveal-pending:not(:focus-within) {
+        transform: translateX(-50px);
+    }
+
+    .sportix-public #mainContent .about-main .timeline-item:nth-child(even)[data-reveal].reveal-pending:not(:focus-within) {
+        transform: translateX(50px);
+    }
+
+    .sportix-public #mainContent .about-main :is(.stat-card, .about-mission, .about-cta)[data-reveal].reveal-pending:not(:focus-within) {
+        transform: scale(.94);
+    }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 991.98px) {
+    .sportix-public .about-main :is(.about-hero, .about-story, .about-mission) {
+        grid-template-columns: 1fr;
+    }
+
+    .sportix-public .about-main .about-hero {
+        padding: 28px;
+    }
+
+    .sportix-public .about-main .about-floating-card {
+        left: 18px;
+    }
+
+    .sportix-public .about-main :is(.values-grid, .about-stats) {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 767.98px) {
+    .sportix-public .about-main .timeline::before {
+        left: 20px;
+    }
+
+    .sportix-public .about-main .timeline-item,
+    .sportix-public .about-main .timeline-item:nth-child(even) {
+        width: 100%;
+        margin-left: 0;
+        padding: 0 0 0 58px;
+    }
+
+        .sportix-public .about-main .timeline-item::before,
+        .sportix-public .about-main .timeline-item:nth-child(even)::before {
+            right: auto;
+            left: 8px;
+        }
+
+    .sportix-public #mainContent .about-main .timeline-item[data-reveal].reveal-pending:not(:focus-within),
+    .sportix-public #mainContent .about-main .timeline-item:nth-child(even)[data-reveal].reveal-pending:not(:focus-within) {
+        transform: translateY(40px);
+    }
+}
+
+@media (max-width: 575.98px) {
+    .sportix-public .about-main {
+        padding: 30px 0 58px;
+    }
+
+        .sportix-public .about-main :is(.about-hero, .story-content, .about-mission, .about-cta) {
+            padding: 24px;
+            border-radius: 24px;
+        }
+
+        .sportix-public .about-main :is(.values-grid, .about-stats) {
+            grid-template-columns: 1fr;
+        }
+
+        .sportix-public .about-main .about-actions {
+            flex-direction: column;
+        }
+
+        .sportix-public .about-main :is(.about-btn-primary, .about-btn-soft) {
+            width: 100%;
+        }
 }

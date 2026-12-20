@@ -1,7 +1,36 @@
 ﻿(function () {
     "use strict";
 
+    let observer = null;
+    let daKhoiTao = false;
+    const hangDoi = [];
+
+    function danhDau(goc) {
+        if (!observer || !goc) {
+            return;
+        }
+
+        goc.querySelectorAll("[data-reveal]")
+            .forEach(function (phanTu) {
+                phanTu.classList.add("reveal-pending");
+                observer.observe(phanTu);
+            });
+    }
+
+    // Cho script khác (vd: danh sách sản phẩm tải bằng API)
+    // đăng ký reveal cho phần tử vừa được tạo.
+    window.sportixReveal = function (goc) {
+        if (!daKhoiTao) {
+            hangDoi.push(goc);
+            return;
+        }
+
+        danhDau(goc);
+    };
+
     function khoiTao() {
+        daKhoiTao = true;
+
         const noiDung = document.querySelector(
             ".sportix-public #mainContent"
         );
@@ -37,7 +66,7 @@
             return;
         }
 
-        const observer = new IntersectionObserver(function (entries) {
+        observer = new IntersectionObserver(function (entries) {
             entries.forEach(function (entry) {
                 if (!entry.isIntersecting) {
                     return;
@@ -51,11 +80,11 @@
             rootMargin: "0px 0px -24px 0px"
         });
 
-        noiDung.querySelectorAll("[data-reveal]")
-            .forEach(function (phanTu) {
-                phanTu.classList.add("reveal-pending");
-                observer.observe(phanTu);
-            });
+        danhDau(noiDung);
+
+        while (hangDoi.length) {
+            danhDau(hangDoi.shift());
+        }
     }
 
     if (document.readyState === "loading") {
