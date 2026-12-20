@@ -52,6 +52,21 @@ namespace Do_an.Areas.Admin.Controllers
         [HttpGet]
         public ActionResult Index()
         {
+            var svc = new ThongKeService();
+
+            var bayGio = DongHoHeThong.BayGio;
+            var homNay = bayGio.Date;
+            var homQua = homNay.AddDays(-1);
+            var ngayMai = homNay.AddDays(1);
+            var dauThang = new DateTime(homNay.Year, homNay.Month, 1);
+            var dauThangTruoc = dauThang.AddMonths(-1);
+            var bayNgayTruoc = homNay.AddDays(-6);
+            var baMuoiNgayTruoc = homNay.AddDays(-29);
+
+            // So sánh công bằng: tháng trước chỉ tính đến cùng ngày trong tháng.
+            var denCungKyThangTruoc = dauThangTruoc.AddDays(homNay.Day);
+            if (denCungKyThangTruoc > dauThang) denCungKyThangTruoc = dauThang;
+
             var canhBaos = db.CanhBaoTonKhoes
                 .AsNoTracking()
                 .Include(x => x.BienTheSanPham.SanPham)
@@ -59,40 +74,87 @@ namespace Do_an.Areas.Admin.Controllers
                     x.DangCanhBao &&
                     x.BienTheSanPham.DangBan &&
                     x.BienTheSanPham.SanPham.DangBan &&
-                    x.BienTheSanPham.SoLuongTon
-                        <= CanhBaoTonKhoService.NguongSapHet)
+                    x.BienTheSanPham.SoLuongTon <= CanhBaoTonKhoService.NguongSapHet)
                 .OrderBy(x => x.BienTheSanPham.SoLuongTon)
-                .ThenBy(x =>
-                    x.BienTheSanPham.SanPham.TenSanPham)
+                .ThenBy(x => x.BienTheSanPham.SanPham.TenSanPham)
                 .ThenBy(x => x.MaBienThe)
                 .ToList();
 
+            var donHang = db.DonHangs.AsNoTracking();
+
             var model = new DashboardViewModel
             {
-                // Cung dieu kien san pham dang hien thi trong danh muc khach hang.
+                TenAdmin = Convert.ToString(Session["HoTen"]),
+                BayGio = bayGio,
+
+                DoanhThuHomNay = svc.TinhThucThu(db, homNay, ngayMai),
+                DoanhThuHomQua = svc.TinhThucThu(db, homQua, homNay),
+                DoanhThuThangNay = svc.TinhThucThu(db, dauThang, ngayMai),
+                DoanhThuCungKyThangTruoc = svc.TinhThucThu(db, dauThangTruoc, denCungKyThangTruoc),
+
+                SoDonHomNay = donHang.Count(x => x.NgayDat >= homNay && x.NgayDat < ngayMai),
+                SoDonHomQua = donHang.Count(x => x.NgayDat >= homQua && x.NgayDat < homNay),
+
+                // Cùng điều kiện sản phẩm đang hiển thị trong danh mục khách hàng.
                 SoSanPhamDangBan = db.SanPhams.AsNoTracking().Count(x =>
                     x.DangBan && x.BienTheSanPhams.Any(bt => bt.DangBan)),
-                // Bao gom ca tai khoan khach bi khoa, khong dem Admin.
                 SoTaiKhoanKhachHang = db.TaiKhoans.AsNoTracking().Count(x =>
                     x.VaiTro == XacThucService.VaiTroUser),
-                SoDonChoXacNhan = db.DonHangs.AsNoTracking().Count(x =>
-                    x.TrangThai == TrangThaiDonHang.ChoXacNhan),
+                KhachMoi7Ngay = db.TaiKhoans.AsNoTracking().Count(x =>
+                    x.VaiTro == XacThucService.VaiTroUser && x.NgayTao >= bayNgayTruoc),
+                SoDonChoXacNhan = donHang.Count(x => x.TrangThai == TrangThaiDonHang.ChoXacNhan),
+                SoDonChoHoanTien = db.ThanhToans.AsNoTracking().Count(x =>
+                    x.TrangThai == TrangThaiThanhToan.ChoHoanTien),
+                SoMaDangChay = db.MaGiamGias.AsNoTracking().Count(x =>
+                    x.HoatDong && x.NgayBatDau <= bayGio && x.NgayKetThuc >= bayGio),
+
+                Cac30Ngay = svc.TinhCacKy(db, baMuoiNgayTruoc, ngayMai, true),
+                TrangThaiDon30Ngay = donHang
+                    .Where(x => x.NgayDat >= baMuoiNgayTruoc && x.NgayDat < ngayMai)
+                    .GroupBy(x => x.TrangThai)
+                    .Select(g => new ThongKeTrangThaiViewModel { TrangThai = g.Key, SoDon = g.Count() })
+                    .ToList(),
+                SanPhamBanChay = svc.SanPhamBanChay(db, dauThang, ngayMai, 5),
                 CanhBaos = canhBaos,
-                // Chi doc 5 don, khong tai toan bo lich su hay quan he EF.
-                DonHangMoiNhats = db.DonHangs.AsNoTracking()
+
+                DonHangMoiNhats = donHang
                     .OrderByDescending(x => x.NgayDat)
                     .ThenByDescending(x => x.MaDonHang)
-                    .Take(5)
+                    .Take(8)
                     .Select(x => new DashboardDonHangItemViewModel
                     {
                         MaDonHang = x.MaDonHang,
                         HoTenNguoiNhan = x.HoTenNguoiNhan,
                         NgayDat = x.NgayDat,
                         TongTien = x.TongTien ?? 0m,
-                        TrangThai = x.TrangThai
+                        TrangThai = x.TrangThai,
+                        PhuongThuc = x.ThanhToans
+                            .OrderByDescending(t => t.MaThanhToan)
+                            .Select(t => t.PhuongThuc).FirstOrDefault(),
+                        TrangThaiThanhToan = x.ThanhToans
+                            .OrderByDescending(t => t.MaThanhToan)
+                            .Select(t => t.TrangThai).FirstOrDefault()
                     })
                     .ToList()
             };
+
+            try
+            {
+                using (var ctx = new DanhGiaContext())
+                {
+                    var danhGia = ctx.DanhGias.AsNoTracking().Where(x => x.HienThi);
+                    model.SoDanhGia = danhGia.Count();
+                    model.DiemDanhGia = model.SoDanhGia == 0
+                        ? 0
+                        : danhGia.Average(x => (double)x.SoSao);
+                }
+            }
+            catch
+            {
+                // Không để lỗi bảng đánh giá làm hỏng cả trang tổng quan.
+                model.SoDanhGia = 0;
+                model.DiemDanhGia = 0;
+            }
 
             return View(model);
         }

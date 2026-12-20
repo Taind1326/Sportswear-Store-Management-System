@@ -1,261 +1,346 @@
 ﻿@model Do_an.ViewModels.DashboardViewModel
 @using Do_an.Services
+@using Do_an.ViewModels
 @using System.Globalization
+@using System.Linq
 
 @{
     ViewBag.Title = "Tổng quan";
-
     var vi = CultureInfo.GetCultureInfo("vi-VN");
+    const string chartJsUrl = "https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js";
+
+    int gio = Model.BayGio.Hour;
+    string loiChao = gio < 12 ? "Chào buổi sáng" : (gio < 18 ? "Chào buổi chiều" : "Chào buổi tối");
+    string ten = string.IsNullOrWhiteSpace(Model.TenAdmin) ? "Admin" : Model.TenAdmin;
+
+    int tong30 = Model.TrangThaiDon30Ngay.Sum(x => x.SoDon);
+    double maxBan = Model.SanPhamBanChay.Count == 0 ? 1 : Model.SanPhamBanChay.Max(x => x.SoLuong);
+
+    var duLieu = new
+    {
+        doanhThu = new
+        {
+            macDinh = 7,
+            nhan = Model.Cac30Ngay.Select(k => k.BatDau.ToString("dd/MM", vi)).ToArray(),
+            thucThu = Model.Cac30Ngay.Select(k => k.ThucThu).ToArray()
+        }
+    };
 }
 
-<div class="product-page-heading">
-    <div>
-        <h1>Tổng quan</h1>
-        <p>Theo dõi hoạt động cửa hàng và tồn kho.</p>
-    </div>
-
-    <a href="@Url.Action("Index", "Dashboard", new { area = "Admin" })"
-       class="btn btn-outline-primary">
-        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
-        Tải lại
-    </a>
-</div>
-
-<div class="dashboard-summary" aria-label="Số liệu tổng quan cửa hàng">
-    <a class="dashboard-card" href="@Url.Action("Index", "SanPham", new { area = "Admin" })">
-        <span class="dashboard-card-icon"><i class="bi bi-box-seam" aria-hidden="true"></i></span>
-        <span class="dashboard-card-content">
-            <span class="dashboard-card-label">Sản phẩm đang bán</span>
-            <strong class="dashboard-card-value">@Model.SoSanPhamDangBan.ToString("N0", vi)</strong>
-            <span class="dashboard-card-link">Quản lý sản phẩm <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
-        </span>
-    </a>
-    <a class="dashboard-card dashboard-card-cyan" href="@Url.Action("Index", "TaiKhoan", new { area = "Admin" })">
-        <span class="dashboard-card-icon"><i class="bi bi-people" aria-hidden="true"></i></span>
-        <span class="dashboard-card-content">
-            <span class="dashboard-card-label">Tài khoản khách hàng</span>
-            <strong class="dashboard-card-value">@Model.SoTaiKhoanKhachHang.ToString("N0", vi)</strong>
-            <span class="dashboard-card-link">Quản lý khách hàng <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
-        </span>
-    </a>
-    <a class="dashboard-card" href="@Url.Action("Index", "DonHang", new { area = "Admin", trangThai = TrangThaiDonHang.ChoXacNhan })">
-        <span class="dashboard-card-icon"><i class="bi bi-cart3" aria-hidden="true"></i></span>
-        <span class="dashboard-card-content">
-            <span class="dashboard-card-label">Đơn chờ xác nhận</span>
-            <strong class="dashboard-card-value">@Model.SoDonChoXacNhan.ToString("N0", vi)</strong>
-            <span class="dashboard-card-link">Xem đơn chờ <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
-        </span>
-    </a>
-    <a class="dashboard-card dashboard-card-lime" href="#canhBaoTonKho">
-        <span class="dashboard-card-icon"><i class="bi bi-stack" aria-hidden="true"></i></span>
-        <span class="dashboard-card-content">
-            <span class="dashboard-card-label">Biến thể cần bổ sung</span>
-            <strong class="dashboard-card-value">@Model.SoBienTheCanBoSung.ToString("N0", vi)</strong>
-            <span class="dashboard-card-link">Xem cảnh báo <i class="bi bi-arrow-down" aria-hidden="true"></i></span>
-        </span>
-    </a>
-</div>
-
-<section id="canhBaoTonKho" class="product-panel dashboard-stock-panel" aria-labelledby="tieuDeCanhBao">
-    <div class="mb-3">
-        <h2 id="tieuDeCanhBao" class="h5 fw-bold mb-2">
-            <i class="bi bi-exclamation-triangle"
-               aria-hidden="true"></i>
-            Sản phẩm cần nhập thêm
-        </h2>
-
-        <p class="product-meta mb-0">
-            @Model.CanhBaos.Count phân loại cần bổ sung.
-            Hệ thống kiểm tra mỗi phút.
-            Bấm “Tải lại” để xem dữ liệu mới.
-        </p>
-    </div>
-
-    @if (Model.CanhBaos.Count == 0)
-    {
-        <div class="alert alert-info mb-0" role="status">
-            Chưa có cảnh báo nhập hàng đang hoạt động.
-            Nếu vừa thay đổi tồn kho, hãy chờ lần kiểm tra tiếp theo.
-        </div>
-    }
-    else
-    {
-        <div class="table-responsive">
-            <table class="table table-hover product-table align-middle">
-                <thead>
-                    <tr>
-                        <th scope="col">Sản phẩm</th>
-                        <th scope="col">Màu / Kích cỡ</th>
-                        <th scope="col" class="text-end">Còn lại</th>
-                        <th scope="col">Cảnh báo</th>
-                        <th scope="col" class="text-end">Thao tác</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    @foreach (var canhBao in Model.CanhBaos)
-                    {
-                        var phanLoai = canhBao.BienTheSanPham;
-                        var sanPham = phanLoai.SanPham;
-                        bool hetHang = phanLoai.SoLuongTon == 0;
-
-                        <tr>
-                            <td>
-                                <a href="@Url.Action("ChiTiet", "SanPham", new
-                                         {
-                                             area = "Admin",
-                                             id = sanPham.MaSanPham
-                                         })"
-                                   class="product-name">
-                                    @sanPham.TenSanPham
-                                </a>
-
-                                <div class="product-meta mt-1">
-                                    SKU: @phanLoai.SKU
-                                </div>
-                            </td>
-
-                            <td>
-                                @phanLoai.MauSac / @phanLoai.KichThuoc
-                            </td>
-
-                            <td class="text-end fw-semibold">
-                                @phanLoai.SoLuongTon.ToString("N0", vi)
-                            </td>
-
-                            <td>
-                                <span class="status-pill @(hetHang
-                                    ? "status-empty"
-                                    : "status-low")">
-                                    @(hetHang ? "Hết hàng" : "Sắp hết hàng")
-                                </span>
-
-                                <div class="product-meta mt-1">
-                                    @(hetHang
-                                        ? "Cần bổ sung hàng."
-                                        : "Cần nhập thêm.")
-                                </div>
-                            </td>
-
-                            <td class="text-end">
-                                <a href="@Url.Action("MoBoSungHang", "Dashboard", new
-                                         {
-                                             area = "Admin",
-                                             id = sanPham.MaSanPham,
-                                             maBienThe = phanLoai.MaBienThe
-                                         })"
-                                   class="btn btn-outline-primary btn-sm">
-                                    <i class="bi bi-plus-lg"
-                                       aria-hidden="true"></i>
-                                    Bổ sung hàng
-                                </a>
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-    }
-</section>
-
-<section class="product-panel dashboard-orders-panel" aria-labelledby="tieuDeDonMoi">
-    <div class="dashboard-panel-heading">
-        <div>
-            <h2 id="tieuDeDonMoi" class="h5 fw-bold mb-2">Đơn hàng mới nhất</h2>
-            <p class="product-meta mb-0">Tối đa 5 đơn gần nhất theo ngày đặt.</p>
-        </div>
-        <a href="@Url.Action("Index", "DonHang", new { area = "Admin" })" class="dashboard-view-all">
-            Xem tất cả <i class="bi bi-arrow-right" aria-hidden="true"></i>
-        </a>
-    </div>
-    @if (Model.DonHangMoiNhats.Count == 0)
-    {
-        <div class="alert alert-info mb-0" role="status">Chưa có đơn hàng nào.</div>
-    }
-    else
-    {
-        <div class="table-responsive">
-            <table class="table table-hover product-table align-middle mb-0">
-                <thead>
-                    <tr>
-                        <th scope="col">Mã đơn</th>
-                        <th scope="col">Người nhận</th>
-                        <th scope="col">Ngày đặt</th>
-                        <th scope="col" class="text-end">Tổng tiền</th>
-                        <th scope="col">Trạng thái</th>
-                        <th scope="col" class="text-end">Thao tác</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var don in Model.DonHangMoiNhats)
-                    {
-                        <tr>
-                            <td>
-                                <a class="product-name" href="@Url.Action("ChiTiet", "DonHang", new { area = "Admin", id = don.MaDonHang })">#@don.MaDonHang</a>
-                            </td>
-                            <td>@don.HoTenNguoiNhan</td>
-                            <td class="text-nowrap">@don.NgayDat.ToString("dd/MM/yyyy HH:mm", vi)</td>
-                            <td class="text-end text-nowrap fw-semibold">@(don.TongTien.ToString("N0", vi))đ</td>
-                            <td><span class="badge @TrangThaiDonHang.LopBadge(don.TrangThai)">@TrangThaiDonHang.Ten(don.TrangThai)</span></td>
-                            <td class="text-end">
-                                <a class="btn btn-outline-primary btn-sm" href="@Url.Action("ChiTiet", "DonHang", new { area = "Admin", id = don.MaDonHang })">Chi tiết</a>
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-    }
-</section>
-
 @section styles {
-    <style>
-        .sportix-admin .dashboard-summary {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 18px;
-            margin-bottom: 24px;
+    <link href="@Url.Content("~/Content/admin-bao-cao.css?v=1")" rel="stylesheet" />
+}
+
+<div class="bc">
+    <!-- ===== Đầu trang ===== -->
+    <header class="bc-head">
+        <div>
+            <h1>@loiChao, @ten</h1>
+            <p>@Model.BayGio.ToString("dddd, dd/MM/yyyy", vi) · Đây là tình hình cửa hàng của bạn hôm nay.</p>
+        </div>
+        <div class="bc-actions">
+            <a class="bc-btn primary" href="@Url.Action("Them", "SanPham", new { area = "Admin" })">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i> Thêm sản phẩm
+            </a>
+            <a class="bc-btn" href="@Url.Action("Index", "ThongKe", new { area = "Admin" })">
+                <i class="bi bi-bar-chart-line" aria-hidden="true"></i> Thống kê
+            </a>
+            <a class="bc-btn" href="@Url.Action("Index", "Dashboard", new { area = "Admin" })">
+                <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Tải lại
+            </a>
+        </div>
+    </header>
+
+    <!-- ===== Số liệu chính ===== -->
+    <section class="bc-kpis four" aria-label="Số liệu chính">
+        <article class="bc-kpi tone-blue">
+            <div class="bc-kpi-top">
+                <span class="bc-kpi-ico"><i class="bi bi-cash-coin" aria-hidden="true"></i></span>
+                <span class="bc-kpi-label">Doanh thu hôm nay</span>
+            </div>
+            <strong class="bc-kpi-val">@Model.DoanhThuHomNay.ToString("N0", vi)<small>đ</small></strong>
+            <div class="bc-kpi-foot">@BaoCaoHelper.XuHuong(SoSanhKy.PhanTram(Model.DoanhThuHomNay, Model.DoanhThuHomQua), "so với hôm qua")</div>
+        </article>
+
+        <article class="bc-kpi tone-green">
+            <div class="bc-kpi-top">
+                <span class="bc-kpi-ico"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i></span>
+                <span class="bc-kpi-label">Doanh thu tháng này</span>
+            </div>
+            <strong class="bc-kpi-val">@Model.DoanhThuThangNay.ToString("N0", vi)<small>đ</small></strong>
+            <div class="bc-kpi-foot">@BaoCaoHelper.XuHuong(SoSanhKy.PhanTram(Model.DoanhThuThangNay, Model.DoanhThuCungKyThangTruoc), "so với cùng kỳ tháng trước")</div>
+        </article>
+
+        <article class="bc-kpi tone-amber">
+            <div class="bc-kpi-top">
+                <span class="bc-kpi-ico"><i class="bi bi-bag-plus" aria-hidden="true"></i></span>
+                <span class="bc-kpi-label">Đơn mới hôm nay</span>
+            </div>
+            <strong class="bc-kpi-val">@Model.SoDonHomNay.ToString("N0", vi)</strong>
+            <div class="bc-kpi-foot">@BaoCaoHelper.XuHuong(SoSanhKy.PhanTram(Model.SoDonHomNay, Model.SoDonHomQua), "so với hôm qua")</div>
+        </article>
+
+        <article class="bc-kpi tone-violet">
+            <div class="bc-kpi-top">
+                <span class="bc-kpi-ico"><i class="bi bi-people" aria-hidden="true"></i></span>
+                <span class="bc-kpi-label">Khách hàng</span>
+            </div>
+            <strong class="bc-kpi-val">@Model.SoTaiKhoanKhachHang.ToString("N0", vi)</strong>
+            <div class="bc-kpi-foot">
+                <span class="bc-trend @(Model.KhachMoi7Ngay > 0 ? "up" : "flat")">+@Model.KhachMoi7Ngay.ToString("N0", vi)</span>
+                <span class="bc-trend-note">đăng ký mới trong 7 ngày</span>
+            </div>
+        </article>
+    </section>
+
+    <!-- ===== Cần xử lý ===== -->
+    <section class="bc-card" aria-labelledby="bcCanXuLy">
+        <div class="bc-card-head">
+            <div>
+                <h2 id="bcCanXuLy">Cần xử lý</h2>
+                <p>Những việc đang chờ bạn.</p>
+            </div>
+        </div>
+        <div class="bc-todo">
+            <a class="bc-todo-item @(Model.SoDonChoXacNhan > 0 ? "is-alert" : "")"
+               href="@Url.Action("Index", "DonHang", new { area = "Admin", trangThai = TrangThaiDonHang.ChoXacNhan })">
+                <span class="bc-todo-num">@Model.SoDonChoXacNhan.ToString("N0", vi)</span>
+                <span><strong>Đơn chờ xác nhận</strong><small>Xác nhận sớm để giao nhanh hơn</small></span>
+                <i class="bi bi-chevron-right" aria-hidden="true"></i>
+            </a>
+            <a class="bc-todo-item @(Model.SoDonChoHoanTien > 0 ? "is-alert" : "")"
+               href="@Url.Action("Index", "DonHang", new { area = "Admin" })">
+                <span class="bc-todo-num">@Model.SoDonChoHoanTien.ToString("N0", vi)</span>
+                <span><strong>Yêu cầu hoàn tiền</strong><small>Đang chờ xử lý hoàn tiền</small></span>
+                <i class="bi bi-chevron-right" aria-hidden="true"></i>
+            </a>
+            <a class="bc-todo-item @(Model.SoBienTheCanBoSung > 0 ? "is-alert" : "")" href="#canhBaoTonKho">
+                <span class="bc-todo-num">@Model.SoBienTheCanBoSung.ToString("N0", vi)</span>
+                <span><strong>Phân loại cần nhập thêm</strong><small>Sắp hết hoặc đã hết hàng</small></span>
+                <i class="bi bi-chevron-down" aria-hidden="true"></i>
+            </a>
+            <a class="bc-todo-item" href="@Url.Action("Index", "KhuyenMai", new { area = "Admin" })">
+                <span class="bc-todo-num ok">@Model.SoMaDangChay.ToString("N0", vi)</span>
+                <span><strong>Mã giảm giá đang chạy</strong><small>Đang trong thời gian áp dụng</small></span>
+                <i class="bi bi-chevron-right" aria-hidden="true"></i>
+            </a>
+        </div>
+    </section>
+
+    <!-- ===== Biểu đồ + tiến trình đơn ===== -->
+    <div class="bc-grid wide-left">
+        <section class="bc-card" aria-labelledby="bcDoanhThu">
+            <div class="bc-card-head">
+                <div>
+                    <h2 id="bcDoanhThu">Doanh thu</h2>
+                    <p>Thực thu mỗi ngày (tiền thu trừ tiền hoàn).</p>
+                </div>
+                <div class="bc-seg" role="group" aria-label="Khoảng hiển thị" data-bc-nhom="soNgay">
+                    <button type="button" class="on" data-gia-tri="7" aria-pressed="true">7 ngày</button>
+                    <button type="button" data-gia-tri="30" aria-pressed="false">30 ngày</button>
+                </div>
+            </div>
+            <div class="bc-chart">
+                <canvas id="bcBieuDoDoanhThu" role="img"
+                        aria-label="Biểu đồ thực thu theo ngày"></canvas>
+            </div>
+        </section>
+
+        <section class="bc-card" aria-labelledby="bcTienTrinh">
+            <div class="bc-card-head">
+                <div>
+                    <h2 id="bcTienTrinh">Tiến trình đơn hàng</h2>
+                    <p>@tong30.ToString("N0", vi) đơn trong 30 ngày qua.</p>
+                </div>
+            </div>
+            <ul class="bc-bars">
+                @foreach (var ma in TrangThaiDonHang.TatCa)
+                {
+                    var so = Model.TrangThaiDon30Ngay
+                        .Where(x => string.Equals(x.TrangThai, ma, StringComparison.OrdinalIgnoreCase))
+                        .Sum(x => x.SoDon);
+                    double pct = tong30 == 0 ? 0 : so * 100.0 / tong30;
+                    <li>
+                        <div class="bc-bars-row">
+                            <span><i class="bc-dot" style="background:@BaoCaoHelper.MauTrangThai(ma)"></i>@TrangThaiDonHang.Ten(ma)</span>
+                            <strong>@so.ToString("N0", vi)</strong>
+                        </div>
+                        <div class="bc-track"><span style="width:@BaoCaoHelper.Pct(pct)%;background:@BaoCaoHelper.MauTrangThai(ma)"></span></div>
+                    </li>
+                }
+            </ul>
+        </section>
+    </div>
+
+    <!-- ===== Đơn mới + bán chạy ===== -->
+    <div class="bc-grid wide-left">
+        <section class="bc-card" aria-labelledby="bcDonMoi">
+            <div class="bc-card-head">
+                <div>
+                    <h2 id="bcDonMoi">Đơn hàng mới nhất</h2>
+                    <p>8 đơn gần nhất theo ngày đặt.</p>
+                </div>
+                <a class="bc-link" href="@Url.Action("Index", "DonHang", new { area = "Admin" })">Xem tất cả <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+            </div>
+
+            @if (Model.DonHangMoiNhats.Count == 0)
+            {
+                <div class="bc-empty"><i class="bi bi-inbox" aria-hidden="true"></i><p>Chưa có đơn hàng nào.</p></div>
+            }
+            else
+            {
+                <div class="bc-table-wrap">
+                    <table class="bc-table">
+                        <thead>
+                            <tr>
+                                <th>Mã đơn</th>
+                                <th>Người nhận</th>
+                                <th>Ngày đặt</th>
+                                <th>Thanh toán</th>
+                                <th class="num">Tổng tiền</th>
+                                <th>Trạng thái</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var don in Model.DonHangMoiNhats)
+                            {
+                                <tr>
+                                    <td><a class="bc-strong" href="@Url.Action("ChiTiet", "DonHang", new { area = "Admin", id = don.MaDonHang })">#@don.MaDonHang</a></td>
+                                    <td>@don.HoTenNguoiNhan</td>
+                                    <td class="nowrap">@don.NgayDat.ToString("dd/MM HH:mm", vi)</td>
+                                    <td>
+                                        <span class="bc-sub-line">@BaoCaoHelper.TenPhuongThuc(don.PhuongThuc)</span>
+                                        <small>@(don.TrangThaiThanhToan == null ? "—" : TrangThaiThanhToan.Ten(don.TrangThaiThanhToan))</small>
+                                    </td>
+                                    <td class="num nowrap bc-strong">@BaoCaoHelper.Tien(don.TongTien)</td>
+                                    <td><span class="badge rounded-pill @TrangThaiDonHang.LopBadge(don.TrangThai)">@TrangThaiDonHang.Ten(don.TrangThai)</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+
+        <section class="bc-card" aria-labelledby="bcBanChay">
+            <div class="bc-card-head">
+                <div>
+                    <h2 id="bcBanChay">Bán chạy tháng này</h2>
+                    <p>Top 5 theo số lượng đã giao.</p>
+                </div>
+            </div>
+
+            @if (Model.SanPhamBanChay.Count == 0)
+            {
+                <div class="bc-empty"><i class="bi bi-trophy" aria-hidden="true"></i><p>Chưa có sản phẩm nào được giao trong tháng này.</p></div>
+            }
+            else
+            {
+                <ol class="bc-rank">
+                    @foreach (var sp in Model.SanPhamBanChay)
+                    {
+                        <li>
+                            @if (!string.IsNullOrWhiteSpace(sp.AnhDaiDien))
+                            {
+                                <img class="bc-thumb" src="@Url.Content(sp.AnhDaiDien)" alt="" loading="lazy" />
+                            }
+                            else
+                            {
+                                <span class="bc-thumb ph"><i class="bi bi-image" aria-hidden="true"></i></span>
+                            }
+                            <div class="bc-rank-body">
+                                <a class="bc-strong" href="@Url.Action("ChiTiet", "SanPham", new { area = "Admin", id = sp.MaSanPham })">@sp.TenSanPham</a>
+                                <div class="bc-track slim"><span style="width:@BaoCaoHelper.Pct(sp.SoLuong * 100.0 / maxBan)%"></span></div>
+                            </div>
+                            <div class="bc-rank-val"><strong>@sp.SoLuong.ToString("N0", vi)</strong><small>đã bán</small></div>
+                        </li>
+                    }
+                </ol>
+            }
+        </section>
+    </div>
+
+    <!-- ===== Cảnh báo tồn kho ===== -->
+    <section id="canhBaoTonKho" class="bc-card" aria-labelledby="bcTonKho">
+        <div class="bc-card-head">
+            <div>
+                <h2 id="bcTonKho"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Sản phẩm cần nhập thêm</h2>
+                <p>@Model.SoBienTheCanBoSung phân loại cần bổ sung. Hệ thống kiểm tra mỗi phút, bấm “Tải lại” để xem dữ liệu mới.</p>
+            </div>
+            <a class="bc-link" href="@Url.Action("Index", "SanPham", new { area = "Admin" })">Quản lý sản phẩm <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        </div>
+
+        @if (Model.CanhBaos.Count == 0)
+        {
+            <div class="bc-empty ok"><i class="bi bi-check2-circle" aria-hidden="true"></i><p>Tồn kho ổn định, chưa có cảnh báo nhập hàng.</p></div>
         }
-        .sportix-admin .dashboard-card {
-            display: flex;
-            align-items: flex-start;
-            gap: 14px;
-            min-width: 0;
-            padding: 22px 18px;
-            border: 1px solid #c6e4fc;
-            border-radius: 14px;
-            background: linear-gradient(135deg, #fff, #f6fbff);
-            color: #102644;
-            text-decoration: none;
-            box-shadow: 0 5px 16px rgba(0, 111, 230, .06);
-            transition: border-color .18s ease, box-shadow .18s ease;
+        else
+        {
+            <div class="bc-table-wrap">
+                <table class="bc-table">
+                    <thead>
+                        <tr>
+                            <th>Sản phẩm</th>
+                            <th>Màu / Kích cỡ</th>
+                            <th class="num">Còn lại</th>
+                            <th>Mức độ</th>
+                            <th class="num">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var canhBao in Model.CanhBaos.Take(8))
+                        {
+                            var phanLoai = canhBao.BienTheSanPham;
+                            var sanPham = phanLoai.SanPham;
+                            bool hetHang = phanLoai.SoLuongTon == 0;
+                            <tr>
+                                <td>
+                                    <a class="bc-strong" href="@Url.Action("ChiTiet", "SanPham", new { area = "Admin", id = sanPham.MaSanPham })">@sanPham.TenSanPham</a>
+                                    <small class="bc-sub-line">SKU: @phanLoai.SKU</small>
+                                </td>
+                                <td>@phanLoai.MauSac / @phanLoai.KichThuoc</td>
+                                <td class="num bc-strong">@phanLoai.SoLuongTon.ToString("N0", vi)</td>
+                                <td><span class="bc-pill @(hetHang ? "bad" : "warn")">@(hetHang ? "Hết hàng" : "Sắp hết hàng")</span></td>
+                                <td class="num">
+                                    <a class="bc-btn sm" href="@Url.Action("MoBoSungHang", "Dashboard", new { area = "Admin", id = sanPham.MaSanPham, maBienThe = phanLoai.MaBienThe })">
+                                        <i class="bi bi-plus-lg" aria-hidden="true"></i> Bổ sung
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            if (Model.CanhBaos.Count > 8)
+            {
+                <p class="bc-more">và @((Model.CanhBaos.Count - 8).ToString("N0", vi)) phân loại khác cần bổ sung.</p>
+            }
         }
-        .sportix-admin .dashboard-card:hover {
-            color: #102644;
-            border-color: #119dff;
-            box-shadow: 0 7px 22px rgba(0, 111, 230, .13);
-        }
-        .sportix-admin .dashboard-card:focus-visible,
-        .sportix-admin .dashboard-view-all:focus-visible {
-            outline: 3px solid #006fe6;
-            outline-offset: 4px;
-        }
-        .sportix-admin .dashboard-card-icon {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            flex: 0 0 52px;
-            height: 52px;
-            border-radius: 12px;
-            background: linear-gradient(135deg, #119dff, #006fe6);
-            color: #fff;
-            font-size: 25px;
-        }
-        .sportix-admin .dashboard-card-cyan .dashboard-card-icon { background: linear-gradient(135deg, #00bbd8, #0799df); }
-        .sportix-admin .dashboard-card-lime .dashboard-card-icon { background: linear-gradient(135deg, #a8e82e, #8bd21a); color: #234306; }
-        .sportix-admin .dashboard-card-content { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-        .sportix-admin .dashboard-card-label { font-size: .92rem; font-weight: 600; line-height: 1.45; }
-        .sportix-admin .dashboard-card-value { font-size: 2rem; line-height: 1.15; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    </section>
+
+    <!-- ===== Thông tin nhanh ===== -->
+    <section class="bc-mini" aria-label="Thông tin nhanh">
+        <a class="bc-mini-item" href="@Url.Action("Index", "SanPham", new { area = "Admin" })">
+            <i class="bi bi-box-seam" aria-hidden="true"></i>
+            <span><strong>@Model.SoSanPhamDangBan.ToString("N0", vi)</strong> sản phẩm đang bán</span>
+        </a>
+        <a class="bc-mini-item" href="@Url.Action("Index", "DanhGia", new { area = "Admin" })">
+            <i class="bi bi-star-fill" aria-hidden="true"></i>
+            <span><strong>@Model.DiemDanhGia.ToString("0.0", vi)/5</strong> từ @Model.SoDanhGia.ToString("N0", vi) đánh giá</span>
+        </a>
+        <a class="bc-mini-item" href="@Url.Action("Index", "TaiKhoan", new { area = "Admin" })">
+            <i class="bi bi-person-plus" aria-hidden="true"></i>
+            <span><strong>@Model.KhachMoi7Ngay.ToString("N0", vi)</strong> khách mới trong 7 ngày</span>
+        </a>
+    </section>
+</div>
+
+<script type="application/json" id="bcDuLieu">@Html.Raw(Json.Encode(duLieu))</script>
+
+@section scripts {
+    <script src="@chartJsUrl" defer></script>
+    <script src="@Url.Content("~/Scripts/admin/bao-cao.js?v=1")" defer></script>
+}-value { font-size: 2rem; line-height: 1.15; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
         .sportix-admin .dashboard-card-link { color: #006fe6; font-size: .83rem; font-weight: 600; }
         .sportix-admin .dashboard-stock-panel { margin-bottom: 24px; scroll-margin-top: 90px; }
         .sportix-admin .dashboard-panel-heading { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
