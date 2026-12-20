@@ -1,16 +1,19 @@
 ﻿@using System
 
 @{
+    string tenController = Convert.ToString(ViewContext.RouteData.Values["controller"]);
+    string tenAction = Convert.ToString(ViewContext.RouteData.Values["action"]);
+
     bool trangChu =
-        string.Equals(
-            Convert.ToString(ViewContext.RouteData.Values["controller"]),
-            "Home",
-            StringComparison.OrdinalIgnoreCase)
-        &&
-        string.Equals(
-            Convert.ToString(ViewContext.RouteData.Values["action"]),
-            "Index",
-            StringComparison.OrdinalIgnoreCase);
+        string.Equals(tenController, "Home", StringComparison.OrdinalIgnoreCase)
+        && string.Equals(tenAction, "Index", StringComparison.OrdinalIgnoreCase);
+
+    bool trangSanPham =
+        string.Equals(tenController, "SanPham", StringComparison.OrdinalIgnoreCase)
+        && string.Equals(tenAction, "Index", StringComparison.OrdinalIgnoreCase);
+
+    // Popup khuyến mãi hiện ở Trang chủ và Sản phẩm, giống Do_An_Shop
+    bool hienKhuyenMai = trangChu || trangSanPham;
 }
 
 <!DOCTYPE html>
@@ -39,13 +42,18 @@
     <link href="@Url.Content("~/Content/splash.css")"
           rel="stylesheet" />
 
-    @if (trangChu)
+    <link href="@Url.Content("~/Content/gio-hang-popup.css")" rel="stylesheet" />
+
+    @if (hienKhuyenMai)
     {
         <link href="@Url.Content("~/Content/khuyen-mai-popup.css")"
               rel="stylesheet" />
     }
 
     @RenderSection("Styles", required: false)
+    <link href="@Url.Content("~/Content/sportix-shop-theme.css")"
+          rel="stylesheet" />
+    <link href="@Url.Content("~/Content/the-san-pham.css")" rel="stylesheet" />
 </head>
 <body class="sportix-public">
     @Html.Partial("_Splash")
@@ -59,7 +67,7 @@
     @Html.Partial("_ChatAI")
     @Html.Partial("~/Views/ChatTrucTiep/ChatTrucTiep.cshtml")
 
-    @if (trangChu)
+    @if (hienKhuyenMai)
     {
         @Html.Action("GanDay", "ThongBaoWebsite", new { area = "" })
     }
@@ -70,8 +78,8 @@
 
     <script src="@Url.Content("~/Scripts/splash.js")"></script>
     <script src="@Url.Content("~/Scripts/reveal.js")"></script>
-
-    @if (trangChu)
+    <script src="@Url.Content("~/Scripts/gio-hang-popup.js")"></script>
+    @if (hienKhuyenMai)
     {
         <script src="@Url.Content("~/Scripts/khuyen-mai-popup.js")"></script>
     }

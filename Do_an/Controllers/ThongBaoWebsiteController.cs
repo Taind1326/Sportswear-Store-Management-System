@@ -43,19 +43,7 @@ namespace Do_an.Controllers
                 var taiKhoan = XacThucService.LayTaiKhoanHienTai(db);
 
                 if (taiKhoan != null)
-                {
-                    int maTaiKhoan = taiKhoan.MaTaiKhoan;
-                    int maThongBao = thongBao.MaThongBaoWebsite;
-
-                    bool daXem = db.Set<LuotXemThongBaoWebsite>()
-                        .Any(x => x.MaTaiKhoan == maTaiKhoan
-                            && x.MaThongBaoWebsite == maThongBao);
-
-                    if (daXem)
-                        return PartialView(vm);
-
-                    vm.MaTaiKhoan = maTaiKhoan;
-                }
+                    vm.MaTaiKhoan = taiKhoan.MaTaiKhoan;
 
                 vm.ThongBao = thongBao;
                 return PartialView(vm);

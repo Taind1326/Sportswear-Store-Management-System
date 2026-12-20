@@ -53,20 +53,46 @@
             if (tong <= 0) {
                 return taoThe("div", "catalog-card-rating is-empty", "Chưa có đánh giá");
             }
-            const diem = Number(sp.DiemTrungBinh).toLocaleString("vi-VN", {
+
+            const trungBinh = Math.min(5, Math.max(0, Number(sp.DiemTrungBinh) || 0));
+            const diem = trungBinh.toLocaleString("vi-VN", {
                 minimumFractionDigits: 1,
                 maximumFractionDigits: 1
             });
+            const moTa = diem + " trên 5 sao, " + tong + " đánh giá";
+
+            // Làm tròn tới 0,5 gần nhất (khớp với DiemSaoThe.cs)
+            const lamTron = Math.round(trungBinh * 2) / 2;
+            const saoDay = Math.floor(lamTron);
+            const coSaoNua = lamTron - saoDay >= 0.5;
+
             const the = taoThe("div", "catalog-card-rating");
             the.setAttribute("role", "img");
-            the.setAttribute("aria-label", diem + " trên 5 sao, " + tong + " đánh giá");
-            const sao = taoThe("span", "catalog-card-star", "\u2605");
+            the.setAttribute("aria-label", moTa);
+            the.setAttribute("title", moTa);
+
+            const cacSao = taoThe("span", "catalog-card-stars");
+            cacSao.setAttribute("aria-hidden", "true");
+
+            for (let i = 0; i < 5; i++) {
+                const loai = i < saoDay
+                    ? "bi-star-fill"
+                    : (i === saoDay && coSaoNua ? "bi-star-half" : "bi-star");
+                cacSao.appendChild(taoThe("i", "bi " + loai));
+            }
+
             const chuDiem = taoThe("span", "catalog-card-score", diem);
-            const dem = taoThe("span", "catalog-card-count", "(" + tong + ")");
-            [sao, chuDiem, dem].forEach(function (e) {
-                e.setAttribute("aria-hidden", "true");
-            });
-            the.append(sao, chuDiem, dem);
+            chuDiem.setAttribute("aria-hidden", "true");
+
+            the.append(cacSao, chuDiem);
+            return the;
+        }
+
+        function taoNut(lop, bieuTuong, chu) {
+            const the = taoThe("span", lop);
+            const icon = taoThe("i", "bi " + bieuTuong);
+            icon.setAttribute("aria-hidden", "true");
+            the.append(icon, " " + chu);
             return the;
         }
 
@@ -76,6 +102,7 @@
             const chiTiet = new URL(form.dataset.detailUrl, window.location.origin);
             chiTiet.searchParams.set("id", sp.MaSanPham);
             link.href = chiTiet.href;
+
             const media = taoThe("div", "catalog-card-media");
             const anhUrl = urlAnh(sp.DuongDanAnh);
             if (anhUrl) {
@@ -90,23 +117,35 @@
             } else {
                 media.appendChild(taoThe("span", "catalog-card-placeholder", "Chưa có ảnh"));
             }
+
             const ngayTao = new Date(sp.NgayTao);
             const tuoi = Date.now() - ngayTao.getTime();
             if (sp.PhanTramGiam > 0) {
-                media.appendChild(taoThe("span", "catalog-badge catalog-badge-sale", "Giảm giá"));
+                media.appendChild(taoThe("span", "catalog-badge catalog-badge-sale", "Sale"));
             } else if (tuoi >= 0 && tuoi < 30 * 86400000) {
-                media.appendChild(taoThe("span", "catalog-badge catalog-badge-new", "Hàng mới"));
+                media.appendChild(taoThe("span", "catalog-badge catalog-badge-new", "Mới"));
             }
+            if (sp.PhanTramGiam > 0) {
+                media.appendChild(taoThe("span", "catalog-discount", "-" + sp.PhanTramGiam + "%"));
+            }
+            const nutNhanh = taoNut("catalog-quick", "bi-bag-plus", "Chọn nhanh");
+            nutNhanh.setAttribute("aria-hidden", "true");
+            media.appendChild(nutNhanh);
+
             const body = taoThe("div", "catalog-card-body");
             body.appendChild(taoThe("p", "catalog-card-category", sp.TenLoaiHang || "Sản phẩm thể thao"));
-            body.appendChild(taoThe("h3", "", sp.TenSanPham));
             body.appendChild(taoDiemSao(sp));
+            body.appendChild(taoThe("h3", "", sp.TenSanPham));
+
             const gia = taoThe("div", "catalog-card-prices");
             gia.appendChild(taoThe("strong", "", "Từ " + Number(sp.GiaSauGiam).toLocaleString("vi-VN") + " đ"));
             if (sp.PhanTramGiam > 0) {
                 gia.appendChild(taoThe("del", "", Number(sp.GiaGoc).toLocaleString("vi-VN") + " đ"));
+                gia.appendChild(taoThe("span", "catalog-save", "-" + sp.PhanTramGiam + "%"));
             }
             body.appendChild(gia);
+            body.appendChild(taoNut("catalog-choose", "bi-bag-plus", "Chọn size / màu"));
+
             link.append(media, body);
             item.appendChild(link);
             return item;
@@ -204,16 +243,78 @@
             }
         }
 
-        form.addEventListener("submit", function (e) {
-            e.preventDefault();
+        let henGio = null;
+
+        function apDungBoLoc() {
+            window.clearTimeout(henGio);
+
             const loc = new URLSearchParams();
+
             tenTruong.forEach(function (ten) {
                 const o = form.elements.namedItem(ten);
-                if (o && o.value.trim() !== "") loc.set(ten, o.value.trim());
+                if (!o) return;
+
+                const giaTri = o.value.trim();
+                if (giaTri === "") return;
+
+                // Thanh giá đang ở mức tối đa nghĩa là không lọc theo giá.
+                if (ten === "giaDen" && o.max && giaTri === String(o.max)) return;
+
+                loc.set(ten, giaTri);
             });
+
             loc.set("trang", "1");
             tai(loc, true);
+        }
+
+        function apDungSau(mili) {
+            window.clearTimeout(henGio);
+            henGio = window.setTimeout(apDungBoLoc, mili);
+        }
+
+        // Nhấn Enter hoặc bấm kính lúp ở ô tìm kiếm.
+        form.addEventListener("submit", function (e) {
+            e.preventDefault();
+            apDungBoLoc();
         });
+
+        // Chọn danh mục, thương hiệu, sắp xếp: lọc ngay.
+        ["loaiHang", "thuongHieu", "sapXep"].forEach(function (ten) {
+            const o = form.elements.namedItem(ten);
+            if (o) o.addEventListener("change", apDungBoLoc);
+        });
+
+        // Kéo thanh giá: lọc khi thả tay (nhãn giá vẫn đổi theo lúc kéo).
+        const thanhGiaLoc = form.elements.namedItem("giaDen");
+        if (thanhGiaLoc) thanhGiaLoc.addEventListener("change", apDungBoLoc);
+
+        // Gõ tìm kiếm: lọc sau khi ngừng gõ 0,4 giây.
+        const oTimKiem = form.elements.namedItem("tuKhoa");
+        if (oTimKiem) {
+            oTimKiem.addEventListener("input", function () {
+                apDungSau(400);
+            });
+        }
+
+        // Nút Đặt lại: xóa toàn bộ bộ lọc rồi tải lại danh sách.
+        const nutDatLai = trang.querySelector("#datLaiBoLoc");
+        if (nutDatLai) {
+            nutDatLai.addEventListener("click", function () {
+                window.clearTimeout(henGio);
+
+                tenTruong.forEach(function (ten) {
+                    const o = form.elements.namedItem(ten);
+                    if (!o) return;
+                    o.value = o.type === "range" ? o.max : "";
+                });
+
+                if (thanhGiaLoc) {
+                    thanhGiaLoc.dispatchEvent(new Event("input"));
+                }
+
+                apDungBoLoc();
+            });
+        }
         window.addEventListener("popstate", function () {
             const loc = new URLSearchParams(window.location.search);
             tenTruong.forEach(function (ten) {

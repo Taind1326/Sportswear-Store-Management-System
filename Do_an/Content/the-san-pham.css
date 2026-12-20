@@ -1,0 +1,178 @@
+﻿/* =========================================================
+   Card sản phẩm dùng chung: Trang chủ, Danh sách sản phẩm,
+   Sản phẩm liên quan (kiểu Do_An_Shop)
+   ========================================================= */
+
+.sportix-catalog .catalog-card {
+	position: relative;
+	border-radius: 24px;
+}
+
+	/* Ảnh cao cố định -> card ngắn gọn */
+	.sportix-catalog .catalog-card .catalog-card-media {
+		aspect-ratio: auto;
+		height: 190px;
+		border-bottom: 0;
+		background: #EEF6FF;
+	}
+
+		.sportix-catalog .catalog-card .catalog-card-media img {
+			padding: 0;
+			object-fit: cover;
+		}
+
+	/* Phần chữ */
+	.sportix-catalog .catalog-card .catalog-card-body {
+		display: flex;
+		flex-direction: column;
+		flex: 1 1 auto;
+		min-width: 0;
+		padding: 14px 16px 16px;
+	}
+
+	.sportix-catalog .catalog-card .catalog-card-category {
+		margin: 0 0 4px;
+		overflow: hidden;
+		font-size: .78rem;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.sportix-catalog .catalog-card .catalog-card-body h3 {
+		display: -webkit-box;
+		height: auto;
+		margin: 6px 0 0;
+		overflow: hidden;
+		font-size: .95rem;
+		line-height: 1.35;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+	}
+
+	/* Giá + nút ghim xuống đáy: các card cùng hàng luôn thẳng hàng */
+	.sportix-catalog .catalog-card .catalog-card-prices {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 7px;
+		margin: auto 0 12px;
+		padding-top: 8px;
+	}
+
+		.sportix-catalog .catalog-card .catalog-card-prices strong {
+			font-size: 1.04rem;
+		}
+
+		.sportix-catalog .catalog-card .catalog-card-prices del {
+			font-size: .86rem;
+		}
+
+/* Nhãn giảm giá góc phải ảnh */
+.catalog-discount {
+	position: absolute;
+	top: 13px;
+	right: 13px;
+	z-index: 2;
+	padding: 6px 11px;
+	border-radius: 999px;
+	background: #fff;
+	color: #FF5A5F;
+	font-size: .7rem;
+	font-weight: 800;
+	box-shadow: 0 8px 20px rgba(15, 23, 42, .1);
+}
+
+/* Nhãn -% cạnh giá */
+.catalog-save {
+	padding: 4px 10px;
+	border-radius: 999px;
+	background: #FFF1F1;
+	color: #EF4444;
+	font-size: .74rem;
+	font-weight: 800;
+}
+
+/* Nút "Chọn nhanh": ẩn, hiện khi hover / focus bàn phím */
+.catalog-quick {
+	position: absolute;
+	left: 12px;
+	right: 12px;
+	bottom: 12px;
+	z-index: 3;
+	height: 40px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	border-radius: 15px;
+	background: linear-gradient(135deg, var(--blue, #119DFF), var(--blue-dark, #006FE6) 58%, var(--lime, #A8E82E));
+	color: #fff;
+	font-size: .9rem;
+	font-weight: 800;
+	opacity: 0;
+	transform: translateY(60px);
+	transition: transform .24s, opacity .24s;
+	pointer-events: none;
+}
+
+/* Nút "Chọn size / màu" */
+.catalog-choose {
+	height: 42px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	border-radius: 15px;
+	background: #EAF6FF;
+	color: var(--blue-dark, #006FE6);
+	font-size: .9rem;
+	font-weight: 800;
+	transition: background .2s;
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.sportix-catalog .catalog-card:hover .catalog-card-media img {
+		transform: scale(1.055);
+	}
+
+	.sportix-catalog .catalog-card:hover .catalog-quick {
+		opacity: 1;
+		transform: translateY(0);
+	}
+
+	.sportix-catalog .catalog-card:hover .catalog-choose {
+		background: #DCEFFF;
+	}
+}
+
+.sportix-catalog .catalog-card:focus-visible .catalog-quick {
+	opacity: 1;
+	transform: translateY(0);
+}
+
+/* Màn hình cảm ứng không có hover: bỏ "Chọn nhanh", giữ "Chọn size / màu" */
+@media (hover: none) {
+	.catalog-quick {
+		display: none;
+	}
+}
+
+@media (max-width: 575.98px) {
+	.sportix-catalog .catalog-card .catalog-card-media {
+		height: 150px;
+	}
+
+	.sportix-catalog .catalog-card .catalog-card-body {
+		padding: 12px;
+	}
+
+	.catalog-choose {
+		height: 38px;
+		font-size: .82rem;
+	}
+
+	.catalog-discount {
+		top: 10px;
+		right: 10px;
+	}
+}

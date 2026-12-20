@@ -44,32 +44,35 @@
         lopNhan = "catalog-badge-sale";
     }
 
+    // Nhãn ngắn gọn như Do_An_Shop: "Mới" / "Sale"
+    string nhanNgan = nhan == "Hàng mới" ? "Mới"
+        : nhan == "Giảm giá" ? "Sale" : nhan;
+
     <a class="catalog-card"
-       href="@Url.Action("ChiTiet", "SanPham", new
-       {
-           area = "",
-           id = sanPham.MaSanPham
-       })">
+       href="@Url.Action("ChiTiet", "SanPham", new { area = "", id = sanPham.MaSanPham })">
         <div class="catalog-card-media">
             @if (anh != null)
             {
-                <img src="@Url.Content(anh.DuongDanAnh)"
-                     alt=""
-                     loading="lazy" />
+                <img src="@Url.Content(anh.DuongDanAnh)" alt="" loading="lazy" />
             }
             else
             {
-                <span class="catalog-card-placeholder">
-                    Chưa có ảnh
-                </span>
+                <span class="catalog-card-placeholder">Chưa có ảnh</span>
             }
 
-            @if (!string.IsNullOrEmpty(nhan))
+            @if (!string.IsNullOrEmpty(nhanNgan))
             {
-                <span class="catalog-badge @lopNhan">
-                    @nhan
-                </span>
+                <span class="catalog-badge @lopNhan">@nhanNgan</span>
             }
+
+            @if (sanPham.PhanTramGiam > 0)
+            {
+                <span class="catalog-discount">-@sanPham.PhanTramGiam%</span>
+            }
+
+            <span class="catalog-quick" aria-hidden="true">
+                <i class="bi bi-bag-plus"></i> Chọn nhanh
+            </span>
         </div>
 
         <div class="catalog-card-body">
@@ -79,9 +82,9 @@
                     : sanPham.LoaiHang.TenLoaiHang)
             </p>
 
-            <h3>@sanPham.TenSanPham</h3>
-
             @DiemSaoThe.Tao(diemSao, sanPham.MaSanPham)
+
+            <h3>@sanPham.TenSanPham</h3>
 
             <div class="catalog-card-prices">
                 @if (giaGoc.HasValue)
@@ -90,15 +93,12 @@
                         giaGoc.Value,
                         sanPham.PhanTramGiam);
 
-                    <strong>
-                        Từ @giaSale.ToString("N0", vi) đ
-                    </strong>
+                    <strong>Từ @giaSale.ToString("N0", vi) đ</strong>
 
                     if (sanPham.PhanTramGiam > 0)
                     {
-                        <del>
-                            @giaGoc.Value.ToString("N0", vi) đ
-                        </del>
+                        <del>@giaGoc.Value.ToString("N0", vi) đ</del>
+                        <span class="catalog-save">-@sanPham.PhanTramGiam%</span>
                     }
                 }
                 else
@@ -106,6 +106,10 @@
                     <strong>Xem chi tiết</strong>
                 }
             </div>
+
+            <span class="catalog-choose">
+                <i class="bi bi-bag-plus" aria-hidden="true"></i> Chọn size / màu
+            </span>
         </div>
     </a>
 }
@@ -260,11 +264,12 @@
                             Bộ lọc
                         </h2>
 
-                        <a class="small text-decoration-none"
-                           href="@urlDanhSach"
-                           data-skip-splash="true">
-                            Xóa
-                        </a>
+                        <button type="button"
+                                id="datLaiBoLoc"
+                                class="catalog-reset">
+                            <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                            Đặt lại
+                        </button>
                     </div>
 
                     <div class="mb-4">
@@ -339,10 +344,7 @@
                         <span class="text-danger d-block small mt-1" data-error-for="sapXep" aria-live="polite"></span>
                     </div>
 
-                    <button type="submit"
-                            class="btn btn-primary w-100">
-                        Áp dụng bộ lọc
-                    </button>
+
                     <p id="loiTaiSanPham" class="text-danger small mt-2 mb-0" role="alert"></p>
                 </div>
             </div>
@@ -399,9 +401,11 @@
                             <i class="bi bi-search fs-2 text-primary"
                                aria-hidden="true"></i>
 
-                            <h3 class="h5 mt-3">
-                                Không tìm thấy sản phẩm
-                            </h3>
+                            <a class="btn btn-outline-primary"
+                               href="@urlDanhSach"
+                               data-skip-splash="true">
+                                Đặt lại bộ lọc
+                            </a>
 
                             <p class="text-secondary">
                                 Thử đổi từ khóa hoặc xóa bộ lọc

@@ -1,0 +1,2656 @@
+﻿/* =========================================================
+   SPORTIX – Shop theme
+   Đưa giao diện Do_an về đúng phong cách Do_An_Shop.
+   Nạp SAU tất cả các file CSS khác (xem _Layout.cshtml).
+   Không đổi class/markup cũ, chỉ ghi đè hình thức.
+   ========================================================= */
+
+:root {
+	--blue: #119DFF;
+	--blue-dark: #006FE6;
+	--blue-soft: #EAF6FF;
+	--lime: #A8E82E;
+	--lime-soft: #F3FFE4;
+	--text: #0F172A;
+	--muted: #64748B;
+	--border: #D9EAF8;
+	--danger: #E03131;
+	--success: #2F9E44;
+	--sz-grad: linear-gradient(135deg, var(--blue), var(--blue-dark) 58%, var(--lime));
+	--sz-grad-soft: linear-gradient(135deg, var(--blue-soft), var(--lime-soft));
+	--sz-shadow: 0 18px 45px rgba(17, 157, 255, .09);
+	--sz-shadow-hover: 0 24px 60px rgba(17, 157, 255, .16);
+	--sz-bg-page: radial-gradient(circle at 8% 8%, rgba(168, 232, 46, .14), transparent 24%), radial-gradient(circle at 92% 18%, rgba(17, 157, 255, .14), transparent 24%), linear-gradient(180deg, #F7FBFF 0%, #EEF8FF 100%);
+}
+
+/* ---------- Nền & font chung ---------- */
+body.sportix-public {
+	background: #F5FAFF;
+}
+
+.sportix-public #mainContent {
+	background: var(--sz-bg-page);
+}
+
+.sportix-public h1,
+.sportix-public h2,
+.sportix-public .auth-title,
+.sportix-public .tk-title {
+	font-family: 'Montserrat', 'Inter', sans-serif;
+}
+
+/* ---------- Hiệu ứng dùng chung ---------- */
+@keyframes szNavDown {
+	from {
+		opacity: 0;
+		transform: translateY(-18px);
+	}
+
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+@keyframes szCardUp {
+	from {
+		opacity: 0;
+		transform: translateY(28px) scale(.98);
+	}
+
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+@keyframes szBlob {
+	from {
+		transform: translate(0, 0) scale(1);
+	}
+
+	to {
+		transform: translate(-18px, 18px) scale(1.08);
+	}
+}
+
+@keyframes szFade {
+	from {
+		opacity: 0;
+		transform: translateY(16px);
+	}
+
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+/* =========================================================
+   1. NAVBAR
+   ========================================================= */
+.sz-navbar {
+	background: rgba(255, 255, 255, .9);
+	backdrop-filter: blur(18px);
+	-webkit-backdrop-filter: blur(18px);
+	border-bottom: 1px solid rgba(217, 234, 248, .85);
+	box-shadow: 0 12px 35px rgba(17, 157, 255, .1);
+	z-index: 99;
+	animation: szNavDown .55s ease both;
+}
+
+	.sz-navbar .sz-nav-link {
+		padding: 9px 17px;
+		border-radius: 999px;
+		color: #506176;
+		font-weight: 900;
+		transition: .2s;
+	}
+
+.sz-nav-link::after {
+	left: 18px;
+	right: 18px;
+	bottom: 4px;
+	height: 3px;
+	border-radius: 999px;
+	background: linear-gradient(135deg, var(--blue), var(--lime));
+	opacity: 0;
+	transform: scaleX(.4);
+	transition: .2s;
+}
+
+.sz-navbar .sz-nav-link:hover,
+.sz-navbar .sz-nav-link.active {
+	color: var(--blue-dark);
+	background: rgba(234, 246, 255, .85);
+	transform: translateY(-2px);
+}
+
+	.sz-navbar .sz-nav-link:hover::after,
+	.sz-navbar .sz-nav-link.active::after {
+		opacity: 1;
+		transform: scaleX(1);
+	}
+
+.sz-navbar .sz-nav-btn,
+.sz-navbar .btn-outline-primary {
+	position: relative;
+	overflow: hidden;
+	padding: 11px 29px;
+	border: 0;
+	border-radius: 999px;
+	background: linear-gradient(135deg, var(--blue), var(--lime));
+	color: #fff;
+	font-size: .92rem;
+	font-weight: 900;
+	box-shadow: 0 12px 28px rgba(17, 157, 255, .26);
+	transition: .2s;
+}
+
+	.sz-navbar .sz-nav-btn::before,
+	.sz-navbar .btn-outline-primary::before {
+		content: "";
+		position: absolute;
+		top: 0;
+		left: -120%;
+		width: 100%;
+		height: 100%;
+		background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .38), transparent);
+		transition: .65s;
+	}
+
+	.sz-navbar .sz-nav-btn:hover,
+	.sz-navbar .btn-outline-primary:hover {
+		color: #fff;
+		background: linear-gradient(135deg, var(--blue), var(--lime));
+		filter: none;
+		transform: translateY(-3px);
+	}
+
+		.sz-navbar .sz-nav-btn:hover::before,
+		.sz-navbar .btn-outline-primary:hover::before {
+			left: 120%;
+		}
+
+/* Nút giỏ hàng */
+.sz-cart-link {
+	position: relative;
+	display: grid;
+	place-items: center;
+	width: 52px;
+	height: 52px;
+	margin-left: 16px;
+	padding: 0;
+	border: 1.5px solid var(--border);
+	border-radius: 18px;
+	background: #F4FAFF;
+	color: var(--blue-dark);
+	text-decoration: none;
+	box-shadow: 0 10px 26px rgba(17, 157, 255, .1);
+	transition: .22s;
+}
+
+	.sz-cart-link:hover {
+		background: #fff;
+		color: var(--blue-dark);
+		transform: translateY(-2px);
+		box-shadow: 0 18px 40px rgba(17, 157, 255, .18);
+	}
+
+	.sz-cart-link i {
+		font-size: 1.35rem;
+	}
+
+	.sz-cart-link span {
+		position: absolute;
+		top: -7px;
+		right: -7px;
+		display: grid;
+		place-items: center;
+		min-width: 23px;
+		height: 23px;
+		padding: 0 7px;
+		border: 3px solid #fff;
+		border-radius: 999px;
+		background: #FF5A5F;
+		color: #fff;
+		font-size: .72rem;
+		font-weight: 800;
+		box-shadow: 0 8px 18px rgba(255, 90, 95, .28);
+	}
+
+/* Menu tài khoản */
+.sz-account .sz-user-toggle {
+	border: 1.5px solid var(--border);
+	background: #fff;
+	box-shadow: 0 10px 26px rgba(17, 157, 255, .1);
+	transition: .2s;
+}
+
+	.sz-account .sz-user-toggle:hover,
+	.sz-account .sz-user-toggle[aria-expanded="true"] {
+		border-color: var(--blue);
+		background: var(--blue-soft);
+		transform: translateY(-2px);
+	}
+
+.sz-account .sz-avatar {
+	background: var(--sz-grad);
+	color: #fff;
+}
+
+.sz-account .sz-account-menu {
+	padding: 8px;
+	border: 1px solid var(--border);
+	border-radius: 18px;
+	box-shadow: 0 18px 45px rgba(15, 23, 42, .14);
+}
+
+.sz-account .dropdown-item {
+	padding: 10px 12px;
+	border-radius: 13px;
+	font-weight: 700;
+}
+
+	.sz-account .dropdown-item:hover {
+		background: var(--sz-grad-soft);
+	}
+
+.sz-account .sz-account-logout {
+	background: #FFF5F5;
+	font-weight: 800;
+}
+
+	.sz-account .sz-account-logout:hover {
+		background: #FFE8E8;
+	}
+
+@media (max-width: 767.98px) {
+	.sz-navbar .navbar-collapse {
+		border-radius: 20px;
+		box-shadow: 0 15px 35px rgba(17, 157, 255, .12);
+	}
+
+	.sz-navbar .sz-nav-link,
+	.sz-navbar .sz-nav-btn {
+		width: 100%;
+		text-align: center;
+	}
+
+	.sz-cart-link {
+		margin: 8px auto 0;
+	}
+}
+
+/* =========================================================
+   2. FOOTER
+   ========================================================= */
+.sz-footer-links a {
+	font-weight: 500;
+	transition: .16s;
+}
+
+	.sz-footer-links a:hover {
+		color: var(--lime);
+		padding-left: 4px;
+	}
+
+.sz-footer-title {
+	font-family: 'Montserrat', sans-serif;
+	font-weight: 900;
+}
+
+.sz-footer-brand {
+	font-family: 'Montserrat', sans-serif;
+}
+
+.sz-social-btn {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	border: 1px solid rgba(255, 255, 255, .14);
+	border-radius: 12px;
+	background: rgba(255, 255, 255, .08);
+	font-size: 1.35rem;
+	text-decoration: none;
+	transition: .25s;
+}
+
+	.sz-social-btn:hover {
+		background: rgba(255, 255, 255, .13);
+		transform: translateY(-3px);
+		box-shadow: 0 8px 20px rgba(0, 0, 0, .18);
+	}
+
+.sz-footer-bottom a,
+.sz-footer-policies a {
+	color: var(--lime);
+	font-weight: 800;
+}
+
+	.sz-footer-bottom a:hover,
+	.sz-footer-policies a:hover {
+		color: #fff;
+		text-decoration: none;
+	}
+
+/* =========================================================
+   3. TRANG CHỦ
+   ========================================================= */
+.sportix-home {
+	padding: 44px 0 76px;
+	background: transparent;
+}
+
+	.sportix-home .container {
+		max-width: 1200px;
+	}
+
+	.sportix-home :is(h1, h2, h3) {
+		font-family: 'Montserrat', sans-serif;
+	}
+
+	/* Hero */
+	.sportix-home .home-hero {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 520px);
+		gap: 32px;
+		min-height: 520px;
+		padding: 38px;
+		border: 1px solid rgba(217, 234, 248, .95);
+		border-radius: 38px;
+		background: radial-gradient(circle at 8% 12%, rgba(168, 232, 46, .18), transparent 24%), linear-gradient(135deg, rgba(255, 255, 255, .96), rgba(234, 246, 255, .94));
+		box-shadow: 0 28px 80px rgba(15, 23, 42, .13);
+	}
+
+	.sportix-home .home-tag,
+	.sportix-home .home-eyebrow {
+		display: inline-flex;
+		padding: 8px 16px;
+		border: 1px solid #DCF5A8;
+		border-radius: 999px;
+		background: var(--lime-soft);
+		color: var(--blue-dark);
+		font-size: .75rem;
+		font-weight: 800;
+		letter-spacing: 1.6px;
+	}
+
+	.sportix-home .home-hero h1 {
+		margin: 18px 0 20px;
+		font-size: clamp(2.4rem, 5vw, 4.4rem);
+		font-weight: 800;
+		line-height: 1.05;
+		letter-spacing: -2px;
+	}
+
+	.sportix-home .home-hero-copy > p {
+		max-width: 560px;
+		font-size: 1.04rem;
+		line-height: 1.8;
+	}
+
+	.sportix-home .home-actions {
+		gap: 14px;
+		margin-top: 28px;
+	}
+
+	/* Nút */
+	.sportix-home .home-button {
+		min-height: 54px;
+		padding: 0 28px;
+		border: 1.5px solid transparent;
+		border-radius: 999px;
+		font-size: .95rem;
+		font-weight: 800;
+		transition: .2s;
+	}
+
+		.sportix-home .home-button:hover {
+			transform: translateY(-2px);
+		}
+
+	.sportix-home .home-button-primary {
+		background: var(--sz-grad);
+		box-shadow: 0 16px 34px rgba(17, 157, 255, .28);
+	}
+
+		.sportix-home .home-button-primary:hover {
+			background: var(--sz-grad);
+		}
+
+	.sportix-home .home-button-soft {
+		border-color: var(--border);
+		background: #fff;
+		color: var(--blue-dark);
+	}
+
+	.sportix-home .home-button-white {
+		border-radius: 16px;
+		min-height: 52px;
+		font-weight: 900;
+		box-shadow: none;
+	}
+
+	/* Slider */
+	.sportix-home .home-carousel {
+		position: relative;
+		border: 1.5px solid var(--border);
+		border-radius: 34px;
+		background: #EEF6FF;
+		box-shadow: 0 24px 65px rgba(17, 157, 255, .18);
+	}
+
+		.sportix-home .home-carousel::after {
+			content: "";
+			position: absolute;
+			inset: 0;
+			pointer-events: none;
+			background: linear-gradient(180deg, transparent 45%, rgba(15, 23, 42, .38)), radial-gradient(circle at 85% 12%, rgba(168, 232, 46, .2), transparent 28%);
+		}
+
+		.sportix-home .home-carousel .carousel-item img {
+			height: clamp(280px, 34vw, 430px);
+		}
+
+		.sportix-home .home-carousel .carousel-control-prev,
+		.sportix-home .home-carousel .carousel-control-next {
+			z-index: 4;
+		}
+
+	.sportix-home .home-carousel-arrow {
+		width: 42px;
+		height: 42px;
+		background: rgba(255, 255, 255, .88);
+		box-shadow: none;
+		transition: .2s;
+	}
+
+		.sportix-home .home-carousel-arrow:hover {
+			transform: scale(1.06);
+		}
+
+	.sportix-home .home-carousel .carousel-indicators {
+		z-index: 4;
+		gap: 9px;
+		margin-bottom: 16px;
+	}
+
+		.sportix-home .home-carousel .carousel-indicators button {
+			width: 10px;
+			height: 10px;
+			background: rgba(255, 255, 255, .65);
+			opacity: 1;
+			transition: .25s;
+		}
+
+		.sportix-home .home-carousel .carousel-indicators .active {
+			width: 30px;
+			background: var(--lime);
+		}
+
+	.sportix-home .home-carousel-toggle {
+		z-index: 5;
+		border-radius: 999px;
+		padding: 6px 12px;
+	}
+
+	/* Lợi ích */
+	.sportix-home .home-benefits {
+		gap: 16px;
+		margin-top: 22px;
+		padding: 0;
+		border: 0;
+		background: transparent;
+	}
+
+	.sportix-home .home-benefit {
+		gap: 14px;
+		padding: 20px;
+		border: 1px solid rgba(217, 234, 248, .95);
+		border-radius: 24px;
+		background: rgba(255, 255, 255, .96);
+		box-shadow: 0 18px 45px rgba(15, 23, 42, .08);
+		transition: .22s;
+	}
+
+		.sportix-home .home-benefit:hover {
+			transform: translateY(-4px);
+			box-shadow: var(--sz-shadow-hover);
+		}
+
+		.sportix-home .home-benefit > i {
+			width: 46px;
+			height: 46px;
+			border-radius: 16px;
+			background: var(--sz-grad-soft);
+			font-size: 1.25rem;
+		}
+
+		.sportix-home .home-benefit strong {
+			font-size: 1rem;
+			font-weight: 800;
+		}
+
+		.sportix-home .home-benefit span {
+			font-size: .84rem;
+		}
+
+	/* Khu vực & tiêu đề */
+	.sportix-home .home-section {
+		padding-top: 72px;
+	}
+
+	.sportix-home .home-section-heading {
+		margin-bottom: 26px;
+	}
+
+		.sportix-home .home-section-heading h2,
+		.sportix-home .home-training h2,
+		.sportix-home .home-promo h2,
+		.sportix-home .home-about h2 {
+			margin: 10px 0 0;
+			font-size: clamp(1.8rem, 4vw, 2.8rem);
+			font-weight: 900;
+			letter-spacing: -1px;
+			line-height: 1.15;
+		}
+
+	.sportix-home .home-text-link {
+		height: 50px;
+		padding: 0 24px;
+		border-radius: 16px;
+		background: var(--sz-grad);
+		color: #fff;
+		font-size: .95rem;
+		font-weight: 800;
+		box-shadow: 0 16px 34px rgba(17, 157, 255, .22);
+		transition: .2s;
+	}
+
+		.sportix-home .home-text-link:hover {
+			color: #fff;
+			text-decoration: none;
+			transform: translateY(-2px);
+		}
+
+	/* Banner tập luyện */
+	.sportix-home .home-training {
+		position: relative;
+		min-height: 240px;
+		padding: 42px;
+		overflow: hidden;
+		border: 0;
+		border-radius: 34px;
+		background: linear-gradient(90deg, rgba(15, 23, 42, .86), rgba(17, 157, 255, .35)), url("images/trang-chu/banner-2.jpg") center / cover;
+		box-shadow: 0 24px 70px rgba(17, 157, 255, .2);
+	}
+
+		.sportix-home .home-training::after {
+			content: "";
+			position: absolute;
+			inset: 0;
+			pointer-events: none;
+			background: radial-gradient(circle at 85% 25%, rgba(168, 232, 46, .35), transparent 24%);
+		}
+
+		.sportix-home .home-training > * {
+			position: relative;
+			z-index: 1;
+		}
+
+		.sportix-home .home-training .home-eyebrow {
+			padding: 0;
+			border: 0;
+			background: transparent;
+			color: var(--lime);
+			font-weight: 900;
+		}
+
+		.sportix-home .home-training p {
+			color: rgba(255, 255, 255, .86);
+			font-size: 1rem;
+		}
+
+	/* Danh mục */
+	.sportix-home .home-category {
+		height: 260px;
+		border: 1px solid rgba(217, 234, 248, .95);
+		border-radius: 28px;
+		box-shadow: var(--sz-shadow);
+		transition: .22s;
+	}
+
+		.sportix-home .home-category:hover {
+			transform: translateY(-6px);
+			box-shadow: var(--sz-shadow-hover);
+		}
+
+		.sportix-home .home-category > img {
+			transition: transform .45s;
+		}
+
+		.sportix-home .home-category:hover > img {
+			transform: scale(1.06);
+		}
+
+		.sportix-home .home-category::after {
+			background: linear-gradient(180deg, transparent 25%, rgba(6, 21, 39, .88)), radial-gradient(circle at 90% 10%, rgba(168, 232, 46, .25), transparent 30%);
+		}
+
+	.sportix-home .home-category-copy {
+		right: 22px;
+		bottom: 22px;
+		left: 22px;
+	}
+
+		.sportix-home .home-category-copy h3 {
+			font-size: 1.2rem;
+			font-weight: 900;
+		}
+
+		.sportix-home .home-category-copy span {
+			color: var(--lime);
+			font-weight: 800;
+			font-size: .85rem;
+		}
+
+	/* Khuyến mãi */
+	.sportix-home .home-promo {
+		padding: 42px;
+		border: 0;
+		border-radius: 34px;
+		background: radial-gradient(circle at 85% 20%, rgba(168, 232, 46, .35), transparent 22%), linear-gradient(135deg, var(--blue), var(--blue-dark) 58%, #22B8CF);
+		box-shadow: 0 24px 70px rgba(17, 157, 255, .25);
+	}
+
+		.sportix-home .home-promo .home-eyebrow {
+			padding: 0;
+			border: 0;
+			background: transparent;
+			color: var(--lime);
+			font-weight: 800;
+		}
+
+		.sportix-home .home-promo h2 {
+			color: #fff;
+		}
+
+		.sportix-home .home-promo p {
+			color: rgba(255, 255, 255, .86);
+			font-size: 1rem;
+		}
+
+	/* Giới thiệu mini */
+	.sportix-home .home-about {
+		gap: 28px;
+		padding: 36px;
+		border: 1px solid rgba(217, 234, 248, .95);
+		border-radius: 34px;
+		box-shadow: 0 22px 60px rgba(15, 23, 42, .1);
+	}
+
+		.sportix-home .home-about p {
+			color: var(--muted);
+			font-size: 1rem;
+		}
+
+	.sportix-home .home-stats > div {
+		padding: 20px;
+		border: 1.5px solid var(--border);
+		border-radius: 22px;
+		background: #F8FCFF;
+		transition: .2s;
+	}
+
+		.sportix-home .home-stats > div:hover {
+			transform: translateY(-3px);
+			box-shadow: var(--sz-shadow);
+		}
+
+	.sportix-home .home-stats strong {
+		font-size: 1.8rem;
+		font-weight: 900;
+	}
+
+	.sportix-home .home-stats span {
+		font-weight: 700;
+		font-size: .84rem;
+	}
+
+	.sportix-home .home-back-top {
+		width: 48px;
+		height: 48px;
+		border: 0;
+		border-radius: 50%;
+		background: linear-gradient(135deg, var(--blue), var(--blue-dark));
+		color: #fff;
+		box-shadow: 0 14px 30px rgba(17, 157, 255, .28);
+	}
+
+@media (max-width: 991.98px) {
+	.sportix-home .home-hero {
+		grid-template-columns: minmax(0, 1fr);
+		min-height: 0;
+	}
+
+	.sportix-home .home-benefits {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 767.98px) {
+	.sportix-home {
+		padding-top: 28px;
+	}
+
+		.sportix-home .home-hero {
+			padding: 26px;
+			border-radius: 28px;
+		}
+
+		.sportix-home .home-section-heading {
+			flex-direction: column;
+			align-items: flex-start;
+		}
+
+		.sportix-home .home-promo,
+		.sportix-home .home-training {
+			padding: 30px;
+		}
+
+		.sportix-home .home-carousel .carousel-control-prev,
+		.sportix-home .home-carousel .carousel-control-next {
+			display: none;
+		}
+}
+
+@media (max-width: 575.98px) {
+	.sportix-home .home-benefits {
+		grid-template-columns: 1fr;
+	}
+
+	.sportix-home .home-category {
+		height: 220px;
+	}
+}
+
+/* =========================================================
+   4. DANH SÁCH SẢN PHẨM & THẺ SẢN PHẨM
+   ========================================================= */
+.sportix-catalog .catalog-hero {
+	min-height: 320px;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 430px);
+	gap: 28px;
+	align-items: center;
+	margin-bottom: 40px;
+	padding: 38px 42px;
+	border: 1px solid rgba(217, 234, 248, .95);
+	border-radius: 34px;
+	background: radial-gradient(circle at 90% 10%, rgba(168, 232, 46, .22), transparent 24%), linear-gradient(135deg, rgba(255, 255, 255, .96), rgba(234, 246, 255, .95));
+	box-shadow: 0 24px 70px rgba(15, 23, 42, .1);
+}
+
+.sportix-catalog .catalog-hero-copy {
+	padding: 0;
+}
+
+.sportix-catalog .catalog-eyebrow,
+.sportix-catalog .catalog-new-tag {
+	display: inline-flex;
+	padding: 7px 14px;
+	border: 1px solid #DCF5A8;
+	border-radius: 999px;
+	background: var(--lime-soft);
+	color: var(--blue-dark);
+	font-size: .72rem;
+	font-weight: 800;
+	letter-spacing: 1.3px;
+}
+
+.sportix-catalog .catalog-hero h1 {
+	margin: 14px 0 12px;
+	font-family: 'Montserrat', sans-serif;
+	font-size: clamp(2.2rem, 5vw, 3.6rem);
+	font-weight: 800;
+	line-height: 1.05;
+	letter-spacing: -2px;
+}
+
+.sportix-catalog .catalog-hero p {
+	font-size: 1.05rem;
+	line-height: 1.8;
+}
+
+.sportix-catalog .catalog-hero-image {
+	height: 260px;
+	border: 1.5px solid var(--border);
+	border-radius: 28px;
+	box-shadow: 0 18px 45px rgba(17, 157, 255, .14);
+}
+
+.sportix-catalog .catalog-arrivals-heading h2 {
+	font-family: 'Montserrat', sans-serif;
+	font-weight: 900;
+	letter-spacing: -1px;
+}
+
+.sportix-catalog .catalog-scroll-button {
+	width: 42px;
+	height: 42px;
+	border: 1.5px solid var(--border);
+	border-radius: 15px;
+	box-shadow: 0 10px 26px rgba(17, 157, 255, .09);
+	transition: .2s;
+}
+
+	.sportix-catalog .catalog-scroll-button:hover:not(:disabled) {
+		background: var(--blue-soft);
+		transform: translateY(-2px);
+	}
+
+.sportix-catalog .catalog-arrivals-track {
+	scrollbar-color: var(--blue) #EAF6FF;
+}
+
+	.sportix-catalog .catalog-arrivals-track::-webkit-scrollbar {
+		height: 10px;
+	}
+
+	.sportix-catalog .catalog-arrivals-track::-webkit-scrollbar-track {
+		background: #EAF6FF;
+	}
+
+	.sportix-catalog .catalog-arrivals-track::-webkit-scrollbar-thumb {
+		border: 0;
+		background: linear-gradient(135deg, var(--blue), var(--lime));
+	}
+
+		.sportix-catalog .catalog-arrivals-track::-webkit-scrollbar-thumb:hover {
+			background: linear-gradient(135deg, var(--blue-dark), var(--lime));
+		}
+
+/* Bộ lọc + thanh công cụ */
+.sportix-catalog .catalog-filter {
+	position: sticky;
+	top: 104px;
+	border: 1px solid rgba(217, 234, 248, .95);
+	border-radius: 26px;
+	background: rgba(255, 255, 255, .97);
+	box-shadow: 0 20px 55px rgba(15, 23, 42, .08);
+}
+
+.sportix-catalog .catalog-toolbar {
+	padding: 16px 20px;
+	border: 1px solid rgba(217, 234, 248, .95);
+	border-radius: 22px;
+	background: rgba(255, 255, 255, .9);
+	box-shadow: 0 16px 42px rgba(17, 157, 255, .07);
+}
+
+	.sportix-catalog .catalog-filter h2,
+	.sportix-catalog .catalog-toolbar h2 {
+		font-family: 'Montserrat', sans-serif;
+		font-weight: 800;
+	}
+
+.sportix-catalog .catalog-filter .form-label {
+	font-weight: 750;
+}
+
+.sportix-catalog .form-control,
+.sportix-catalog .form-select {
+	min-height: 52px;
+	border: 1.5px solid var(--border);
+	border-radius: 18px;
+	background-color: #F8FCFF;
+	font-weight: 500;
+	transition: .2s;
+}
+
+	.sportix-catalog .form-control:focus,
+	.sportix-catalog .form-select:focus {
+		border-color: var(--blue);
+		background-color: #fff;
+		box-shadow: 0 0 0 4px rgba(17, 157, 255, .12);
+	}
+
+.sportix-catalog .catalog-toolbar .form-control {
+	min-height: 46px;
+	border-radius: 999px;
+}
+
+.sportix-catalog .form-range {
+	accent-color: var(--blue);
+}
+
+.sportix-catalog .btn-primary,
+.sportix-catalog .btn-outline-primary {
+	--bs-btn-border-width: 0;
+	min-height: 48px;
+	border: 0;
+	border-radius: 16px;
+	font-weight: 800;
+	transition: .2s;
+}
+
+.sportix-catalog .btn-primary {
+	--bs-btn-bg: transparent;
+	--bs-btn-hover-bg: transparent;
+	--bs-btn-active-bg: transparent;
+	background: var(--sz-grad);
+	box-shadow: 0 16px 34px rgba(17, 157, 255, .24);
+}
+
+.sportix-catalog .btn-outline-primary {
+	--bs-btn-color: var(--blue-dark);
+	--bs-btn-hover-color: #fff;
+	background: var(--blue-soft);
+	color: var(--blue-dark);
+}
+
+	.sportix-catalog .btn-primary:hover,
+	.sportix-catalog .btn-outline-primary:hover {
+		transform: translateY(-2px);
+	}
+
+	.sportix-catalog .btn-outline-primary:hover {
+		background: var(--sz-grad);
+		color: #fff;
+	}
+
+/* Thẻ sản phẩm */
+.sportix-catalog .catalog-card {
+	border: 1px solid rgba(217, 234, 248, .95);
+	border-radius: 24px;
+	box-shadow: 0 16px 40px rgba(17, 157, 255, .08);
+	animation: szFade .45s ease both;
+}
+
+.sportix-catalog .catalog-card-media {
+	border-bottom: 0;
+	background: #EEF6FF;
+}
+
+	.sportix-catalog .catalog-card-media img {
+		padding: 0;
+		object-fit: cover;
+		transition: transform .45s;
+	}
+
+.sportix-catalog .catalog-badge {
+	top: 13px;
+	left: 13px;
+	padding: 6px 11px;
+	border: 0;
+	background: #fff;
+	font-size: .7rem;
+	font-weight: 800;
+	box-shadow: 0 8px 20px rgba(15, 23, 42, .1);
+}
+
+.sportix-catalog .catalog-badge-new {
+	background: var(--lime);
+	color: var(--text);
+	box-shadow: none;
+}
+
+.sportix-catalog .catalog-badge-sale {
+	background: #FF5A5F;
+	color: #fff;
+	box-shadow: none;
+}
+
+.sportix-catalog .catalog-card-body {
+	padding: 18px;
+}
+
+.sportix-catalog .catalog-card-category {
+	font-size: .8rem;
+	font-weight: 500;
+}
+
+.sportix-catalog .catalog-card-body h3 {
+	font-size: .96rem;
+	font-weight: 750;
+}
+
+.sportix-catalog .catalog-card-prices strong {
+	font-size: 1.04rem;
+	font-weight: 900;
+}
+
+.sportix-catalog .catalog-card-prices del {
+	color: #9AAAC0;
+	font-size: .86rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.sportix-catalog .catalog-card:hover {
+		border-color: rgba(217, 234, 248, .95);
+		box-shadow: 0 22px 55px rgba(17, 157, 255, .14);
+	}
+}
+
+@media (max-width: 991.98px) {
+	.sportix-catalog .catalog-hero {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.sportix-catalog .catalog-filter {
+		position: static;
+	}
+}
+
+@media (max-width: 767.98px) {
+	.sportix-catalog .catalog-hero {
+		padding: 26px;
+		border-radius: 28px;
+	}
+}
+
+/* Phân trang (Bootstrap) */
+.sportix-public .pagination .page-link {
+	margin: 0 4px;
+	border: 0;
+	border-radius: 13px;
+	background: #fff;
+	color: var(--blue-dark);
+	font-weight: 700;
+}
+
+	.sportix-public .pagination .active .page-link,
+	.sportix-public .pagination .page-link:hover {
+		background: linear-gradient(135deg, var(--blue), var(--lime));
+		color: #fff;
+	}
+
+/* =========================================================
+   5. CHI TIẾT SẢN PHẨM
+   ========================================================= */
+.sportix-detail .detail-card {
+	gap: 34px;
+	padding: 32px;
+	border: 1px solid rgba(217, 234, 248, .95);
+	border-radius: 34px;
+	background: rgba(255, 255, 255, .96);
+	box-shadow: 0 26px 75px rgba(15, 23, 42, .11);
+}
+
+.sportix-detail .detail-main-image {
+	border: 1.5px solid var(--border);
+	border-radius: 30px;
+	background: #EEF6FF;
+	box-shadow: 0 18px 50px rgba(17, 157, 255, .1);
+}
+
+	.sportix-detail .detail-main-image img {
+		transition: transform .45s;
+	}
+
+	.sportix-detail .detail-main-image:hover img {
+		transform: scale(1.04);
+	}
+
+.sportix-detail .detail-info h1 {
+	margin-bottom: 14px;
+	font-family: 'Montserrat', sans-serif;
+	font-size: clamp(2rem, 4vw, 3rem);
+	font-weight: 900;
+	letter-spacing: -1.4px;
+	line-height: 1.08;
+}
+
+.sportix-detail .detail-price {
+	padding: 0 0 22px;
+	border-bottom: 1.5px solid var(--border);
+	border-radius: 0;
+	background: transparent;
+	font-size: 2rem;
+	font-weight: 900;
+}
+
+.sportix-detail .detail-thumb {
+	width: 78px;
+	height: 78px;
+	padding: 0;
+	overflow: hidden;
+	border: 2px solid transparent;
+	border-radius: 18px;
+	background: #EEF6FF;
+	transition: .2s;
+}
+
+	.sportix-detail .detail-thumb img {
+		object-fit: cover;
+	}
+
+	.sportix-detail .detail-thumb:hover,
+	.sportix-detail .detail-thumb[aria-pressed="true"] {
+		border-color: var(--blue);
+		box-shadow: 0 10px 24px rgba(17, 157, 255, .16);
+	}
+
+.sportix-detail .detail-option {
+	min-height: 42px;
+	border: 1.5px solid var(--border);
+	border-radius: 14px;
+	background: #F4FAFF;
+	font-weight: 800;
+	transition: .18s;
+}
+
+	.sportix-detail .detail-option:hover:enabled {
+		border-color: var(--blue);
+		transform: translateY(-1px);
+	}
+
+	.sportix-detail .detail-option[aria-pressed="true"] {
+		border-color: transparent;
+		background: var(--sz-grad);
+		color: #fff;
+	}
+
+.sportix-detail .detail-color img {
+	border-radius: 50%;
+}
+
+.sportix-detail #soLuongSanPham {
+	width: 110px;
+	min-height: 46px;
+	border: 1.5px solid var(--border);
+	border-radius: 14px;
+	font-weight: 800;
+}
+
+.sportix-detail .detail-info .btn {
+	min-height: 54px;
+	border: 0;
+	border-radius: 17px;
+	font-weight: 900;
+	transition: .2s;
+}
+
+.sportix-detail .detail-info .btn-primary {
+	--bs-btn-bg: transparent;
+	--bs-btn-hover-bg: transparent;
+	--bs-btn-active-bg: transparent;
+	background: var(--sz-grad);
+	box-shadow: 0 16px 34px rgba(17, 157, 255, .24);
+}
+
+.sportix-detail .detail-info .btn-outline-primary {
+	background: var(--blue-soft);
+	color: var(--blue-dark);
+}
+
+	.sportix-detail .detail-info .btn-outline-primary:hover {
+		background: var(--sz-grad);
+		color: #fff;
+	}
+
+.sportix-detail .detail-info .btn:hover {
+	transform: translateY(-2px);
+}
+
+.sportix-detail .detail-description {
+	padding: 28px;
+	border: 1px solid rgba(217, 234, 248, .95);
+	border-radius: 30px;
+	box-shadow: 0 22px 60px rgba(15, 23, 42, .08);
+}
+
+	.sportix-detail .detail-description p {
+		line-height: 1.8;
+	}
+
+@media (max-width: 767.98px) {
+	.sportix-detail .detail-card {
+		padding: 22px;
+		border-radius: 26px;
+	}
+}
+
+/* =========================================================
+   6. GIỎ HÀNG – ĐẶT HÀNG – THANH TOÁN
+   ========================================================= */
+.sportix-shopping .cart-title,
+.sportix-shopping .checkout-title {
+	font-family: 'Montserrat', sans-serif;
+	font-weight: 900;
+	letter-spacing: -1px;
+}
+
+.sportix-shopping .card,
+.sportix-shopping .checkout-card,
+.sportix-shopping .cart-summary,
+.sportix-shopping .cart-empty {
+	border: 1px solid rgba(217, 234, 248, .95);
+	border-radius: 30px;
+	background: rgba(255, 255, 255, .96);
+	box-shadow: 0 22px 60px rgba(15, 23, 42, .1);
+}
+
+.sportix-shopping .table-responsive {
+	border: 1px solid rgba(217, 234, 248, .95);
+	border-radius: 30px;
+	box-shadow: 0 22px 60px rgba(15, 23, 42, .1);
+}
+
+.sportix-shopping .cart-table {
+	box-shadow: none;
+}
+
+	.sportix-shopping .cart-table th,
+	.sportix-shopping .table thead th {
+		background: var(--blue-soft);
+		color: var(--blue-dark);
+		font-weight: 800;
+		letter-spacing: .3px;
+	}
+
+.sportix-shopping .cart-product img,
+.sportix-shopping .checkout-product img {
+	border: 1px solid var(--border);
+	border-radius: 22px;
+	background: #EEF6FF;
+}
+
+.sportix-shopping .cart-product-name {
+	font-weight: 900;
+}
+
+.sportix-shopping .cart-price,
+.sportix-shopping .checkout-price,
+.sportix-shopping .cart-total,
+.sportix-shopping .checkout-total {
+	color: var(--blue-dark);
+	font-weight: 900;
+}
+
+.sportix-shopping .cart-quantity {
+	border: 1.5px solid var(--border);
+	border-radius: 999px;
+	background: #F4FAFF;
+	font-weight: 900;
+}
+
+.sportix-shopping .form-control,
+.sportix-shopping .form-select,
+.sportix-shopping .checkout-form-group input,
+.sportix-shopping .checkout-form-group textarea {
+	min-height: 52px;
+	border: 1.5px solid var(--border);
+	border-radius: 16px;
+	background: #F8FCFF;
+	font-weight: 600;
+	transition: .2s;
+}
+
+	.sportix-shopping .form-control:focus,
+	.sportix-shopping .form-select:focus,
+	.sportix-shopping .checkout-form-group input:focus,
+	.sportix-shopping .checkout-form-group textarea:focus {
+		border-color: var(--blue);
+		background: #fff;
+		box-shadow: 0 0 0 4px rgba(17, 157, 255, .13);
+		outline: 0;
+	}
+
+.sportix-shopping .btn,
+.sportix-shopping .cart-btn,
+.sportix-shopping .cart-btn-checkout,
+.sportix-shopping .checkout-submit {
+	min-height: 52px;
+	border: 0;
+	border-radius: 17px;
+	font-weight: 900;
+	transition: .2s;
+}
+
+.sportix-shopping .btn-primary,
+.sportix-shopping .cart-btn-checkout,
+.sportix-shopping .checkout-submit {
+	--bs-btn-bg: transparent;
+	--bs-btn-hover-bg: transparent;
+	--bs-btn-active-bg: transparent;
+	background: var(--sz-grad);
+	color: #fff;
+	box-shadow: 0 16px 34px rgba(17, 157, 255, .28);
+}
+
+	.sportix-shopping .btn-primary:hover,
+	.sportix-shopping .cart-btn-checkout:hover,
+	.sportix-shopping .checkout-submit:hover {
+		background: var(--sz-grad);
+		color: #fff;
+		transform: translateY(-2px);
+	}
+
+.sportix-shopping .cart-btn-update {
+	min-height: 38px;
+	border-radius: 999px;
+	background: var(--blue-soft);
+	color: var(--blue-dark);
+}
+
+	.sportix-shopping .cart-btn-update:hover {
+		background: var(--blue);
+		color: #fff;
+	}
+
+.sportix-shopping .cart-btn-delete {
+	min-height: 38px;
+	border-radius: 999px;
+	background: #FFF1F1;
+	color: var(--danger);
+}
+
+	.sportix-shopping .cart-btn-delete:hover {
+		background: #FFE1E1;
+		color: var(--danger);
+		transform: translateY(-1px);
+	}
+
+.sportix-shopping .btn-outline-primary,
+.sportix-shopping .btn-outline-secondary {
+	background: var(--blue-soft);
+	color: var(--blue-dark);
+}
+
+	.sportix-shopping .btn-outline-primary:hover,
+	.sportix-shopping .btn-outline-secondary:hover {
+		background: #DDF0FF;
+		color: var(--blue-dark);
+	}
+
+.sportix-shopping .payment-choice {
+	padding: 16px;
+	border: 1.5px solid var(--border);
+	border-radius: 20px;
+	background: #F8FCFF;
+	transition: .2s;
+}
+
+	.sportix-shopping .payment-choice:hover {
+		border-color: var(--blue);
+	}
+
+	.sportix-shopping .payment-choice:has(input:checked) {
+		border-color: var(--blue);
+		background: var(--sz-grad-soft);
+		box-shadow: 0 0 0 4px rgba(17, 157, 255, .1);
+	}
+
+.sportix-shopping .nav-pills .nav-link {
+	border-radius: 999px;
+	font-weight: 800;
+	color: var(--muted);
+	background: #F4FAFF;
+}
+
+	.sportix-shopping .nav-pills .nav-link.active {
+		background: var(--sz-grad);
+		color: #fff;
+	}
+
+.cart-alert {
+	border-radius: 18px;
+	font-weight: 700;
+}
+
+@media (min-width: 768px) {
+	.sportix-shopping .cart-summary {
+		position: sticky;
+		top: 104px;
+	}
+}
+
+/* =========================================================
+   7. ĐĂNG NHẬP – ĐĂNG KÝ – QUÊN MẬT KHẨU
+   ========================================================= */
+.auth-page {
+	position: relative;
+	overflow: hidden;
+	background: radial-gradient(circle at 15% 15%, rgba(168, 232, 46, .35), transparent 22%), radial-gradient(circle at 80% 25%, rgba(255, 255, 255, .22), transparent 18%), linear-gradient(135deg, #EAF8FF 0%, #8DD2FF 25%, #2E9CFF 60%, #59C6D1 100%);
+}
+
+	.auth-page::after {
+		content: "";
+		position: absolute;
+		right: -180px;
+		bottom: -190px;
+		width: 520px;
+		height: 520px;
+		border-radius: 50%;
+		background: rgba(168, 232, 46, .16);
+		filter: blur(80px);
+		pointer-events: none;
+	}
+
+.auth-card {
+	position: relative;
+	overflow: hidden;
+	border: 1px solid rgba(255, 255, 255, .85);
+	border-radius: 30px;
+	background: rgba(255, 255, 255, .96);
+	backdrop-filter: blur(18px);
+	box-shadow: 0 28px 80px rgba(15, 23, 42, .18);
+	animation: szCardUp .65s ease both;
+}
+
+	.auth-card::before {
+		content: "";
+		position: absolute;
+		top: -82px;
+		right: -72px;
+		width: 190px;
+		height: 190px;
+		border-radius: 50%;
+		background: linear-gradient(135deg, rgba(17, 157, 255, .18), rgba(168, 232, 46, .45));
+		pointer-events: none;
+		animation: szBlob 5s ease-in-out infinite alternate;
+	}
+
+	.auth-card > * {
+		position: relative;
+		z-index: 1;
+	}
+
+.auth-tag {
+	padding: 6px 13px;
+	border: 1px solid #DCF5A8;
+	border-radius: 999px;
+	background: var(--lime-soft);
+	font-size: .7rem;
+	font-weight: 900;
+	letter-spacing: 2px;
+}
+
+.auth-title {
+	font-family: 'Montserrat', sans-serif;
+	font-weight: 900;
+	letter-spacing: -1px;
+}
+
+.auth-dot {
+	border-width: 1.5px;
+}
+
+.auth-step.is-active .auth-dot {
+	border-color: transparent;
+	background: var(--sz-grad);
+	box-shadow: 0 8px 20px rgba(17, 157, 255, .28);
+}
+
+.auth-label {
+	font-size: .82rem;
+	font-weight: 800;
+	color: #334155;
+}
+
+.auth-input {
+	min-height: 52px;
+	padding: 0 16px;
+	border: 1.5px solid var(--border);
+	border-radius: 16px;
+	background: #F8FCFF;
+}
+
+	.auth-input:focus-within {
+		border-color: var(--blue);
+		background: #fff;
+		box-shadow: 0 0 0 4px rgba(17, 157, 255, .13);
+	}
+
+	.auth-input > i.lead {
+		color: #93A9C3;
+	}
+
+	.auth-input:focus-within > i.lead {
+		color: var(--blue);
+	}
+
+.auth-submit,
+.auth-back {
+	min-height: 54px;
+	border: 0;
+	border-radius: 17px;
+	font-weight: 900;
+	transition: .18s;
+}
+
+.auth-submit {
+	position: relative;
+	overflow: hidden;
+	background: var(--sz-grad);
+	color: #fff;
+	box-shadow: 0 16px 34px rgba(17, 157, 255, .28);
+}
+
+	.auth-submit::before {
+		content: "";
+		position: absolute;
+		top: 0;
+		left: -120%;
+		width: 100%;
+		height: 100%;
+		background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .38), transparent);
+		transition: .65s;
+	}
+
+	.auth-submit:hover:not(:disabled) {
+		transform: translateY(-3px);
+		box-shadow: 0 20px 42px rgba(17, 157, 255, .35);
+	}
+
+		.auth-submit:hover:not(:disabled)::before {
+			left: 120%;
+		}
+
+	.auth-submit:active {
+		transform: scale(.98);
+	}
+
+.auth-back {
+	background: var(--blue-soft);
+	color: var(--blue-dark);
+}
+
+	.auth-back:hover {
+		background: #DDF0FF;
+		transform: translateY(-2px);
+	}
+
+.auth-social button,
+.auth-social .auth-social-btn {
+	min-height: 47px;
+	border: 1.5px solid #E1EDF8;
+	border-radius: 15px;
+	font-weight: 800;
+	transition: .16s;
+}
+
+	.auth-social button:hover,
+	.auth-social .auth-social-btn:hover {
+		border-color: var(--blue);
+		color: var(--blue-dark);
+		transform: translateY(-1px);
+		box-shadow: 0 8px 20px rgba(17, 157, 255, .12);
+	}
+
+.auth-link {
+	color: var(--blue-dark);
+	font-weight: 900;
+}
+
+	.auth-link:hover {
+		color: #75B900;
+	}
+
+/* =========================================================
+   8. TÀI KHOẢN
+   ========================================================= */
+.tk-card {
+	border: 1px solid rgba(217, 234, 248, .95);
+	border-radius: 30px;
+	background: rgba(255, 255, 255, .96);
+	box-shadow: 0 22px 60px rgba(15, 23, 42, .1);
+}
+
+.tk-title {
+	font-weight: 900;
+	letter-spacing: -1px;
+}
+
+.tk-card .form-control,
+.tk-card .form-select {
+	min-height: 50px;
+	border: 1.5px solid var(--border);
+	border-radius: 16px;
+	background: #F8FCFF;
+}
+
+	.tk-card .form-control:focus {
+		border-color: var(--blue);
+		box-shadow: 0 0 0 4px rgba(17, 157, 255, .13);
+	}
+
+.tk-btn {
+	border: 0;
+	border-radius: 17px;
+	background: var(--sz-grad);
+	color: #fff;
+	font-weight: 900;
+	box-shadow: 0 16px 34px rgba(17, 157, 255, .26);
+	transition: .2s;
+}
+
+	.tk-btn:hover {
+		background: var(--sz-grad);
+		color: #fff;
+		transform: translateY(-2px);
+	}
+
+.tk-tabs a {
+	border-radius: 999px;
+	font-weight: 800;
+}
+
+	.tk-tabs a.active,
+	.tk-tabs a:hover {
+		background: var(--sz-grad);
+		color: #fff;
+	}
+
+.tk-addr {
+	border: 1.5px solid var(--border);
+	border-radius: 22px;
+	transition: .2s;
+}
+
+	.tk-addr:hover {
+		box-shadow: var(--sz-shadow);
+		transform: translateY(-3px);
+	}
+
+/* =========================================================
+   9. GIỚI THIỆU – LIÊN HỆ – CHÍNH SÁCH
+   ========================================================= */
+.about-main {
+	padding: 44px 0 76px;
+	background: transparent;
+}
+
+	.about-main :is(.about-hero, .about-story, .timeline-content, .value-card) {
+		border: 1px solid rgba(217, 234, 248, .95);
+		border-radius: 30px;
+		background: rgba(255, 255, 255, .96);
+		box-shadow: 0 22px 60px rgba(15, 23, 42, .09);
+	}
+
+	.about-main :is(h1, h2, h3) {
+		font-family: 'Montserrat', sans-serif;
+		font-weight: 900;
+	}
+
+	.about-main .about-hero {
+		padding: 38px;
+		border-radius: 34px;
+	}
+
+		.about-main .about-hero h1 {
+			letter-spacing: -2px;
+		}
+
+	.about-main .about-tag {
+		padding: 7px 14px;
+		border: 1px solid #DCF5A8;
+		border-radius: 999px;
+		background: var(--lime-soft);
+		letter-spacing: 1.4px;
+	}
+
+	.about-main .about-btn-primary {
+		min-height: 54px;
+		padding: 0 28px;
+		border-radius: 999px;
+		background: var(--sz-grad);
+		font-weight: 800;
+		box-shadow: 0 16px 34px rgba(17, 157, 255, .28);
+		transition: .2s;
+	}
+
+		.about-main .about-btn-primary:hover {
+			filter: none;
+			transform: translateY(-2px);
+		}
+
+	.about-main :is(.about-visual-card, .story-image) img {
+		border-radius: 24px;
+	}
+
+	.about-main .about-floating-card {
+		border-radius: 16px;
+		box-shadow: 0 12px 30px rgba(15, 23, 42, .14);
+	}
+
+	.about-main .value-card {
+		padding: 24px 16px;
+		transition: .22s;
+	}
+
+		.about-main .value-card:hover {
+			transform: translateY(-6px);
+			box-shadow: var(--sz-shadow-hover);
+		}
+
+		.about-main .value-card i {
+			width: 52px;
+			height: 52px;
+			border-radius: 18px;
+			background: var(--sz-grad);
+			color: #fff;
+		}
+
+	.about-main .timeline::before {
+		background: linear-gradient(180deg, var(--blue), var(--lime));
+	}
+
+	.about-main .timeline-item::before {
+		background: var(--sz-grad);
+	}
+
+	.about-main .about-mission {
+		padding: 36px clamp(20px, 4vw, 42px);
+		border-radius: 34px;
+		background: radial-gradient(circle at 85% 20%, rgba(168, 232, 46, .35), transparent 22%), linear-gradient(135deg, var(--blue), var(--blue-dark) 58%, #22B8CF);
+		box-shadow: 0 24px 70px rgba(17, 157, 255, .25);
+	}
+
+		.about-main .about-mission h2 {
+			color: #fff;
+		}
+
+.contact-page {
+	background: transparent;
+}
+
+	.contact-page .contact-hero {
+		border-bottom: 0;
+		background: radial-gradient(circle at 15% 15%, rgba(168, 232, 46, .3), transparent 36%), linear-gradient(135deg, #EAF8FF 0%, #8DD2FF 45%, #2E9CFF 100%);
+	}
+
+		.contact-page .contact-hero h1 {
+			font-family: 'Montserrat', sans-serif;
+			font-weight: 900;
+			letter-spacing: -1px;
+		}
+
+			.contact-page .contact-hero h1 span {
+				color: #fff;
+			}
+
+		.contact-page .contact-hero p {
+			color: #0F3A5F;
+		}
+
+	.contact-page .contact-tag {
+		border-color: #DCF5A8;
+		background: var(--lime-soft);
+		font-weight: 800;
+		letter-spacing: 1.4px;
+	}
+
+	.contact-page .contact-panel {
+		border: 1px solid rgba(217, 234, 248, .95);
+		border-radius: 30px;
+		background: rgba(255, 255, 255, .96);
+		box-shadow: 0 22px 60px rgba(15, 23, 42, .1);
+	}
+
+	.contact-page .contact-icon {
+		width: 46px;
+		height: 46px;
+		border: 0;
+		border-radius: 16px;
+		background: var(--sz-grad);
+		color: #fff;
+	}
+
+	.contact-page .contact-title {
+		font-family: 'Montserrat', sans-serif;
+		font-weight: 900;
+	}
+
+	.contact-page .form-control {
+		min-height: 52px;
+		border: 1.5px solid var(--border);
+		border-radius: 16px;
+		background: #F8FCFF;
+	}
+
+	.contact-page textarea.form-control {
+		min-height: 140px;
+	}
+
+	.contact-page .form-control:focus {
+		border-color: var(--blue);
+		background: #fff;
+		box-shadow: 0 0 0 4px rgba(17, 157, 255, .13);
+	}
+
+	.contact-page .contact-topic span {
+		padding: 8px 15px;
+		border: 1.5px solid var(--border);
+		font-weight: 700;
+		transition: .18s;
+	}
+
+	.contact-page .contact-topic input:checked + span {
+		border-color: transparent;
+		background: var(--sz-grad);
+		color: #fff;
+	}
+
+	.contact-page .contact-submit {
+		min-height: 54px;
+		border-radius: 17px;
+		background: var(--sz-grad);
+		color: #fff;
+		font-weight: 900;
+		box-shadow: 0 16px 34px rgba(17, 157, 255, .28);
+		transition: .2s;
+	}
+
+		.contact-page .contact-submit:hover {
+			filter: none;
+			transform: translateY(-2px);
+		}
+
+	.contact-page .contact-quick-link {
+		border-radius: 999px;
+		font-weight: 700;
+	}
+
+	.contact-page .contact-notice {
+		border-radius: 16px;
+		background: var(--sz-grad-soft);
+	}
+
+.sportix-policy > .container {
+	padding: 36px;
+	border: 1px solid rgba(217, 234, 248, .95);
+	border-radius: 34px;
+	background: rgba(255, 255, 255, .96);
+	box-shadow: 0 22px 60px rgba(15, 23, 42, .1);
+}
+
+.sportix-policy .policy-heading h1 {
+	font-family: 'Montserrat', sans-serif;
+	font-weight: 900;
+	letter-spacing: -1px;
+}
+
+/* =========================================================
+   10. ĐÁNH GIÁ
+   ========================================================= */
+.sportix-reviews .review-summary,
+.sportix-reviews .review-item,
+.sportix-reviews .review-compose {
+	border: 1px solid rgba(217, 234, 248, .95);
+	border-radius: 24px;
+	background: #fff;
+	box-shadow: 0 16px 40px rgba(17, 157, 255, .07);
+}
+
+.sportix-reviews .review-bar-fill {
+	background: linear-gradient(90deg, var(--blue), var(--lime));
+}
+
+.sportix-reviews .review-avatar {
+	background: var(--sz-grad);
+	color: #fff;
+}
+
+/* =========================================================
+   11. POPUP: ĐĂNG XUẤT & KHUYẾN MÃI
+   ========================================================= */
+.sportix-logout .modal-content {
+	border: 0;
+	border-radius: 26px;
+	box-shadow: 0 25px 70px rgba(15, 23, 42, .22);
+}
+
+.sportix-logout-icon {
+	width: 54px;
+	height: 54px;
+	margin-inline: auto;
+	border-radius: 18px;
+	background: var(--sz-grad-soft);
+	color: var(--blue-dark);
+}
+
+.sportix-logout h2 {
+	font-weight: 900;
+}
+
+.sportix-logout-actions .btn {
+	height: 46px;
+	border: 0;
+	border-radius: 15px;
+	font-weight: 900;
+}
+
+.sportix-logout-stay {
+	background: var(--blue-soft);
+	color: var(--blue-dark);
+}
+
+.sportix-logout-confirm {
+	background: var(--sz-grad);
+	color: #fff;
+}
+
+/* =========================================================
+   12. CHUYỂN ĐỘNG – tôn trọng cài đặt thiết bị
+   ========================================================= */
+@media (prefers-reduced-motion: reduce) {
+	.sz-navbar,
+	.auth-card,
+	.auth-card::before,
+	.sportix-catalog .catalog-card {
+		animation: none;
+	}
+}
+
+/* Ảnh thu nhỏ đang chọn không dùng nền gradient của nút tuỳ chọn */
+.sportix-detail .detail-thumb[aria-pressed="true"] {
+	background: #EEF6FF;
+}
+
+/* Icon mạng xã hội ở footer */
+.facebook-icon, .bi-facebook {
+	color: #1877F2;
+}
+
+.tiktok-icon {
+	color: #000;
+	text-shadow: 1px 1px 0 #25F4EE, -1px -1px 0 #FE2C55;
+}
+
+.instagram-icon {
+	background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+	-webkit-background-clip: text;
+	background-clip: text;
+	-webkit-text-fill-color: transparent;
+}
+
+.sz-footer .bi-youtube {
+	color: #FF0000;
+}
+
+.sz-footer .bi-twitter {
+	color: #1DA1F2;
+}
+/* =========================================================
+   13. PHÓNG TO – nới khung, chữ và khoảng đệm như Do_An_Shop
+   ========================================================= */
+
+/* Cỡ chữ nền (Shop dùng 16px + Bootstrap 5.3) */
+html {
+	font-size: 16px;
+}
+
+body.sportix-public {
+	font-size: 1rem;
+	line-height: 1.6;
+}
+
+/* Container rộng như Shop: 1320px trên màn hình lớn */
+@media (min-width: 1400px) {
+	.sportix-public .container,
+	.sportix-public .container-xxl {
+		max-width: 1320px;
+	}
+}
+
+/* Gỡ các giới hạn chiều rộng hẹp của từng trang */
+.sportix-home .container {
+	max-width: 1320px;
+}
+
+.about-main > .container {
+	max-width: 1320px;
+}
+
+.contact-page .container {
+	max-width: 1320px;
+}
+
+.sportix-policy > .container {
+	max-width: 1100px;
+}
+
+.cart-container,
+.checkout-container {
+	max-width: 1320px;
+}
+
+.tk-card.tk-wide,
+.tk-card {
+	max-width: 1100px;
+}
+
+.auth-card {
+	max-width: 760px;
+}
+
+.auth-card-login {
+	max-width: 600px;
+}
+
+/* Thẻ sản phẩm to hơn (Shop: ảnh 220–230px, 4 cột) */
+.sportix-catalog-page {
+	--catalog-product-width: 300px;
+}
+
+.sportix-catalog .catalog-product-grid {
+	grid-template-columns: repeat(auto-fill, minmax(0, min(100%, var(--catalog-product-width))));
+	gap: 24px;
+}
+
+.sportix-catalog .catalog-arrivals-track {
+	gap: 22px;
+}
+
+.sportix-catalog-page .catalog-card-body {
+	flex-basis: 190px;
+	padding: 20px;
+}
+
+.sportix-catalog .catalog-card-body h3 {
+	font-size: 1.05rem;
+}
+
+.sportix-catalog .catalog-card-category {
+	font-size: .88rem;
+}
+
+.sportix-catalog .catalog-card-prices strong {
+	font-size: 1.15rem;
+}
+
+.sportix-catalog .catalog-card-prices del {
+	font-size: .95rem;
+}
+
+.sportix-catalog .catalog-filter .card-body {
+	padding: 26px;
+}
+
+.sportix-catalog .catalog-filter .form-label {
+	font-size: 1rem;
+}
+
+.sportix-home .row.g-3 {
+	--bs-gutter-x: 1.5rem;
+	--bs-gutter-y: 1.5rem;
+}
+
+/* Khoảng cách giữa các khối trang chủ */
+.sportix-home {
+	padding: 56px 0 96px;
+}
+
+	.sportix-home .home-section {
+		padding-top: 88px;
+	}
+
+	.sportix-home .home-benefits {
+		margin-top: 28px;
+		gap: 20px;
+	}
+
+	.sportix-home .home-benefit {
+		padding: 26px;
+	}
+
+		.sportix-home .home-benefit > i {
+			width: 56px;
+			height: 56px;
+			font-size: 1.5rem;
+			border-radius: 18px;
+		}
+
+		.sportix-home .home-benefit span {
+			font-size: .92rem;
+		}
+
+	.sportix-home .home-hero {
+		min-height: 600px;
+		padding: 52px;
+		gap: 44px;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 600px);
+	}
+
+		.sportix-home .home-hero h1 {
+			font-size: clamp(2.8rem, 5.6vw, 5rem);
+		}
+
+	.sportix-home .home-hero-copy > p {
+		max-width: 620px;
+		font-size: 1.15rem;
+	}
+
+	.sportix-home .home-carousel .carousel-item img {
+		height: clamp(320px, 38vw, 500px);
+	}
+
+	.sportix-home .home-button {
+		min-height: 58px;
+		padding: 0 34px;
+		font-size: 1.02rem;
+	}
+
+	.sportix-home .home-category {
+		height: 320px;
+	}
+
+	.sportix-home .home-category-copy h3 {
+		font-size: 1.4rem;
+	}
+
+	.sportix-home .home-training {
+		min-height: 280px;
+		padding: 54px;
+	}
+
+		.sportix-home .home-training p {
+			font-size: 1.08rem;
+		}
+
+	.sportix-home .home-promo {
+		padding: 54px;
+	}
+
+		.sportix-home .home-promo p,
+		.sportix-home .home-about p {
+			font-size: 1.08rem;
+		}
+
+	.sportix-home .home-about {
+		padding: 48px;
+		gap: 40px;
+	}
+
+	.sportix-home .home-stats > div {
+		padding: 28px 16px;
+	}
+
+	.sportix-home .home-stats strong {
+		font-size: 2.2rem;
+	}
+
+	.sportix-home .home-text-link {
+		height: 54px;
+		padding: 0 28px;
+		font-size: 1rem;
+	}
+
+/* Trang sản phẩm */
+.sportix-catalog.container {
+	padding-top: 2.5rem !important;
+	padding-bottom: 4rem !important;
+}
+
+.sportix-catalog .catalog-hero {
+	min-height: 380px;
+	padding: 52px;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 520px);
+}
+
+	.sportix-catalog .catalog-hero h1 {
+		font-size: clamp(2.6rem, 5.6vw, 4.6rem);
+	}
+
+.sportix-catalog .catalog-hero-image {
+	height: 300px;
+}
+
+.sportix-catalog .catalog-hero p {
+	font-size: 1.15rem;
+}
+
+.sportix-catalog .catalog-arrivals-heading h2,
+.sportix-catalog .catalog-toolbar h2 {
+	font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+}
+
+.sportix-catalog .catalog-toolbar {
+	padding: 20px 26px;
+}
+
+/* Chi tiết sản phẩm */
+.sportix-detail {
+	padding-top: 3rem !important;
+	padding-bottom: 5rem !important;
+}
+
+	.sportix-detail .detail-card {
+		padding: 44px;
+		gap: 52px;
+		grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+	}
+
+	.sportix-detail .detail-info h1 {
+		font-size: clamp(2.3rem, 4.6vw, 3.6rem);
+	}
+
+	.sportix-detail .detail-price {
+		font-size: 2.4rem;
+	}
+
+	.sportix-detail .detail-thumb {
+		width: 92px;
+		height: 92px;
+	}
+
+	.sportix-detail .detail-option {
+		min-height: 48px;
+		padding: 10px 18px;
+		font-size: 1rem;
+	}
+
+	.sportix-detail .detail-info .btn {
+		min-height: 58px;
+		font-size: 1.05rem;
+	}
+
+	.sportix-detail .detail-description {
+		padding: 36px;
+		font-size: 1.05rem;
+	}
+
+/* Giỏ hàng – thanh toán */
+.cart-container,
+.checkout-container {
+	margin: 56px auto 80px;
+	padding: 0 24px;
+}
+
+.sportix-shopping .cart-title,
+.sportix-shopping .checkout-title {
+	font-size: clamp(2.2rem, 4vw, 3rem);
+	margin-bottom: 36px;
+}
+
+.sportix-shopping .cart-table th,
+.sportix-shopping .table thead th {
+	padding: 20px 18px;
+	font-size: .88rem;
+}
+
+.sportix-shopping .cart-table td,
+.sportix-shopping .table td {
+	padding: 26px 18px;
+	font-size: 1rem;
+}
+
+.sportix-shopping .cart-product img {
+	width: 120px;
+	height: 120px;
+}
+
+.sportix-shopping .cart-product-name {
+	font-size: 1.1rem;
+}
+
+.sportix-shopping .cart-total,
+.sportix-shopping .checkout-total {
+	font-size: 2rem;
+}
+
+.sportix-shopping .checkout-card {
+	padding: 36px;
+}
+
+	.sportix-shopping .checkout-card h3 {
+		font-size: 1.4rem;
+	}
+
+.sportix-shopping .cart-summary {
+	padding: 36px;
+}
+
+.sportix-shopping .checkout-product img {
+	width: 90px;
+	height: 90px;
+}
+
+/* Đăng nhập – đăng ký */
+.auth-page {
+	padding: clamp(40px, 7vw, 96px) 16px;
+}
+
+.auth-card {
+	padding: clamp(28px, 5vw, 56px);
+}
+
+.auth-title {
+	font-size: clamp(2.2rem, 4.5vw, 3rem);
+}
+
+.auth-sub {
+	font-size: 1.05rem;
+}
+
+.auth-input {
+	min-height: 58px;
+	font-size: 1.02rem;
+}
+
+.auth-label {
+	font-size: .92rem;
+}
+
+.auth-submit,
+.auth-back {
+	min-height: 60px;
+	font-size: 1.05rem;
+}
+
+/* Tài khoản */
+.tk-page {
+	padding-top: 56px;
+	padding-bottom: 80px;
+}
+
+.tk-card {
+	padding: 44px;
+}
+
+.tk-title {
+	font-size: 2.4rem;
+}
+
+/* Giới thiệu – liên hệ – chính sách */
+.about-main {
+	padding: 64px 0 96px;
+}
+
+	.about-main > .container {
+		gap: 56px;
+	}
+
+	.about-main .about-hero,
+	.about-main .about-story {
+		padding: 52px;
+		gap: 48px;
+	}
+
+		.about-main .about-hero h1 {
+			font-size: clamp(2.6rem, 5.4vw, 4.6rem);
+		}
+
+	.about-main p {
+		font-size: 1.1rem;
+		line-height: 1.8;
+	}
+
+	.about-main h2 {
+		font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+	}
+
+	.about-main .about-visual-card img {
+		max-height: 420px;
+	}
+
+	.about-main .story-image img {
+		max-height: 280px;
+		aspect-ratio: 4 / 3;
+	}
+
+	.about-main .values-grid {
+		gap: 22px;
+	}
+
+	.about-main .value-card {
+		padding: 34px 22px;
+	}
+
+		.about-main .value-card h3 {
+			font-size: 1.2rem;
+		}
+
+	.about-main .timeline-content {
+		padding: 22px 26px;
+	}
+
+.contact-page .contact-hero {
+	padding: 72px 0 80px;
+}
+
+	.contact-page .contact-hero h1 {
+		font-size: clamp(2.4rem, 5vw, 3.8rem);
+	}
+
+	.contact-page .contact-hero p {
+		font-size: 1.1rem;
+		max-width: 640px;
+	}
+
+.contact-page .contact-content {
+	padding: 56px 0 88px;
+}
+
+.contact-page .contact-info {
+	padding: 30px;
+}
+
+.contact-page .contact-form-panel,
+.contact-page .contact-faq {
+	padding: 40px;
+}
+
+.contact-page .contact-info h2 {
+	font-size: 1.1rem;
+}
+
+.contact-page .contact-info p,
+.contact-page .contact-hours {
+	font-size: .98rem;
+}
+
+.contact-page .contact-title {
+	font-size: clamp(1.6rem, 3vw, 2.2rem);
+}
+
+.contact-page .contact-map iframe {
+	height: 300px;
+}
+
+.sportix-policy {
+	padding: 56px 0 88px;
+}
+
+	.sportix-policy > .container {
+		padding: 52px;
+	}
+
+	.sportix-policy .policy-heading h1 {
+		font-size: clamp(2.2rem, 4.5vw, 3.2rem);
+	}
+
+	.sportix-policy .policy-content p,
+	.sportix-policy .policy-content li {
+		font-size: 1.08rem;
+		line-height: 1.85;
+	}
+
+	.sportix-policy .policy-content h2 {
+		font-size: 1.6rem;
+	}
+
+/* Navbar & footer to hơn */
+.sz-navbar,
+.sz-navbar .container {
+	min-height: 92px;
+}
+
+.sz-logo-box {
+	width: 230px;
+	height: 84px;
+}
+
+.sz-logo {
+	height: 164px;
+}
+
+.sz-navbar .sz-nav-link {
+	font-size: 1rem;
+	padding: 11px 20px;
+}
+
+.sz-navbar .sz-nav-btn {
+	font-size: 1rem;
+	padding: 13px 34px;
+}
+
+.sz-footer {
+	padding-top: 72px;
+}
+
+.sz-footer-brand {
+	font-size: 2.4rem;
+}
+
+.sz-footer-slogan,
+.sz-footer-links a,
+.sz-footer-contact li {
+	font-size: 1rem;
+}
+
+.sz-footer-title {
+	font-size: 1rem;
+}
+
+.sz-footer-bottom {
+	margin-top: 64px;
+}
+
+/* Màn hình nhỏ: thu lại để không bị tràn */
+@media (max-width: 991.98px) {
+	.sportix-home .home-hero,
+	.sportix-catalog .catalog-hero {
+		padding: 32px;
+		min-height: 0;
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.sportix-home .home-category {
+		height: 260px;
+	}
+
+	.sportix-detail .detail-card {
+		padding: 28px;
+		gap: 28px;
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.about-main .about-hero,
+	.about-main .about-story {
+		padding: 32px;
+	}
+
+	.sportix-catalog-page {
+		--catalog-product-width: 240px;
+	}
+}
+
+@media (max-width: 767.98px) {
+	.sz-navbar,
+	.sz-navbar .container {
+		min-height: 72px;
+	}
+
+	.sz-logo-box {
+		width: 190px;
+		height: 68px;
+	}
+
+	.sz-logo {
+		height: 130px;
+	}
+
+	.sportix-home {
+		padding-top: 28px;
+	}
+
+		.sportix-home .home-section {
+			padding-top: 56px;
+		}
+
+		.sportix-home .home-hero {
+			padding: 24px;
+		}
+
+		.sportix-home .home-training,
+		.sportix-home .home-promo,
+		.sportix-home .home-about {
+			padding: 28px;
+		}
+
+	.sportix-shopping .checkout-card,
+	.sportix-shopping .cart-summary,
+	.tk-card,
+	.contact-page .contact-form-panel,
+	.contact-page .contact-faq,
+	.sportix-policy > .container {
+		padding: 24px;
+	}
+
+	.sportix-shopping .cart-product img {
+		width: 80px;
+		height: 80px;
+	}
+}
+
+@media (max-width: 575.98px) {
+	.sportix-catalog-page {
+		--catalog-product-width: calc((100vw - 48px) / 2);
+	}
+
+	.sportix-home .home-category {
+		height: 220px;
+	}
+
+	.sportix-catalog-page .catalog-card-body {
+		flex-basis: 170px;
+		padding: 14px;
+	}
+}
+/* Nền mờ phía sau popup, giống sale-modal-bg của Shop */
+.modal-backdrop,
+.modal-backdrop.show {
+	--bs-backdrop-bg: rgba(15, 23, 42, .42);
+	--bs-backdrop-opacity: 1;
+	background-color: rgba(15, 23, 42, .42);
+	opacity: 1;
+	-webkit-backdrop-filter: blur(7px);
+	backdrop-filter: blur(7px);
+}
+
+	.modal-backdrop.fade {
+		opacity: 0;
+	}
+
+		.modal-backdrop.fade.show {
+			opacity: 1;
+		}
+/* Nút Đặt lại trong bộ lọc */
+.sportix-catalog .catalog-reset {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 7px 14px;
+	border: 0;
+	border-radius: 999px;
+	background: #FFF5F5;
+	color: #EF4444;
+	font-size: .86rem;
+	font-weight: 700;
+	cursor: pointer;
+	transition: .18s;
+}
+
+	.sportix-catalog .catalog-reset:hover {
+		background: #FFE8E8;
+		transform: translateY(-1px);
+	}
+
+	.sportix-catalog .catalog-reset:focus-visible {
+		outline: 2px solid var(--blue-dark);
+		outline-offset: 3px;
+	}

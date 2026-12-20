@@ -73,6 +73,10 @@
                 string lopNhan = nhan == "Hàng mới" ? "catalog-badge-new"
                     : nhan == "Giảm giá" ? "catalog-badge-sale" : "";
 
+                // Nhãn ngắn gọn như Do_An_Shop: "Mới" / "Sale"
+                string nhanNgan = nhan == "Hàng mới" ? "Mới"
+                    : nhan == "Giảm giá" ? "Sale" : nhan;
+
                 <a class="catalog-card"
                    href="@Url.Action("ChiTiet", "SanPham", new { area = "", id = sanPham.MaSanPham })">
                     <div class="catalog-card-media">
@@ -85,10 +89,19 @@
                             <span class="catalog-card-placeholder">Chưa có ảnh</span>
                         }
 
-                        @if (!string.IsNullOrEmpty(nhan))
+                        @if (!string.IsNullOrEmpty(nhanNgan))
                         {
-                            <span class="catalog-badge @lopNhan">@nhan</span>
+                            <span class="catalog-badge @lopNhan">@nhanNgan</span>
                         }
+
+                        @if (sanPham.PhanTramGiam > 0)
+                        {
+                            <span class="catalog-discount">-@sanPham.PhanTramGiam%</span>
+                        }
+
+                        <span class="catalog-quick" aria-hidden="true">
+                            <i class="bi bi-bag-plus"></i> Chọn nhanh
+                        </span>
                     </div>
 
                     <div class="catalog-card-body">
@@ -96,9 +109,9 @@
                             @(sanPham.LoaiHang == null ? "Sản phẩm thể thao" : sanPham.LoaiHang.TenLoaiHang)
                         </p>
 
-                        <h3>@sanPham.TenSanPham</h3>
-
                         @DiemSaoThe.Tao(diemSao, sanPham.MaSanPham)
+
+                        <h3>@sanPham.TenSanPham</h3>
 
                         <div class="catalog-card-prices">
                             <strong>Từ @giaBan.ToString("N0", vi) đ</strong>
@@ -106,8 +119,13 @@
                             @if (sanPham.PhanTramGiam > 0)
                             {
                                 <del>@giaGoc.ToString("N0", vi) đ</del>
+                                <span class="catalog-save">-@sanPham.PhanTramGiam%</span>
                             }
                         </div>
+
+                        <span class="catalog-choose">
+                            <i class="bi bi-bag-plus" aria-hidden="true"></i> Chọn size / màu
+                        </span>
                     </div>
                 </a>
             }
