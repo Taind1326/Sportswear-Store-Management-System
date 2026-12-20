@@ -1,0 +1,179 @@
+﻿@model Do_an.Models.SanPham
+@using System
+@using System.Globalization
+@using Do_an.Services
+@using Do_an.ViewModels
+
+@{
+    int maSanPham = Model.MaSanPham;
+    var vi = CultureInfo.GetCultureInfo("vi-VN");
+
+    TomTatDanhGia tomTat = DanhGiaService.LayTomTat(maSanPham);
+    TrangDanhGia trangDau = DanhGiaService.LayTrang(maSanPham, 1);
+
+    string trungBinhCss = tomTat.TrungBinh.ToString(
+        "0.0", CultureInfo.InvariantCulture);
+
+    string trungBinhHienThi = tomTat.TrungBinh.ToString("0.0", vi);
+
+    bool laKhachHang = false;
+    bool laAdmin = false;
+
+    if (XacThucService.LayMaTaiKhoanHienTai().HasValue)
+    {
+        using (var db = new Do_an.Models.SPORTIXEntities())
+        {
+            var taiKhoan = XacThucService.LayTaiKhoanHienTai(db);
+
+            if (taiKhoan != null)
+            {
+                laKhachHang = taiKhoan.VaiTro == XacThucService.VaiTroUser;
+                laAdmin = taiKhoan.VaiTro == XacThucService.VaiTroAdmin;
+            }
+        }
+    }
+
+    bool coTheDanhGia = false;
+    Do_an.Models.DanhGia cuaToi = null;
+
+    if (laKhachHang)
+    {
+        int? maTaiKhoan = XacThucService.LayMaTaiKhoanHienTai();
+
+        if (maTaiKhoan.HasValue)
+        {
+            var trangThai = DanhGiaService.LayTrangThaiCuaToi(
+                maTaiKhoan.Value, maSanPham);
+
+            coTheDanhGia = trangThai.DaMuaVaNhanHang;
+            cuaToi = trangThai.DanhGia;
+        }
+    }
+
+    string veTrangNay = Url.Action(
+        "ChiTiet", "SanPham", new { area = "", id = maSanPham }) + "#danh-gia";
+
+    var formDanhGia = new FormDanhGiaViewModel
+    {
+        MaSanPham = maSanPham,
+        SoSao = cuaToi == null ? 0 : cuaToi.SoSao,
+        NoiDung = cuaToi == null ? null : cuaToi.NoiDung,
+        ReturnUrl = veTrangNay,
+        TenNut = cuaToi == null ? "Gửi đánh giá" : "Cập nhật đánh giá"
+    };
+}
+
+<section id="danh-gia"
+         class="sportix-reviews mt-4"
+         aria-labelledby="tieuDeDanhGia"
+         data-reveal="">
+
+    <h2 id="tieuDeDanhGia" class="h5 fw-bold mb-3">
+        Đánh giá sản phẩm
+    </h2>
+
+    @if (TempData["DanhGiaThanhCong"] != null)
+    {
+        <div class="alert alert-success" role="status">
+            @TempData["DanhGiaThanhCong"]
+        </div>
+    }
+
+    @if (TempData["DanhGiaLoi"] != null)
+    {
+        <div class="alert alert-danger" role="alert">
+            @TempData["DanhGiaLoi"]
+        </div>
+    }
+
+    @if (tomTat.Tong > 0)
+    {
+        <div class="review-summary">
+
+            <div class="review-summary-score">
+                <div class="review-score-number">@trungBinhHienThi</div>
+
+                <span class="review-stars review-stars-lg"
+                      style="--rating:@trungBinhCss"
+                      role="img"
+                      aria-label="@trungBinhHienThi trên 5 sao">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+
+                <div class="review-score-count">
+                    @tomTat.Tong đánh giá
+                </div>
+            </div>
+
+            <div class="review-summary-bars">
+                @for (int sao = 5; sao >= 1; sao--)
+                {
+                    int soLuong = tomTat.SoLuongTheoSao[sao];
+                    int phanTram = (int)Math.Round(soLuong * 100.0 / tomTat.Tong);
+
+                    <div class="review-bar">
+                        <span class="review-bar-label">@sao &#9733;</span>
+
+                        <div class="review-bar-track">
+                            <div class="review-bar-fill"
+                                 style="width:@(phanTram)%"></div>
+                        </div>
+
+                        <span class="review-bar-count">@soLuong</span>
+                    </div>
+                }
+            </div>
+
+        </div>
+    }
+
+    @if (coTheDanhGia)
+    {
+        <div class="review-compose">
+
+            @if (cuaToi == null)
+            {
+                <h3 class="h6 fw-bold">Viết đánh giá của bạn</h3>
+
+                <p class="text-secondary small">
+                    Bạn đã nhận sản phẩm này. Hãy chia sẻ cảm nhận để giúp
+                    những khách hàng sau.
+                </p>
+
+                @Html.Partial("~/Views/DanhGia/_FormDanhGia.cshtml", formDanhGia)
+            }
+            else
+            {
+                <details class="review-edit">
+                    <summary>
+                        Bạn đã đánh giá sản phẩm này &ndash; sửa đánh giá
+                    </summary>
+
+                    <div class="mt-3">
+                        @Html.Partial("~/Views/DanhGia/_FormDanhGia.cshtml", formDanhGia)
+                    </div>
+                </details>
+            }
+
+        </div>
+    }
+    else if (!laAdmin)
+    {
+        <p class="review-note">
+            <i class="bi bi-info-circle" aria-hidden="true"></i>
+            Chỉ khách hàng đã nhận sản phẩm này mới có thể đánh giá.
+        </p>
+    }
+
+    <div id="danhSachDanhGia" class="review-list">
+        @if (trangDau.Items.Count == 0)
+        {
+            <p class="text-secondary mb-0">
+                Chưa có đánh giá nào cho sản phẩm này.
+            </p>
+        }
+        else
+        {
+            @Html.Partial("~/Views/DanhGia/_DanhSachDanhGia.cshtml", trangDau)
+        }
+    </div>
+
+</section>

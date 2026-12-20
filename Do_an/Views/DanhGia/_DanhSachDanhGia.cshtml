@@ -1,0 +1,54 @@
+﻿@model Do_an.Services.TrangDanhGia
+
+@foreach (var dg in Model.Items)
+{
+    <article class="review-item">
+
+        <div class="review-avatar" aria-hidden="true">@dg.ChuCaiDau</div>
+
+        <div class="review-body">
+
+            <div class="review-head">
+                <strong>@dg.TenHienThi</strong>
+
+                <span class="review-verified">
+                    <i class="bi bi-patch-check-fill" aria-hidden="true"></i>
+                    Đã mua hàng
+                </span>
+            </div>
+
+            <div class="review-meta">
+                <span class="review-stars"
+                      style="--rating:@dg.SoSao"
+                      role="img"
+                      aria-label="@dg.SoSao trên 5 sao">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+
+                <time>@dg.NgayTao.ToString("dd/MM/yyyy")</time>
+
+                @if (dg.DaChinhSua)
+                {
+                    <span>(đã chỉnh sửa)</span>
+                }
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(dg.NoiDung))
+            {
+                <p class="review-text">@dg.NoiDung</p>
+            }
+
+        </div>
+    </article>
+}
+
+@if (Model.Trang < Model.TongTrang)
+{
+    <div class="review-more">
+        <button type="button"
+                class="btn btn-outline-primary"
+                data-review-more
+                data-trang="@(Model.Trang + 1)"
+                data-url="@Url.Action("DanhSach", "DanhGia", new { area = "", id = Model.MaSanPham })">
+            Xem thêm đánh giá
+        </button>
+    </div>
+}

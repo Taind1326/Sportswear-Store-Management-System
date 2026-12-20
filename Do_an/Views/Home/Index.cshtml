@@ -292,104 +292,113 @@
             }
             else
             {
-                <div class="row g-3">
-                    @foreach (var sanPham in Model.SanPhamNoiBat)
-                    {
-                        var anh = sanPham.HinhAnhSanPhams
-                            .Where(x =>
-                                !string.IsNullOrWhiteSpace(x.DuongDanAnh))
-                            .OrderByDescending(x => x.AnhDaiDien)
-                            .ThenBy(x => x.ThuTu)
-                            .ThenBy(x => x.MaHinhAnh)
-                            .FirstOrDefault();
+                var diemSao = DanhGiaService.LayTomTatNhieu(
+                    Model.SanPhamNoiBat.Select(x => x.MaSanPham));
 
-                        var giaGoc = sanPham.BienTheSanPhams
-                            .Where(x => x.DangBan)
-                            .Select(x => (decimal?)x.GiaBan)
-                            .Min();
+        <div class="row g-3">
+            @foreach (var sanPham in Model.SanPhamNoiBat)
+            {
+                var anh = sanPham.HinhAnhSanPhams
+.Where(x =>
+!string.IsNullOrWhiteSpace(x.DuongDanAnh))
+.OrderByDescending(x => x.AnhDaiDien)
+.ThenBy(x => x.ThuTu)
+.ThenBy(x => x.MaHinhAnh)
+.FirstOrDefault();
 
-                        var nhan = QuyTacSanPham.Nhan(
-                            sanPham.PhanTramGiam,
-                            sanPham.NgayTao,
-                            thoiDiem);
+                var giaGoc = sanPham.BienTheSanPhams
+                    .Where(x => x.DangBan)
+                    .Select(x => (decimal?)x.GiaBan)
+                    .Min();
 
-                        string lopNhan = "";
+                var nhan = QuyTacSanPham.Nhan(
+                    sanPham.PhanTramGiam,
+                    sanPham.NgayTao,
+                    thoiDiem);
 
-                        if (nhan == "Hàng mới")
-                        {
-                            lopNhan = "catalog-badge-new";
-                        }
-                        else if (nhan == "Giảm giá")
-                        {
-                            lopNhan = "catalog-badge-sale";
-                        }
+                string lopNhan = "";
 
-                        <div class="col-6 col-lg-3" data-reveal>
-                            <a class="catalog-card"
-                               href="@Url.Action("ChiTiet", "SanPham", new
-                               {
-                                   area = "",
-                                   id = sanPham.MaSanPham
-                               })">
-                                <div class="catalog-card-media">
-                                    @if (anh != null)
-                                    {
-                                        <img src="@Url.Content(anh.DuongDanAnh)"
-                                             alt=""
-                                             loading="lazy" />
-                                    }
-                                    else
-                                    {
-                                        <span class="catalog-card-placeholder">
-                                            Chưa có ảnh
-                                        </span>
-                                    }
+                if (nhan == "Hàng mới")
+                {
+                    lopNhan = "catalog-badge-new";
+                }
+                else if (nhan == "Giảm giá")
+                {
+                    lopNhan = "catalog-badge-sale";
+                }
 
-                                    @if (!string.IsNullOrEmpty(nhan))
-                                    {
-                                        <span class="catalog-badge @lopNhan">
-                                            @nhan
-                                        </span>
-                                    }
-                                </div>
+                // Nhãn ngắn gọn như Do_An_Shop: "Mới" / "Sale"
+                string nhanNgan = nhan == "Hàng mới" ? "Mới"
+                    : nhan == "Giảm giá" ? "Sale" : nhan;
 
-                                <div class="catalog-card-body">
-                                    <p class="catalog-card-category">
-                                        @(sanPham.LoaiHang == null
+                <div class="col-6 col-lg-3" data-reveal>
+                    <a class="catalog-card"
+                       href="@Url.Action("ChiTiet", "SanPham", new { area = "", id = sanPham.MaSanPham })">
+                        <div class="catalog-card-media">
+                            @if (anh != null)
+                            {
+                                <img src="@Url.Content(anh.DuongDanAnh)" alt="" loading="lazy" />
+                            }
+                            else
+                            {
+                                <span class="catalog-card-placeholder">Chưa có ảnh</span>
+                            }
+
+                            @if (!string.IsNullOrEmpty(nhanNgan))
+                            {
+                                <span class="catalog-badge @lopNhan">@nhanNgan</span>
+                            }
+
+                            @if (sanPham.PhanTramGiam > 0)
+                            {
+                                <span class="catalog-discount">-@sanPham.PhanTramGiam%</span>
+                            }
+
+                            <span class="catalog-quick" aria-hidden="true">
+                                <i class="bi bi-bag-plus"></i> Chọn nhanh
+                            </span>
+                        </div>
+
+                        <div class="catalog-card-body">
+                            <p class="catalog-card-category">
+                                @(sanPham.LoaiHang == null
                                             ? "Sản phẩm thể thao"
                                             : sanPham.LoaiHang.TenLoaiHang)
-                                    </p>
+                            </p>
 
-                                    <h3>@sanPham.TenSanPham</h3>
+                            @DiemSaoThe.Tao(diemSao, sanPham.MaSanPham)
 
-                                    <div class="catalog-card-prices">
-                                        @if (giaGoc.HasValue)
-                                        {
-                                            var giaSale = QuyTacSanPham.GiaSauGiam(
-                                                giaGoc.Value,
-                                                sanPham.PhanTramGiam);
+                            <h3>@sanPham.TenSanPham</h3>
 
-                                            <strong>
-                                                Từ @giaSale.ToString("N0", vi) đ
-                                            </strong>
+                            <div class="catalog-card-prices">
+                                @if (giaGoc.HasValue)
+                                {
+                                    var giaSale = QuyTacSanPham.GiaSauGiam(
+                                        giaGoc.Value,
+                                        sanPham.PhanTramGiam);
 
-                                            if (sanPham.PhanTramGiam > 0)
-                                            {
-                                                <del>
-                                                    @giaGoc.Value.ToString("N0", vi) đ
-                                                </del>
-                                            }
-                                        }
-                                        else
-                                        {
-                                            <strong>Xem chi tiết</strong>
-                                        }
-                                    </div>
-                                </div>
-                            </a>
+                                    <strong>Từ @giaSale.ToString("N0", vi) đ</strong>
+
+                                    if (sanPham.PhanTramGiam > 0)
+                                    {
+                                        <del>@giaGoc.Value.ToString("N0", vi) đ</del>
+                                        <span class="catalog-save">-@sanPham.PhanTramGiam%</span>
+                                    }
+                                }
+                                else
+                                {
+                                    <strong>Xem chi tiết</strong>
+                                }
+                            </div>
+
+                            <span class="catalog-choose">
+                                <i class="bi bi-bag-plus" aria-hidden="true"></i> Chọn size / màu
+                            </span>
                         </div>
-                    }
+                    </a>
                 </div>
+            }
+        </div>
             }
         </section>
 

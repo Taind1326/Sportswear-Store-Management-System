@@ -1,0 +1,102 @@
+﻿@model Do_an.ViewModels.GioHangViewModel
+
+@if (Model == null || Model.DongHang == null || !Model.DongHang.Any())
+{
+    <div class="mc-empty">
+        <span class="mc-empty-icon"><i class="bi bi-bag" aria-hidden="true"></i></span>
+        <h3>Giỏ hàng đang trống</h3>
+        <p>Hãy chọn những sản phẩm yêu thích để thêm vào giỏ hàng.</p>
+        <button type="button" class="mc-btn mc-btn-primary" data-bs-dismiss="offcanvas">
+            Tiếp tục mua sắm
+        </button>
+    </div>
+}
+else
+{
+    bool coSanPhamLoi = Model.DongHang.Any(x => !x.ConTheMua);
+
+    <div class="mc-wrap">
+        <ul class="mc-list">
+            @foreach (var item in Model.DongHang)
+            {
+                <li class="mc-item">
+                    @if (!string.IsNullOrEmpty(item.DuongDanAnh))
+                    {
+                        <img class="mc-thumb" src="@Url.Content(item.DuongDanAnh)" alt="@item.TenSanPham" />
+                    }
+                    else
+                    {
+                        <span class="mc-thumb mc-thumb-empty"><i class="bi bi-image" aria-hidden="true"></i></span>
+                    }
+
+                    <div class="mc-info">
+                        <div class="mc-name">@item.TenSanPham</div>
+                        <div class="mc-variant">Màu: @item.MauSac · Size: @item.KichThuoc</div>
+
+                        <div class="mc-price">
+                            @item.DonGia.ToString("N0") đ
+                            @if (item.PhanTramGiam > 0)
+                            {
+                                <s>@item.GiaGoc.ToString("N0") đ</s>
+                            }
+                        </div>
+
+                        @if (!item.ConTheMua)
+                        {
+                            <div class="mc-warn">Sản phẩm không đủ điều kiện mua.</div>
+                        }
+
+                        <div class="mc-row">
+                            <div class="mc-qty" role="group" aria-label="Số lượng">
+                                <button type="button" data-mc="giam"
+                                        data-id="@item.MaChiTietGioHang" data-qty="@item.SoLuong"
+                                        aria-label="Giảm số lượng"
+                                        @(item.SoLuong <= 1 ? "disabled" : null)>
+                                    <i class="bi bi-dash" aria-hidden="true"></i>
+                                </button>
+                                <span>@item.SoLuong</span>
+                                <button type="button" data-mc="tang"
+                                        data-id="@item.MaChiTietGioHang" data-qty="@item.SoLuong"
+                                        aria-label="Tăng số lượng"
+                                        @(item.SoLuong >= item.SoLuongTon ? "disabled" : null)>
+                                    <i class="bi bi-plus" aria-hidden="true"></i>
+                                </button>
+                            </div>
+
+                            <strong class="mc-line">@item.ThanhTien.ToString("N0") đ</strong>
+
+                            <button type="button" class="mc-remove" data-mc="xoa"
+                                    data-id="@item.MaChiTietGioHang" aria-label="Xóa sản phẩm">
+                                <i class="bi bi-trash3" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </div>
+                </li>
+            }
+        </ul>
+
+        <div class="mc-footer">
+            <div class="mc-sum">
+                <span>Tổng số lượng</span>
+                <strong>@Model.TongSoLuong sản phẩm</strong>
+            </div>
+            <div class="mc-sum mc-total">
+                <span>Tạm tính</span>
+                <strong>@Model.TienHang.ToString("N0") đ</strong>
+            </div>
+            <p class="mc-note">Phí vận chuyển và mã giảm giá sẽ được tính ở bước đặt hàng.</p>
+
+            @if (coSanPhamLoi)
+            {
+                <p class="mc-warn mc-warn-box">Có sản phẩm không đủ điều kiện mua. Vui lòng kiểm tra trong chi tiết giỏ hàng.</p>
+            }
+
+            <a href="@Url.Action("Index", "GioHang", new { area = "" })" class="mc-btn mc-btn-primary">
+                Xem chi tiết giỏ hàng <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </a>
+            <button type="button" class="mc-btn mc-btn-soft" data-bs-dismiss="offcanvas">
+                Tiếp tục mua sắm
+            </button>
+        </div>
+    </div>
+}

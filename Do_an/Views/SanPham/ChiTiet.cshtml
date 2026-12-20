@@ -66,6 +66,8 @@
     <link href="@Url.Content("~/Content/san-pham.css")" rel="stylesheet" />
     <link href="@Url.Content("~/Content/chi-tiet-san-pham.css")"
           rel="stylesheet" />
+    <link href="@Url.Content("~/Content/danh-gia.css")"
+          rel="stylesheet" />
 }
 
 <div id="chiTietSanPham"
@@ -323,10 +325,11 @@
             <p>@Model.MoTa</p>
         </section>
     }
+    @Html.Partial("_DanhGiaSanPham", Model)
     @Html.Partial("_SanPhamLienQuan", Model)
 </div>
 
 @section Scripts {
-
+    <script src="@Url.Content("~/Scripts/danh-gia.js")"></script>
     <script src="@Url.Content("~/Scripts/chi-tiet-san-pham.js")"></script>
 }

@@ -1,37 +1,60 @@
-﻿@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+﻿@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@600;700;800;900&display=swap');
 
+/* ===== Biến màu (lấy từ Do_An_Shop) ===== */
 body.sportix-admin {
-    --admin-blue: #006fe6;
-    --admin-cyan: #119dff;
-    --admin-lime: #a8e82e;
-    --admin-text: #0b284e;
-    --admin-muted: #60758e;
-    --admin-border: #d9e8f5;
+    --blue: #119DFF;
+    --blue-dark: #006FE6;
+    --blue-soft: #EAF6FF;
+    --lime: #A8E82E;
+    --lime-soft: #F3FFE4;
+    --text: #0F172A;
+    --muted: #64748B;
+    --border: #D9EAF8;
+    --danger: #E03131;
+    --success: #2F9E44;
+    /* giữ tên biến cũ để các file khác vẫn chạy */
+    --admin-blue: var(--blue-dark);
+    --admin-cyan: var(--blue);
+    --admin-lime: var(--lime);
+    --admin-text: var(--text);
+    --admin-muted: var(--muted);
+    --admin-border: var(--border);
     margin: 0;
     padding: 0;
-    background: #edf7ff;
-    color: var(--admin-text);
+    background: #F5FAFF;
+    color: var(--text);
     font-family: "Inter", "Segoe UI", sans-serif;
     font-size: 14px;
 }
 
-.sportix-admin .admin-shell {
-    display: grid;
-    grid-template-columns: 250px minmax(0, 1fr);
-    min-height: 100vh;
+.sportix-admin [hidden] {
+    display: none !important;
 }
 
+/* ===== Khung tổng ===== */
+.sportix-admin .admin-shell {
+    display: grid;
+    grid-template-columns: 268px minmax(0, 1fr);
+    min-height: 100vh;
+    background: radial-gradient(circle at 8% 8%, rgba(168,232,46,.14), transparent 24%), radial-gradient(circle at 92% 18%, rgba(17,157,255,.14), transparent 24%), linear-gradient(180deg, #F7FBFF 0%, #EEF8FF 100%);
+}
+
+/* ===== Sidebar ===== */
 .sportix-admin .admin-sidebar {
     position: sticky;
     top: 0;
+    align-self: start;
     display: flex;
     flex-direction: column;
-    align-self: start;
     height: 100vh;
-    padding: 22px 14px;
+    padding: 24px 18px;
     overflow-y: auto;
-    background: linear-gradient(160deg, #021627, #042d4b);
+    background: radial-gradient(circle at top left, rgba(168,232,46,.16), transparent 30%), linear-gradient(180deg, #071D36, #0B1B32 58%, #082B48);
     color: #fff;
+    box-shadow: 18px 0 45px rgba(15,23,42,.16);
+    z-index: 90;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,.2) transparent;
 }
 
 .sportix-admin .admin-brand {
@@ -39,8 +62,8 @@ body.sportix-admin {
     display: block;
     width: 210px;
     max-width: 100%;
-    height: 125px;
-    margin: 0 auto;
+    height: 110px;
+    margin: 0 auto 6px;
     overflow: hidden;
 }
 
@@ -48,7 +71,7 @@ body.sportix-admin {
         position: absolute;
         top: 50%;
         left: 50%;
-        width: 440px;
+        width: 420px;
         max-width: none;
         height: auto;
         transform: translate(-50%, -50%);
@@ -56,12 +79,12 @@ body.sportix-admin {
     }
 
 .sportix-admin .admin-caption {
-    margin: 8px 0 30px;
-    color: #c1d9ed;
+    margin: 4px 0 18px;
+    color: #7DD3FC;
     text-align: center;
     font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 1.8px;
+    font-weight: 800;
+    letter-spacing: 2px;
 }
 
 .sportix-admin .admin-menu {
@@ -77,48 +100,55 @@ body.sportix-admin {
     gap: 13px;
     width: 100%;
     min-height: 48px;
-    padding: 12px 15px;
-    border: 1px solid transparent;
-    border-radius: 8px;
+    padding: 0 15px;
+    border: 0;
+    border-radius: 17px;
     background: transparent;
-    color: #e3edf7;
+    color: #B8C7D9;
     font: inherit;
-    font-weight: 500;
+    font-weight: 700;
     text-align: left;
     text-decoration: none;
+    cursor: pointer;
+    transition: .2s;
 }
 
     .sportix-admin .admin-menu-item > i,
     .sportix-admin .admin-menu-group summary span > i {
         width: 22px;
         flex-shrink: 0;
-        font-size: 20px;
+        font-size: 1.08rem;
         text-align: center;
+        color: #7DD3FC;
+        transition: .2s;
     }
 
     .sportix-admin a.admin-menu-item:hover,
-    .sportix-admin .admin-menu-group > summary:hover {
-        background: rgba(17, 157, 255, .12);
-        color: #fff;
+    .sportix-admin .admin-menu-group > summary:hover,
+    .sportix-admin .admin-menu-item.active {
+        background: linear-gradient(135deg, #EAF6FF, #F3FFE4);
+        color: var(--blue-dark);
+        transform: translateX(4px);
     }
+
+        .sportix-admin a.admin-menu-item:hover > i,
+        .sportix-admin .admin-menu-group > summary:hover i,
+        .sportix-admin .admin-menu-item.active > i {
+            color: var(--blue-dark);
+        }
 
     .sportix-admin .admin-menu-item.active {
-        border-color: #126494;
-        background: linear-gradient(110deg, #064b76, #073b60);
-        color: #fff;
-        font-weight: 700;
-        box-shadow: inset 4px 0 var(--admin-lime);
-    }
-
-    .sportix-admin .admin-menu-item[aria-disabled="true"] {
-        color: #a5bbcf;
+        font-weight: 800;
     }
 
 .sportix-admin .admin-menu-group > summary {
     justify-content: space-between;
-    cursor: pointer;
     list-style: none;
 }
+
+    .sportix-admin .admin-menu-group > summary::-webkit-details-marker {
+        display: none;
+    }
 
 .sportix-admin .admin-menu-group summary > span {
     display: flex;
@@ -128,6 +158,7 @@ body.sportix-admin {
 
 .sportix-admin .menu-arrow {
     font-size: 13px;
+    transition: .2s;
 }
 
 .sportix-admin .admin-menu-group[open] .menu-arrow {
@@ -135,85 +166,321 @@ body.sportix-admin {
 }
 
 .sportix-admin .admin-submenu {
-    margin: 5px 0 8px 25px;
+    margin: 6px 0 4px 22px;
     padding-left: 10px;
-    border-left: 1px solid #31516b;
+    border-left: 1px solid rgba(255,255,255,.14);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
 }
 
     .sportix-admin .admin-submenu .admin-menu-item {
-        min-height: 38px;
+        min-height: 40px;
         font-size: 13px;
+        border-radius: 14px;
     }
 
-.sportix-admin .admin-logout:disabled {
-    color: #a5bbcf;
-    cursor: not-allowed;
+.sportix-admin .admin-logout:hover {
+    background: rgba(239,68,68,.14);
+    color: #FCA5A5;
+    transform: none;
 }
 
+    .sportix-admin .admin-logout:hover i {
+        color: #FCA5A5;
+    }
+
+/* thẻ cuối sidebar */
 .sportix-admin .admin-sidebar-note {
     margin-top: auto;
-    padding: 40px 15px 0;
+    padding: 19px;
+    border-radius: 24px;
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.13);
 }
 
     .sportix-admin .admin-sidebar-note > span {
         display: block;
-        width: 60px;
-        height: 3px;
-        margin-bottom: 14px;
-        border-radius: 3px;
-        background: linear-gradient(90deg, #119dff, #a8e82e);
+        width: 46px;
+        height: 4px;
+        margin-bottom: 12px;
+        border-radius: 4px;
+        background: linear-gradient(90deg, var(--blue), var(--lime));
     }
 
     .sportix-admin .admin-sidebar-note p {
         margin: 0;
-        color: #c1d9ed;
-        font-size: 10px;
+        color: #B8C7D9;
+        font-size: 11px;
+        font-weight: 800;
         letter-spacing: 1.8px;
     }
 
+/* ===== Main + Topbar ===== */
 .sportix-admin .admin-main {
     min-width: 0;
-    background: radial-gradient( circle at top right, rgba(17, 157, 255, .1), transparent 45% ), linear-gradient(135deg, #f1faff, #e6f4ff);
+    padding: 22px;
 }
 
 .sportix-admin .admin-topbar {
+    position: sticky;
+    top: 16px;
+    z-index: 80;
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 14px;
-    min-height: 70px;
-    padding: 14px 26px;
-    border-bottom: 1px solid #cbdff1;
-    background: rgba(255, 255, 255, .4);
+    min-height: 76px;
+    margin-bottom: 22px;
+    padding: 14px 18px;
+    border: 1px solid var(--border);
+    border-radius: 26px;
+    background: rgba(255,255,255,.96);
+    box-shadow: 0 14px 38px rgba(17,157,255,.08);
+    backdrop-filter: blur(16px);
+}
+
+.sportix-admin .admin-topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.sportix-admin .menu-toggle {
+    display: none;
+    width: 46px;
+    height: 46px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--blue-soft);
+    color: var(--blue-dark);
+    font-size: 1.25rem;
+    place-items: center;
 }
 
 .sportix-admin .admin-breadcrumb {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 13px;
+    gap: 12px;
     margin: 0;
     padding: 0;
     list-style: none;
-    font-weight: 500;
+    color: var(--muted);
+    font-weight: 700;
 }
 
     .sportix-admin .admin-breadcrumb li + li::before {
         content: "/";
-        margin-right: 13px;
-        color: #8ca2b8;
+        margin-right: 12px;
+        color: #9AAAC0;
     }
 
     .sportix-admin .admin-breadcrumb .current {
-        color: #0055d5;
-        font-weight: 700;
+        color: var(--blue-dark);
+        font-weight: 900;
     }
 
+.sportix-admin .admin-topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.sportix-admin .top-icon,
+.sportix-admin #nutChuong {
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    display: inline-grid;
+    place-items: center;
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    background: #F8FCFF;
+    color: var(--blue-dark);
+    transition: .2s;
+}
+
+    .sportix-admin .top-icon:hover,
+    .sportix-admin #nutChuong:hover {
+        background: #fff;
+        color: var(--blue-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 10px 24px rgba(17,157,255,.12);
+    }
+
+/* dropdown người dùng */
+.sportix-admin .admin-user-wrap {
+    position: relative;
+}
+
+.sportix-admin .admin-user {
+    min-height: 52px;
+    padding: 6px 12px 6px 6px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid var(--border);
+    border-radius: 19px;
+    background: #F8FCFF;
+    cursor: pointer;
+    transition: .22s;
+}
+
+    .sportix-admin .admin-user:hover,
+    .sportix-admin .admin-user-wrap.open .admin-user {
+        background: #fff;
+        box-shadow: 0 12px 28px rgba(17,157,255,.12);
+    }
+
+.sportix-admin .admin-avatar {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    border-radius: 15px;
+    background: linear-gradient(135deg, var(--blue-soft), var(--lime-soft));
+    color: var(--blue-dark);
+    font-weight: 900;
+}
+
+.sportix-admin .admin-user-info strong,
+.sportix-admin .admin-user-info span {
+    display: block;
+    text-align: left;
+}
+
+.sportix-admin .admin-user-info strong {
+    color: var(--text);
+    font-size: .9rem;
+    font-weight: 900;
+    max-width: 140px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sportix-admin .admin-user-info span {
+    color: var(--muted);
+    font-size: .75rem;
+    font-weight: 700;
+}
+
+.sportix-admin .user-arrow {
+    color: var(--muted);
+    font-size: .85rem;
+    transition: .22s;
+}
+
+.sportix-admin .admin-user-wrap.open .user-arrow {
+    transform: rotate(180deg);
+    color: var(--blue-dark);
+}
+
+.sportix-admin .admin-dropdown {
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+    width: 226px;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 22px 55px rgba(15,23,42,.14);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(12px) scale(.98);
+    transform-origin: top right;
+    transition: .22s;
+    z-index: 1000;
+}
+
+.sportix-admin .admin-user-wrap.open .admin-dropdown {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+}
+
+.sportix-admin .admin-dropdown a,
+.sportix-admin .admin-dropdown button {
+    width: 100%;
+    min-height: 43px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    color: var(--text);
+    font-weight: 800;
+    text-decoration: none;
+    transition: .18s;
+}
+
+    .sportix-admin .admin-dropdown a:hover,
+    .sportix-admin .admin-dropdown button:hover {
+        background: #F4FAFF;
+        color: var(--blue-dark);
+    }
+
+.sportix-admin .admin-dropdown .logout {
+    color: #EF4444;
+}
+
+    .sportix-admin .admin-dropdown .logout:hover {
+        background: #FFF1F1;
+        color: #DC2626;
+    }
+
+/* chuông thông báo */
+.sportix-admin .admin-notifications {
+    top: calc(100% + 12px);
+    right: 0;
+    left: auto;
+    width: min(360px, calc(100vw - 36px));
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    background: #fff;
+    box-shadow: 0 22px 55px rgba(15,23,42,.14);
+    color: var(--text);
+    font-size: 14px;
+}
+
+.sportix-admin .admin-notifications-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    background: #F8FCFF;
+}
+
+.sportix-admin .admin-notifications-list {
+    max-height: min(360px, 60vh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.sportix-admin .admin-notifications .dropdown-item {
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+    .sportix-admin .admin-notifications .dropdown-item:hover {
+        background: linear-gradient(135deg, var(--blue-soft), var(--lime-soft));
+    }
+
+/* ===== Nội dung ===== */
 .sportix-admin .admin-content {
     max-width: 1500px;
     margin: 0 auto;
-    padding: 28px 26px;
 }
 
 .sportix-admin .product-page-heading {
@@ -222,37 +489,43 @@ body.sportix-admin {
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 16px;
-    margin-bottom: 26px;
+    margin-bottom: 22px;
 }
 
     .sportix-admin .product-page-heading h1 {
-        margin: 0 0 7px;
-        color: #082952;
+        margin: 0 0 6px;
+        color: var(--text);
+        font-family: "Montserrat", sans-serif;
         font-size: clamp(24px, 2.5vw, 32px);
-        font-weight: 800;
-        letter-spacing: -.7px;
+        font-weight: 900;
+        letter-spacing: -.5px;
     }
 
     .sportix-admin .product-page-heading p {
         margin: 0;
-        color: var(--admin-muted);
-        font-size: 15px;
+        color: var(--muted);
+        font-weight: 600;
     }
 
+/* panel = admin-panel của Shop */
 .sportix-admin .product-panel {
-    padding: 18px;
-    border: 1px solid #d9eafa;
-    border-radius: 16px;
-    background: rgba(255, 255, 255, .94);
-    box-shadow: 0 8px 24px rgba(8, 60, 100, .07);
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: 28px;
+    background: rgba(255,255,255,.96);
+    box-shadow: 0 14px 38px rgba(17,157,255,.08);
 }
+
+    .sportix-admin .product-panel + .product-panel {
+        margin-top: 22px;
+    }
 
 .sportix-admin .product-search {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: 12px;
-    padding: 0 2px 20px;
+    padding: 0 0 20px;
 }
 
 .sportix-admin .product-search-box {
@@ -264,98 +537,168 @@ body.sportix-admin {
     .sportix-admin .product-search-box > i {
         position: absolute;
         top: 50%;
-        left: 14px;
+        left: 16px;
         transform: translateY(-50%);
-        color: #60758e;
+        color: var(--blue-dark);
         pointer-events: none;
     }
 
     .sportix-admin .product-search-box input {
-        padding-left: 40px;
+        padding-left: 42px;
     }
 
+/* ===== Nút ===== */
 .sportix-admin .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 7px;
-    border-radius: 7px;
-    font-weight: 600;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 16px;
+    font-weight: 800;
+    transition: .2s;
+}
+
+    .sportix-admin .btn:hover {
+        transform: translateY(-2px);
+    }
+
+.sportix-admin .btn-sm {
+    min-height: 36px;
+    padding: 0 13px;
+    border-radius: 13px;
+    font-size: 13px;
 }
 
 .sportix-admin .btn-primary {
-    --bs-btn-bg: #005ce6;
-    --bs-btn-border-color: #005ce6;
-    --bs-btn-hover-bg: #004fc7;
-    --bs-btn-hover-border-color: #004fc7;
-    --bs-btn-active-bg: #0045ae;
-    --bs-btn-active-border-color: #0045ae;
-    --bs-btn-disabled-bg: #005ce6;
-    --bs-btn-disabled-border-color: #005ce6;
+    --bs-btn-color: #fff;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-active-color: #fff;
+    border: 0;
+    background: linear-gradient(135deg, var(--blue), var(--blue-dark) 62%, var(--lime));
+    box-shadow: 0 14px 30px rgba(17,157,255,.26);
+    color: #fff;
 }
 
+    .sportix-admin .btn-primary:hover,
+    .sportix-admin .btn-primary:focus,
+    .sportix-admin .btn-primary:active {
+        background: linear-gradient(135deg, var(--blue), var(--blue-dark) 62%, var(--lime));
+        filter: brightness(1.05);
+        color: #fff;
+    }
+
 .sportix-admin .btn-outline-primary {
-    --bs-btn-color: #0055d5;
-    --bs-btn-border-color: #a9c8f4;
-    --bs-btn-hover-bg: #eaf3ff;
-    --bs-btn-hover-color: #0045ae;
-    --bs-btn-hover-border-color: #76a9ef;
-    --bs-btn-active-bg: #dcecff;
-    --bs-btn-active-color: #0045ae;
-    --bs-btn-active-border-color: #76a9ef;
+    --bs-btn-color: var(--blue-dark);
+    --bs-btn-border-color: var(--border);
+    --bs-btn-bg: var(--blue-soft);
+    --bs-btn-hover-bg: #fff;
+    --bs-btn-hover-color: var(--blue-dark);
+    --bs-btn-hover-border-color: var(--blue);
+    --bs-btn-active-bg: #fff;
+    --bs-btn-active-color: var(--blue-dark);
+    --bs-btn-active-border-color: var(--blue);
 }
 
 .sportix-admin .btn-outline-secondary {
-    --bs-btn-color: #294762;
-    --bs-btn-border-color: #bdcfe1;
-    --bs-btn-hover-bg: #edf6ff;
-    --bs-btn-hover-color: #12395a;
-    --bs-btn-hover-border-color: #91b6d8;
+    --bs-btn-color: #334155;
+    --bs-btn-border-color: var(--border);
+    --bs-btn-bg: #F8FCFF;
+    --bs-btn-hover-bg: #fff;
+    --bs-btn-hover-color: var(--blue-dark);
+    --bs-btn-hover-border-color: var(--blue);
+    --bs-btn-active-bg: #fff;
+    --bs-btn-active-color: var(--blue-dark);
+}
+
+.sportix-admin .btn-outline-danger {
+    --bs-btn-color: #EF4444;
+    --bs-btn-border-color: #FECACA;
+    --bs-btn-bg: #FFF7F7;
+    --bs-btn-hover-bg: #FFF1F1;
+    --bs-btn-hover-color: #DC2626;
+    --bs-btn-hover-border-color: #F87171;
+}
+
+/* ===== Form ===== */
+.sportix-admin .form-label {
+    color: var(--text);
+    font-weight: 800;
+    font-size: 13px;
+    margin-bottom: 7px;
 }
 
 .sportix-admin .form-control,
 .sportix-admin .form-select {
-    min-height: 42px;
-    border-color: #bcd1e7;
-    border-radius: 7px;
-    background-color: #fbfdff;
-    color: var(--admin-text);
+    min-height: 48px;
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    background-color: #F8FCFF;
+    color: var(--text);
+    font-weight: 600;
+    transition: .2s;
 }
 
-    .sportix-admin .form-control:focus,
-    .sportix-admin .form-select:focus {
-        border-color: #119dff;
-        box-shadow: 0 0 0 3px rgba(17, 157, 255, .12);
-    }
+.sportix-admin textarea.form-control {
+    min-height: 110px;
+}
 
+.sportix-admin .form-control::placeholder {
+    color: #9AAAC0;
+    font-weight: 500;
+}
+
+.sportix-admin .form-control:focus,
+.sportix-admin .form-select:focus {
+    background-color: #fff;
+    border-color: var(--blue);
+    box-shadow: 0 0 0 4px rgba(17,157,255,.12);
+}
+
+.sportix-admin .form-check-input:checked {
+    background-color: var(--blue-dark);
+    border-color: var(--blue-dark);
+}
+
+.sportix-admin .form-text {
+    color: var(--muted);
+    font-weight: 600;
+}
+
+/* ===== Bảng ===== */
 .sportix-admin .product-table {
     --bs-table-bg: transparent;
-    --bs-table-color: #173452;
-    --bs-table-border-color: #e0eaf3;
-    --bs-table-hover-bg: #f2f9ff;
+    --bs-table-color: var(--text);
+    --bs-table-border-color: #EDF2F7;
+    --bs-table-hover-bg: #F4FAFF;
     margin: 0;
     font-size: 14px;
 }
 
     .sportix-admin .product-table th {
         padding: 14px 12px;
-        border-bottom: 0;
-        background: #dcefff;
-        color: #10335c;
-        font-weight: 700;
+        border-bottom: 1px solid var(--border);
+        background: #F8FCFF;
+        color: var(--muted);
+        font-size: .74rem;
+        font-weight: 800;
+        letter-spacing: .4px;
+        text-transform: uppercase;
         white-space: nowrap;
     }
 
         .sportix-admin .product-table th:first-child {
-            border-radius: 8px 0 0 8px;
+            border-radius: 14px 0 0 14px;
         }
 
         .sportix-admin .product-table th:last-child {
-            border-radius: 0 8px 8px 0;
+            border-radius: 0 14px 14px 0;
         }
 
     .sportix-admin .product-table td {
-        padding: 14px 12px;
+        padding: 15px 12px;
+        font-weight: 600;
         vertical-align: middle;
     }
 
@@ -368,94 +711,93 @@ body.sportix-admin {
 
 .sportix-admin .product-thumb,
 .sportix-admin .product-no-image {
-    width: 66px;
-    height: 66px;
-    flex: 0 0 66px;
-    border: 1px solid #e1eaf2;
-    border-radius: 10px;
-    background: #f4f8fc;
+    width: 58px;
+    height: 58px;
+    flex: 0 0 58px;
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    background: var(--blue-soft);
 }
 
 .sportix-admin .product-thumb {
-    object-fit: contain;
+    object-fit: cover;
 }
 
 .sportix-admin .product-no-image {
     display: grid;
     place-items: center;
-    color: #7b95ac;
-    font-size: 23px;
-}
-
-.sportix-admin [hidden] {
-    display: none !important;
+    color: var(--blue-dark);
+    font-size: 22px;
 }
 
 .sportix-admin .product-name {
     display: block;
-    margin-bottom: 5px;
-    color: #0055d5;
-    font-weight: 600;
-    line-height: 1.5;
+    margin-bottom: 4px;
+    color: var(--text);
+    font-weight: 800;
+    line-height: 1.45;
     text-decoration: none;
 }
 
     .sportix-admin .product-name:hover {
-        text-decoration: underline;
+        color: var(--blue-dark);
     }
 
 .sportix-admin .product-meta {
-    color: var(--admin-muted);
+    color: var(--muted);
     font-size: 12px;
+    font-weight: 600;
 }
 
 .sportix-admin .product-price {
-    color: #10266a;
-    font-weight: 700;
+    color: var(--blue-dark);
+    font-weight: 900;
     white-space: nowrap;
 }
 
 .sportix-admin .product-old-price {
     display: block;
     margin: 3px 0;
-    color: #7b8a9f;
+    color: #94A3B8;
     font-size: 12px;
     text-decoration: line-through;
 }
 
-.sportix-admin .status-pill {
+/* ===== Badge / trạng thái ===== */
+.sportix-admin .status-pill,
+.sportix-admin .badge {
     display: inline-block;
-    padding: 4px 8px;
-    border-radius: 7px;
-    font-size: 12px;
-    font-weight: 600;
+    padding: 7px 12px;
+    border-radius: 999px;
+    font-size: .72rem;
+    font-weight: 900;
     white-space: nowrap;
 }
 
 .sportix-admin .status-selling {
-    background: #d4f5df;
-    color: #126437;
+    background: #ECFDF3;
+    color: #16A34A;
 }
 
 .sportix-admin .status-stopped {
-    background: #e8edf2;
-    color: #4a5b6e;
+    background: #F1F5F9;
+    color: #64748B;
 }
 
 .sportix-admin .status-discount,
 .sportix-admin .status-empty {
-    background: #ffe1e5;
-    color: #b51f35;
+    background: #FFF1F1;
+    color: #EF4444;
 }
 
 .sportix-admin .status-low {
-    background: #fff0c9;
-    color: #966000;
+    background: var(--lime-soft);
+    color: #75B900;
 }
 
 .sportix-admin .status-new {
-    background: #e4efff;
-    color: #0055d5;
+    background: var(--blue-soft);
+    color: var(--blue-dark);
 }
 
 .sportix-admin .product-stock {
@@ -466,6 +808,7 @@ body.sportix-admin {
     gap: 7px;
 }
 
+/* ===== Footer panel + phân trang ===== */
 .sportix-admin .product-panel-footer {
     display: flex;
     align-items: center;
@@ -473,7 +816,8 @@ body.sportix-admin {
     flex-wrap: wrap;
     gap: 14px;
     padding: 18px 4px 0;
-    color: var(--admin-muted);
+    color: var(--muted);
+    font-weight: 600;
 }
 
 .sportix-admin .pagination {
@@ -482,37 +826,79 @@ body.sportix-admin {
 }
 
 .sportix-admin .page-link {
-    min-width: 35px;
-    border: 1px solid #c9daec;
-    border-radius: 8px !important;
-    color: #345675;
-    text-align: center;
+    min-width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--border);
+    border-radius: 13px !important;
+    background: #F8FCFF;
+    color: #334155;
+    font-weight: 800;
 }
 
+    .sportix-admin .page-link:hover {
+        background: #fff;
+        color: var(--blue-dark);
+        border-color: var(--blue);
+    }
+
 .sportix-admin .active > .page-link {
-    border-color: #005ce6;
-    background: #005ce6;
+    border-color: transparent;
+    background: linear-gradient(135deg, var(--blue), var(--blue-dark));
     color: #fff;
 }
 
+/* ===== Card / alert / modal ===== */
 .sportix-admin .card {
-    border-color: var(--admin-border);
-    border-radius: 12px;
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    background: rgba(255,255,255,.96);
+    box-shadow: 0 14px 38px rgba(17,157,255,.08);
 }
 
-.sportix-admin .field-validation-error {
+.sportix-admin .alert {
+    border: 0;
+    border-radius: 18px;
+    font-weight: 700;
+}
+
+.sportix-admin .alert-info {
+    background: var(--blue-soft);
+    color: var(--blue-dark);
+}
+
+.sportix-admin .alert-success {
+    background: #ECFDF3;
+    color: #16A34A;
+}
+
+.sportix-admin .alert-warning {
+    background: var(--lime-soft);
+    color: #5F9400;
+}
+
+.sportix-admin .alert-danger {
+    background: #FFF1F1;
+    color: #DC2626;
+}
+
+.sportix-admin .modal-content {
+    border: 1px solid var(--border);
+    border-radius: 28px;
+    box-shadow: 0 30px 90px rgba(15,23,42,.25);
+}
+
+/* ===== Validation ===== */
+.sportix-admin .field-validation-error,
+.sportix-admin label.error,
+.sportix-admin span.error {
     display: block;
-    margin-top: 6px;
-    color: #c92c3b;
+    margin-top: 7px;
+    color: #DC2626;
     font-size: 13px;
-}
-
-.sportix-admin .input-validation-error {
-    border-color: #dc3545;
-}
-
-.sportix-admin .validation-summary-errors {
-    color: #c92c3b;
+    font-weight: 600;
+    line-height: 1.5;
 }
 
 .sportix-admin .field-validation-valid,
@@ -520,53 +906,27 @@ body.sportix-admin {
     display: none;
 }
 
-.sportix-admin .admin-sidebar a:focus-visible,
-.sportix-admin .admin-sidebar summary:focus-visible {
-    outline: 3px solid #a8e82e;
-    outline-offset: 2px;
+.sportix-admin .validation-summary-errors {
+    color: #DC2626;
 }
 
-@media (max-width: 1100px) {
-    .sportix-admin .admin-shell {
-        grid-template-columns: 220px minmax(0, 1fr);
-    }
-
-    .sportix-admin .admin-content {
-        padding: 22px 18px;
-    }
+.sportix-admin .form-control.input-validation-error,
+.sportix-admin .form-select.input-validation-error,
+.sportix-admin .form-control.error,
+.sportix-admin .form-select.error {
+    border-color: #EF4444;
+    background-color: #FFF8F8;
 }
 
-@media (max-width: 767px) {
-    .sportix-admin .admin-shell {
-        display: block;
+    .sportix-admin .form-control.input-validation-error:focus,
+    .sportix-admin .form-select.input-validation-error:focus,
+    .sportix-admin .form-control.error:focus,
+    .sportix-admin .form-select.error:focus {
+        border-color: #EF4444;
+        box-shadow: 0 0 0 4px rgba(239,68,68,.12);
     }
 
-    .sportix-admin .admin-sidebar {
-        position: static;
-        height: auto;
-    }
-
-    .sportix-admin .admin-brand {
-        height: 105px;
-    }
-
-    .sportix-admin .admin-caption {
-        margin-bottom: 18px;
-    }
-
-    .sportix-admin .admin-sidebar-note {
-        display: none;
-    }
-
-    .sportix-admin .admin-topbar {
-        padding: 14px 18px;
-    }
-
-    .sportix-admin .product-panel {
-        padding: 12px;
-    }
-}
-
+/* ===== Chi tiết sản phẩm ===== */
 .sportix-admin .admin-detail-image {
     width: 104px;
     height: 104px;
@@ -586,7 +946,7 @@ body.sportix-admin {
 
 .sportix-admin .admin-product-description {
     padding-top: 16px;
-    border-top: 1px solid var(--admin-border);
+    border-top: 1px solid var(--border);
 }
 
 .sportix-admin .admin-content details > summary {
@@ -599,29 +959,157 @@ body.sportix-admin {
     line-height: 1.7;
 }
 
-.sportix-admin .field-validation-error,
-.sportix-admin label.error,
-.sportix-admin span.error {
-    display: block;
-    margin-top: 7px;
-    color: #c92c3b;
-    font-size: 13px;
-    font-weight: 500;
-    line-height: 1.5;
+/* ===== Quản lý đánh giá ===== */
+.sportix-admin .review-admin-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
 }
 
-.sportix-admin .form-control.input-validation-error,
-.sportix-admin .form-select.input-validation-error,
-.sportix-admin .form-control.error,
-.sportix-admin .form-select.error {
-    border-color: #dc3545;
-    background-color: #fff8f8;
+.sportix-admin .review-admin-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 16px 18px;
+    background: #F8FCFF;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    transition: .22s;
 }
 
-    .sportix-admin .form-control.input-validation-error:focus,
-    .sportix-admin .form-select.input-validation-error:focus,
-    .sportix-admin .form-control.error:focus,
-    .sportix-admin .form-select.error:focus {
-        border-color: #dc3545;
-        box-shadow: 0 0 0 3px rgba(220, 53, 69, .12);
+    .sportix-admin .review-admin-stat:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 16px 36px rgba(17,157,255,.12);
     }
+
+.sportix-admin .review-admin-stat-value {
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--text);
+}
+
+.sportix-admin .review-admin-select {
+    width: auto;
+    min-width: 140px;
+}
+
+.sportix-admin .review-admin-stars {
+    display: inline-block;
+    font-size: 15px;
+    letter-spacing: 1px;
+    line-height: 1;
+}
+
+    .sportix-admin .review-admin-stars .on {
+        color: #F5A300;
+    }
+
+    .sportix-admin .review-admin-stars .off {
+        color: #D5DCE5;
+    }
+
+.sportix-admin .review-admin-text {
+    max-width: 440px;
+    margin: 6px 0 0;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+/* ===== Focus ===== */
+.sportix-admin .admin-sidebar a:focus-visible,
+.sportix-admin .admin-sidebar summary:focus-visible,
+.sportix-admin .admin-sidebar button:focus-visible {
+    outline: 3px solid var(--lime);
+    outline-offset: 2px;
+}
+
+.sportix-admin .admin-topbar a:focus-visible,
+.sportix-admin .admin-topbar button:focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 3px;
+}
+
+/* ===== Responsive ===== */
+.sportix-admin .admin-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 85;
+    background: rgba(7, 29, 54, .45);
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: .25s;
+}
+
+    .sportix-admin .admin-backdrop.show {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
+@media (max-width: 1100px) {
+    .sportix-admin .admin-shell {
+        grid-template-columns: 240px minmax(0, 1fr);
+    }
+
+    .sportix-admin .admin-main {
+        padding: 16px;
+    }
+}
+
+@media (max-width: 850px) {
+    .sportix-admin .admin-shell {
+        display: block;
+    }
+
+    .sportix-admin .admin-sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 280px;
+        transform: translateX(-100%);
+        transition: transform .25s;
+    }
+
+        .sportix-admin .admin-sidebar.show {
+            transform: translateX(0);
+        }
+
+    .sportix-admin .menu-toggle {
+        display: grid;
+    }
+
+    .sportix-admin .admin-topbar {
+        top: 10px;
+    }
+
+    .sportix-admin .admin-user-info {
+        display: none;
+    }
+}
+
+@media (max-width: 576px) {
+    .sportix-admin .admin-main {
+        padding: 12px;
+    }
+
+    .sportix-admin .product-panel {
+        padding: 16px;
+        border-radius: 22px;
+    }
+
+    .sportix-admin .btn {
+        width: auto;
+    }
+
+    .sportix-admin .admin-topbar-actions .btn span {
+        display: none;
+    }
+}
+.sportix-admin .admin-dropdown-divider {
+    margin: 8px 6px;
+    border: 0;
+    border-top: 1px solid var(--border);
+    opacity: 1;
+}

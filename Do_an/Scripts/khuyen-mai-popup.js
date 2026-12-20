@@ -1,6 +1,8 @@
 ﻿(function () {
     "use strict";
 
+    var DO_TRE_HIEN_MS = 1200;
+
     function khoiTao() {
         var popup = document.getElementById("sportixPromotion");
 
@@ -8,17 +10,7 @@
             return;
         }
 
-        var ma = popup.getAttribute("data-notice-id");
         var taiKhoan = popup.getAttribute("data-account-id");
-        var khoa = "sportix-promotion:" + (taiKhoan || "guest") + ":" + ma;
-
-        try {
-            if (window.sessionStorage.getItem(khoa) === "1") {
-                return;
-            }
-        } catch (loi) {
-            // Vẫn cho xem nếu trình duyệt chặn lưu trữ.
-        }
 
         function ghiNhanTaiKhoan(lanThu) {
             var form = popup.querySelector(".promotion-seen-form");
@@ -42,12 +34,6 @@
         }
 
         popup.addEventListener("shown.bs.modal", function () {
-            try {
-                window.sessionStorage.setItem(khoa, "1");
-            } catch (loi) {
-                // Việc ghi nhận tài khoản vẫn thực hiện ở server.
-            }
-
             ghiNhanTaiKhoan(0);
         });
 
@@ -73,7 +59,7 @@
                 .show();
         }
 
-        hienKhiSanSang();
+        window.setTimeout(hienKhiSanSang, DO_TRE_HIEN_MS);
     }
 
     if (document.readyState === "loading") {

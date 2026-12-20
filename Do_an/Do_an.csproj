@@ -149,10 +149,17 @@
     <Compile Include="App_Start\FilterConfig.cs" />
     <Compile Include="App_Start\RouteConfig.cs" />
     <Compile Include="App_Start\WebApiConfig.cs" />
+    <Content Include="Content\gio-hang-popup.css" />
+    <Compile Include="Services\DanhGiaService.cs" />
+    <Compile Include="Services\DanhGiaQuanTriService.cs" />
+    <Compile Include="Services\DiemSaoThe.cs" />
+    <Compile Include="ViewModels\DanhGiaViewModel.cs" />
+    <Compile Include="Models\DanhGia.cs" />
     <Compile Include="Areas\Admin\AdminAreaRegistration.cs" />
     <Compile Include="Areas\Admin\Controllers\ChatTrucTiepController.cs" />
     <Compile Include="Areas\Admin\Controllers\DashboardController.cs" />
     <Compile Include="Areas\Admin\Controllers\DonHangController.cs" />
+    <Compile Include="Areas\Admin\Controllers\DanhGiaController.cs" />
     <Compile Include="Areas\Admin\Controllers\KhuyenMaiController.cs" />
     <Compile Include="Areas\Admin\Controllers\ThongBaoController.cs" />
     <Compile Include="Areas\Admin\Controllers\ThongBaoWebsiteController.cs" />
@@ -165,7 +172,7 @@
     <Compile Include="Controllers\API\DiaChiController.cs" />
     <Compile Include="Controllers\API\SanPhamApiController.cs" />
     <Compile Include="Controllers\ChatTrucTiepController.cs" />
-    <Compile Include="Controllers\DefaultController.cs" />
+    <Compile Include="Controllers\DanhGiaController.cs" />
     <Compile Include="Controllers\DonHangController.cs" />
     <Compile Include="Controllers\GioHangController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
@@ -174,7 +181,9 @@
     <Compile Include="Controllers\TroLyAIController.cs" />
     <Compile Include="Controllers\ThongBaoWebsiteController.cs" />
     <Compile Include="Hubs\ChatHub.cs" />
+    <Compile Include="Models\DanhGia.cs" />
     <Compile Include="Services\ChatService.cs" />
+    <Compile Include="Services\DanhGiaService.cs" />
     <Compile Include="Services\GoogleAuthService.cs" />
     <Compile Include="Services\QuenMatKhauService.cs" />
     <Compile Include="Global.asax.cs">
@@ -273,6 +282,7 @@
     <Compile Include="ViewModels\BoSungHangViewModel.cs" />
     <Compile Include="ViewModels\DangKyViewModel.cs" />
     <Compile Include="ViewModels\DangNhapViewModel.cs" />
+    <Compile Include="ViewModels\DanhGiaViewModel.cs" />
     <Compile Include="ViewModels\DashboardViewModel.cs" />
     <Compile Include="ViewModels\DatHangViewModel.cs" />
     <Compile Include="ViewModels\DonHangViewModel.cs" />
@@ -291,7 +301,16 @@
     <Compile Include="ViewModels\TrangChuViewModel.cs" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include="Content\danh-gia.css" />
+    <Content Include="Content\sportix-shop-theme.css" />
+    <Content Include="Content\sportix\img\logo.jpg" />
+    <Content Include="Content\the-san-pham.css" />
+    <Content Include="Scripts\danh-gia.js" />
+    <Content Include="Scripts\gio-hang-popup.js" />
+    <Content Include="Views\DanhGia\_DanhSachDanhGia.cshtml" />
+    <Content Include="Views\DanhGia\_FormDanhGia.cshtml" />
     <Content Include="Areas\Admin\Views\Dashboard\Index.cshtml" />
+    <Content Include="Areas\Admin\Views\DanhGia\Index.cshtml" />
     <Content Include="Areas\Admin\Views\SanPham\Index.cshtml" />
     <Content Include="Areas\Admin\Views\SanPham\ChiTiet.cshtml" />
     <Content Include="Areas\Admin\Views\SanPham\Them.cshtml" />
@@ -501,6 +520,12 @@
     <Content Include="Secrets.config" />
     <Content Include="Views\Shared\_DiaChiDropdown.cshtml" />
     <Content Include="Views\ChatTrucTiep\ChatTrucTiep.cshtml" />
+    <Content Include="Views\DanhGia\_FormDanhGia.cshtml" />
+    <Content Include="Views\DanhGia\_DanhSachDanhGia.cshtml" />
+    <Content Include="Views\DanhGia\_DanhGiaSanPham.cshtml" />
+    <Content Include="Views\SanPham\_SanPhamLienQuan.cshtml" />
+    <Content Include="Views\SanPham\_DanhGiaSanPham.cshtml" />
+    <Content Include="Views\GioHang\_MiniCart.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

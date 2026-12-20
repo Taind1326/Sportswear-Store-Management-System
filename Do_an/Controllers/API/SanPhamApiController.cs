@@ -107,13 +107,42 @@ namespace Do_an.Controllers.Api
                     .Skip((trang - 1) * kichThuocTrang)
                     .Take(kichThuocTrang).ToList();
 
+                // Gắn điểm trung bình (chỉ tính đánh giá đang hiển thị) bằng 1 truy vấn.
+                var diemSao = DanhGiaService.LayTomTatNhieu(
+                    danhSach.Select(x => x.MaSanPham));
+
+                var sanPhams = danhSach.Select(x =>
+                {
+                    TomTatDanhGia d;
+                    diemSao.TryGetValue(x.MaSanPham, out d);
+
+                    return new
+                    {
+                        x.MaSanPham,
+                        x.TenSanPham,
+                        x.MaLoaiHang,
+                        x.TenLoaiHang,
+                        x.MaThuongHieu,
+                        x.TenThuongHieu,
+                        x.NgayTao,
+                        x.NoiBat,
+                        x.PhanTramGiam,
+                        x.GiaGoc,
+                        x.GiaSauGiam,
+                        x.ConHang,
+                        x.DuongDanAnh,
+                        DiemTrungBinh = d == null ? 0d : Math.Round(d.TrungBinh, 1),
+                        SoDanhGia = d == null ? 0 : d.Tong
+                    };
+                }).ToList();
+
                 return Ok(new
                 {
                     Trang = trang,
                     KichThuocTrang = kichThuocTrang,
                     TongSanPham = tongSanPham,
                     TongTrang = tongTrang,
-                    SanPhams = danhSach
+                    SanPhams = sanPhams
                 });
             }
         }

@@ -12,50 +12,42 @@
 
     bool trangTaiKhoan = controller == "TaiKhoan";
     bool trangDonHang = controller == "DonHang";
+    bool trangDanhGia = controller == "DanhGia";
     bool trangThongKe = controller == "ThongKe";
     bool trangKhuyenMai = controller == "KhuyenMai";
     bool trangThongBaoWeb = controller == "ThongBaoWebsite";
     bool trangChat = controller == "ChatTrucTiep";
+
+    string hoTenAdmin = Convert.ToString(Session["HoTen"]);
+    if (string.IsNullOrWhiteSpace(hoTenAdmin)) { hoTenAdmin = "Admin"; }
+    string chuCaiDau = hoTenAdmin.Trim().Substring(0, 1).ToUpper();
 }
 
 <!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
 
     <title>@ViewBag.Title - Quản trị SPORTIX</title>
 
-    <link href="@Url.Content("~/Content/bootstrap.min.css")"
-          rel="stylesheet" />
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
-          rel="stylesheet" />
-
-    <link href="@Url.Content("~/Content/validation.css")"
-          rel="stylesheet" />
-
-    <link href="@Url.Content("~/Content/admin.css")"
-          rel="stylesheet" />
-
-    <link href="@Url.Content("~/Content/admin-layout.css")"
-          rel="stylesheet" />
-
-    <link href="@Url.Content("~/Content/logout-confirmation.css")"
-          rel="stylesheet" />
+    <link href="@Url.Content("~/Content/bootstrap.min.css")" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+    <link href="@Url.Content("~/Content/validation.css")" rel="stylesheet" />
+    <link href="@Url.Content("~/Content/admin.css")" rel="stylesheet" />
+    <link href="@Url.Content("~/Content/admin-layout.css")" rel="stylesheet" />
+    <link href="@Url.Content("~/Content/logout-confirmation.css")" rel="stylesheet" />
 
     @RenderSection("styles", required: false)
 </head>
 
 <body class="sportix-admin">
     <div class="admin-shell">
-        <aside class="admin-sidebar">
+        <aside class="admin-sidebar" id="adminSidebar">
             <a href="@Url.Action("Index", "Dashboard", new { area = "Admin" })"
                class="admin-brand"
                aria-label="SPORTIX - Trang quản trị">
-                <img src="@Url.Content("~/Content/sportix/img/logo.jpg")"
-                     alt="SPORTIX" />
+                <img src="@Url.Content("~/Content/sportix/img/logo.jpg")" alt="SPORTIX" />
             </a>
 
             <p class="admin-caption">QUẢN TRỊ CỬA HÀNG</p>
@@ -64,42 +56,49 @@
                 <a href="@Url.Action("Index", "Dashboard", new { area = "Admin" })"
                    class="admin-menu-item @(trangTongQuan ? "active" : "")"
                    aria-current="@(trangTongQuan ? "page" : null)">
-                    <i class="bi bi-grid" aria-hidden="true"></i>
+                    <i class="bi bi-grid-1x2-fill" aria-hidden="true"></i>
                     Tổng quan
                 </a>
 
                 <a href="@Url.Action("Index", "SanPham", new { area = "Admin" })"
                    class="admin-menu-item @(trangSanPham ? "active" : "")"
                    aria-current="@(trangSanPham ? "page" : null)">
-                    <i class="bi bi-box-seam" aria-hidden="true"></i>
+                    <i class="bi bi-box-seam-fill" aria-hidden="true"></i>
                     Quản lý sản phẩm
                 </a>
 
                 <a href="@Url.Action("Index", "TaiKhoan", new { area = "Admin" })"
                    class="admin-menu-item @(trangTaiKhoan ? "active" : "")"
                    aria-current="@(trangTaiKhoan ? "page" : null)">
-                    <i class="bi bi-people" aria-hidden="true"></i>
+                    <i class="bi bi-people-fill" aria-hidden="true"></i>
                     Quản lý tài khoản
                 </a>
 
                 <a href="@Url.Action("Index", "DonHang", new { area = "Admin" })"
                    class="admin-menu-item @(trangDonHang ? "active" : "")"
                    aria-current="@(trangDonHang ? "page" : null)">
-                    <i class="bi bi-cart3" aria-hidden="true"></i>
+                    <i class="bi bi-bag-check-fill" aria-hidden="true"></i>
                     Quản lý đơn hàng
+                </a>
+
+                <a href="@Url.Action("Index", "DanhGia", new { area = "Admin" })"
+                   class="admin-menu-item @(trangDanhGia ? "active" : "")"
+                   aria-current="@(trangDanhGia ? "page" : null)">
+                    <i class="bi bi-star-fill" aria-hidden="true"></i>
+                    Quản lý đánh giá
                 </a>
 
                 <a href="@Url.Action("Index", "ThongKe", new { area = "Admin" })"
                    class="admin-menu-item @(trangThongKe ? "active" : "")"
                    aria-current="@(trangThongKe ? "page" : null)">
-                    <i class="bi bi-bar-chart" aria-hidden="true"></i>
+                    <i class="bi bi-bar-chart-fill" aria-hidden="true"></i>
                     Thống kê
                 </a>
 
                 <a href="@Url.Action("Index", "ChatTrucTiep", new { area = "Admin" })"
                    class="admin-menu-item @(trangChat ? "active" : "")"
                    aria-current="@(trangChat ? "page" : null)">
-                    <i class="bi bi-chat-dots" aria-hidden="true"></i>
+                    <i class="bi bi-chat-dots-fill" aria-hidden="true"></i>
                     Chat khách hàng
                     <span id="chatAdminBadge" class="badge rounded-pill bg-danger ms-auto" hidden>0</span>
                 </a>
@@ -108,12 +107,10 @@
                          @((trangKhuyenMai || trangThongBaoWeb) ? "open" : "")>
                     <summary>
                         <span>
-                            <i class="bi bi-tag" aria-hidden="true"></i>
+                            <i class="bi bi-ticket-perforated-fill" aria-hidden="true"></i>
                             Khuyến mãi
                         </span>
-
-                        <i class="bi bi-chevron-right menu-arrow"
-                           aria-hidden="true"></i>
+                        <i class="bi bi-chevron-right menu-arrow" aria-hidden="true"></i>
                     </summary>
 
                     <div class="admin-submenu">
@@ -135,34 +132,37 @@
                         class="admin-menu-item admin-logout"
                         data-bs-toggle="modal"
                         data-bs-target="#sportixLogoutModal">
-                    <i class="bi bi-box-arrow-right"
-                       aria-hidden="true"></i>
+                    <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
                     Đăng xuất
                 </button>
             </nav>
 
             <div class="admin-sidebar-note">
                 <span></span>
-                <p>QUẢN TRỊ SPORTIX</p>
+                <p>SPORTIX SELLER CENTER</p>
             </div>
         </aside>
 
+        <div class="admin-backdrop" id="adminBackdrop"></div>
+
         <div class="admin-main">
             <header class="admin-topbar">
-                <nav aria-label="Đường dẫn">
-                    <ol class="admin-breadcrumb">
-                        <li>
-                            <i class="bi bi-house-door"
-                               aria-hidden="true"></i>
-                            <span class="visually-hidden">
-                                Trang quản trị
-                            </span>
-                        </li>
+                <div class="admin-topbar-left">
+                    <button class="menu-toggle" id="btnMenu" type="button" aria-label="Mở menu">
+                        <i class="bi bi-list" aria-hidden="true"></i>
+                    </button>
 
-                        <li>Quản trị</li>
-                        <li class="current">@ViewBag.Title</li>
-                    </ol>
-                </nav>
+                    <nav aria-label="Đường dẫn">
+                        <ol class="admin-breadcrumb">
+                            <li>
+                                <i class="bi bi-house-door" aria-hidden="true"></i>
+                                <span class="visually-hidden">Trang quản trị</span>
+                            </li>
+                            <li>Quản trị</li>
+                            <li class="current">@ViewBag.Title</li>
+                        </ol>
+                    </nav>
+                </div>
 
                 <div class="admin-topbar-actions">
                     <div class="dropdown"
@@ -179,7 +179,7 @@
                                 aria-expanded="false"
                                 aria-controls="khungThongBao"
                                 aria-label="Thông báo">
-                            <i class="bi bi-bell" aria-hidden="true"></i>
+                            <i class="bi bi-bell-fill" aria-hidden="true"></i>
 
                             <span id="soChuaDoc"
                                   class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
@@ -193,7 +193,6 @@
                              aria-label="Danh sách thông báo">
                             <div class="admin-notifications-heading">
                                 <strong>Thông báo</strong>
-
                                 <button type="button"
                                         class="btn btn-link btn-sm p-0"
                                         id="nutDocTatCa">
@@ -201,21 +200,43 @@
                                 </button>
                             </div>
 
-                            <div id="danhSachThongBao"
-                                 class="admin-notifications-list">
-                                <p class="text-secondary text-center py-3 mb-0">
-                                    Đang tải...
-                                </p>
+                            <div id="danhSachThongBao" class="admin-notifications-list">
+                                <p class="text-secondary text-center py-3 mb-0">Đang tải...</p>
                             </div>
                         </div>
                     </div>
 
-                    <a href="@Url.Action("Index", "Home", new { area = "" })"
-                       class="btn btn-outline-primary">
-                        <i class="bi bi-box-arrow-up-right"
-                           aria-hidden="true"></i>
-                        Về trang cửa hàng
-                    </a>
+                    <div class="admin-user-wrap" id="adminUserWrap">
+                        <button class="admin-user" id="adminUserBtn" type="button" aria-expanded="false">
+                            <div class="admin-avatar">@chuCaiDau</div>
+                            <div class="admin-user-info">
+                                <strong>@hoTenAdmin</strong>
+                                <span>Quản trị viên</span>
+                            </div>
+                            <i class="bi bi-chevron-down user-arrow" aria-hidden="true"></i>
+                        </button>
+
+                        <div class="admin-dropdown" id="adminUserDropdown">
+                            <a href="@Url.Action("HoSo", "TaiKhoan", new { area = "" })">
+                                <i class="bi bi-person-circle" aria-hidden="true"></i>Hồ sơ của tôi
+                            </a>
+                            <a href="@Url.Action("DoiMatKhau", "TaiKhoan", new { area = "" })">
+                                <i class="bi bi-key-fill" aria-hidden="true"></i>Đổi mật khẩu
+                            </a>
+                            <a href="@Url.Action("Index", "Home", new { area = "" })">
+                                <i class="bi bi-shop" aria-hidden="true"></i>Về trang cửa hàng
+                            </a>
+
+                            <hr class="admin-dropdown-divider" />
+
+                            <button type="button"
+                                    class="logout"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#sportixLogoutModal">
+                                <i class="bi bi-box-arrow-right" aria-hidden="true"></i>Đăng xuất
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </header>
 
@@ -234,20 +255,52 @@
     <script>
         document.addEventListener("error", function (event) {
             var anh = event.target;
-
             if (!(anh instanceof HTMLImageElement) ||
-                !anh.classList.contains("product-thumb")) {
-                return;
-            }
-
+                !anh.classList.contains("product-thumb")) { return; }
             anh.hidden = true;
-
             var duPhong = anh.nextElementSibling;
-
-            if (duPhong) {
-                duPhong.hidden = false;
-            }
+            if (duPhong) { duPhong.hidden = false; }
         }, true);
+
+        /* Menu mobile + dropdown người dùng */
+        (function () {
+            var sidebar = document.getElementById("adminSidebar");
+            var backdrop = document.getElementById("adminBackdrop");
+            var btnMenu = document.getElementById("btnMenu");
+            var wrap = document.getElementById("adminUserWrap");
+            var btnUser = document.getElementById("adminUserBtn");
+
+            function dongMenu() {
+                sidebar.classList.remove("show");
+                backdrop.classList.remove("show");
+            }
+
+            btnMenu.addEventListener("click", function () {
+                sidebar.classList.toggle("show");
+                backdrop.classList.toggle("show");
+            });
+            backdrop.addEventListener("click", dongMenu);
+
+            btnUser.addEventListener("click", function (e) {
+                e.stopPropagation();
+                var mo = wrap.classList.toggle("open");
+                btnUser.setAttribute("aria-expanded", mo ? "true" : "false");
+            });
+
+            document.addEventListener("click", function (e) {
+                if (!wrap.contains(e.target)) {
+                    wrap.classList.remove("open");
+                    btnUser.setAttribute("aria-expanded", "false");
+                }
+            });
+
+            document.addEventListener("keydown", function (e) {
+                if (e.key === "Escape") {
+                    wrap.classList.remove("open");
+                    dongMenu();
+                }
+            });
+        })();
     </script>
 
     <form id="bieuMauCsrf" hidden>
