@@ -150,6 +150,7 @@
     <Compile Include="App_Start\RouteConfig.cs" />
     <Compile Include="App_Start\WebApiConfig.cs" />
     <Content Include="Content\admin-bao-cao.css" />
+    <Content Include="Content\dia-chi.css" />
     <Content Include="Content\gio-hang-popup.css" />
     <Compile Include="Services\DanhGiaService.cs" />
     <Compile Include="Services\DanhGiaQuanTriService.cs" />
@@ -304,12 +305,14 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="Content\danh-gia.css" />
+    <Content Include="Content\gio-hang.css" />
     <Content Include="Content\sportix-shop-theme.css" />
     <Content Include="Content\sportix\img\logo.jpg" />
     <Content Include="Content\the-san-pham.css" />
     <Content Include="Scripts\admin\bao-cao.js" />
     <Content Include="Scripts\danh-gia.js" />
     <Content Include="Scripts\gio-hang-popup.js" />
+    <Content Include="Scripts\gio-hang.js" />
     <Content Include="Views\DanhGia\_DanhSachDanhGia.cshtml" />
     <Content Include="Views\DanhGia\_FormDanhGia.cshtml" />
     <Content Include="Areas\Admin\Views\Dashboard\Index.cshtml" />

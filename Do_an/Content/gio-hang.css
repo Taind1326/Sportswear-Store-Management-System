@@ -1,0 +1,882 @@
+﻿
+/* =========================================================
+   SPORTIX - GIO HANG
+   ========================================================= */
+
+.cart-container.sportix-shopping {
+    width: 100%;
+    max-width: 1180px;
+    margin: 42px auto 65px;
+    padding: 0 20px;
+    color: #17283D;
+}
+
+/* =========================================================
+   HEADER
+   ========================================================= */
+
+.sportix-shopping .cart-heading {
+    margin-bottom: 28px;
+}
+
+.sportix-shopping .cart-heading-kicker {
+    margin-bottom: 8px;
+    color: #0875D1;
+    font-size: .72rem;
+    font-weight: 900;
+    letter-spacing: .13em;
+}
+
+.sportix-shopping .cart-title {
+    margin: 0;
+    color: #14243A;
+    font-size: clamp(1.7rem, 3vw, 2.35rem);
+    font-weight: 900;
+    letter-spacing: -.035em;
+}
+
+.sportix-shopping .cart-heading-subtitle {
+    margin: 8px 0 0;
+    color: #77869A;
+    font-size: .92rem;
+    line-height: 1.6;
+}
+
+/* =========================================================
+   THONG BAO
+   ========================================================= */
+
+.sportix-shopping .cart-alert {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+    padding: 13px 16px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    font-size: .88rem;
+    font-weight: 700;
+}
+
+    .sportix-shopping .cart-alert i {
+        flex: 0 0 auto;
+        font-size: 1.05rem;
+    }
+
+.sportix-shopping .cart-success {
+    border-color: #B8E5CE;
+    background: #EFFBF4;
+    color: #177447;
+}
+
+.sportix-shopping .cart-error {
+    border-color: #F3C7CE;
+    background: #FFF3F4;
+    color: #B42338;
+}
+
+/* =========================================================
+   NOI DUNG GIO HANG
+   ========================================================= */
+
+.sportix-shopping .cart-content {
+    display: block;
+    width: 100%;
+}
+
+.sportix-shopping .cart-list-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+    .sportix-shopping .cart-list-heading h2 {
+        margin: 0;
+        color: #17283D;
+        font-size: 1.12rem;
+        font-weight: 900;
+    }
+
+    .sportix-shopping .cart-list-heading p {
+        margin: 5px 0 0;
+        color: #7A8798;
+        font-size: .83rem;
+    }
+
+.sportix-shopping .cart-items-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    flex: 0 0 auto;
+    padding: 8px 12px;
+    border: 1px solid #D7E9F8;
+    border-radius: 999px;
+    background: #F0F8FF;
+    color: #0875D1;
+    font-size: .8rem;
+    font-weight: 850;
+}
+
+/* =========================================================
+   CANH BAO TON KHO
+   ========================================================= */
+
+.sportix-shopping .cart-stock-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 15px;
+    padding: 14px 16px;
+    border: 1px solid #F5D79C;
+    border-radius: 12px;
+    background: #FFFAEB;
+    color: #925B0B;
+}
+
+    .sportix-shopping .cart-stock-alert > i {
+        margin-top: 2px;
+        font-size: 1.15rem;
+    }
+
+    .sportix-shopping .cart-stock-alert strong {
+        display: block;
+        font-size: .88rem;
+        font-weight: 900;
+    }
+
+    .sportix-shopping .cart-stock-alert p {
+        margin: 4px 0 0;
+        font-size: .81rem;
+        line-height: 1.5;
+    }
+
+/* =========================================================
+   BANG GIO HANG
+   ========================================================= */
+
+.sportix-shopping .cart-table-wrapper {
+    overflow: hidden;
+    border: 1px solid #DFE8F1;
+    border-radius: 17px;
+    background: #fff;
+    box-shadow: 0 9px 28px rgba(20, 60, 100, .045);
+}
+
+    .sportix-shopping .cart-table-wrapper .table-responsive {
+        margin: 0;
+    }
+
+.sportix-shopping .cart-table {
+    width: 100%;
+    min-width: 850px;
+    margin: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: #fff;
+}
+
+    .sportix-shopping .cart-table th {
+        padding: 16px 14px;
+        border: 0;
+        border-bottom: 1px solid #E5EDF5;
+        background: #F7FAFD;
+        color: #64748B;
+        font-size: .75rem;
+        font-weight: 900;
+        letter-spacing: .035em;
+        text-align: center;
+        white-space: nowrap;
+    }
+
+        .sportix-shopping .cart-table th:first-child {
+            padding-left: 22px;
+            text-align: left;
+        }
+
+    .sportix-shopping .cart-table td {
+        padding: 20px 13px;
+        border: 0;
+        border-bottom: 1px solid #EDF1F5;
+        color: #33445A;
+        font-size: .85rem;
+        text-align: center;
+        vertical-align: middle;
+    }
+
+    .sportix-shopping .cart-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .sportix-shopping .cart-table tbody tr {
+        transition: background .15s ease;
+    }
+
+        .sportix-shopping .cart-table tbody tr:hover {
+            background: #FCFDFF;
+        }
+
+    .sportix-shopping .cart-table .cart-col-product {
+        width: 36%;
+        min-width: 290px;
+        text-align: left;
+    }
+
+/* =========================================================
+   THONG TIN SAN PHAM
+   ========================================================= */
+
+.sportix-shopping .cart-product {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    min-width: 265px;
+    text-align: left;
+}
+
+.sportix-shopping .cart-product-image {
+    display: grid;
+    flex: 0 0 94px;
+    width: 94px;
+    height: 94px;
+    place-items: center;
+    overflow: hidden;
+    border: 1px solid #E4ECF4;
+    border-radius: 13px;
+    background: #F6FAFE;
+}
+
+    .sportix-shopping .cart-product-image img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        padding: 6px;
+        object-fit: contain;
+    }
+
+.sportix-shopping .cart-image-placeholder {
+    color: #94A3B8;
+    font-size: 1.5rem;
+}
+
+.sportix-shopping .cart-product-info {
+    min-width: 0;
+}
+
+.sportix-shopping .cart-product-name {
+    display: inline-block;
+    margin-bottom: 6px;
+    color: #17283D;
+    font-size: .9rem;
+    font-weight: 900;
+    line-height: 1.45;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+    .sportix-shopping .cart-product-name:hover {
+        color: #0875D1;
+    }
+
+.sportix-shopping .cart-product-sku {
+    margin-bottom: 5px;
+    color: #8794A5;
+    font-size: .74rem;
+}
+
+.sportix-shopping .cart-product-variant {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    color: #68788C;
+    font-size: .77rem;
+}
+
+.sportix-shopping .cart-variant-divider {
+    color: #B4C0CD;
+}
+
+.sportix-shopping .cart-product-warning {
+    display: flex;
+    align-items: flex-start;
+    gap: 5px;
+    margin-top: 7px;
+    color: #BE293E;
+    font-size: .74rem;
+    font-weight: 750;
+    line-height: 1.4;
+}
+
+/* =========================================================
+   GIA SAN PHAM
+   ========================================================= */
+
+.sportix-shopping .cart-unit-price {
+    color: #263A52;
+    font-size: .87rem;
+    font-weight: 850;
+    white-space: nowrap;
+}
+
+.sportix-shopping .cart-original-price {
+    margin-top: 4px;
+    color: #9AA5B2;
+    font-size: .74rem;
+    text-decoration: line-through;
+    white-space: nowrap;
+}
+
+.sportix-shopping .cart-discount-badge {
+    display: inline-flex;
+    margin-top: 5px;
+    padding: 3px 7px;
+    border-radius: 6px;
+    background: #FFF0F1;
+    color: #C9364B;
+    font-size: .69rem;
+    font-weight: 900;
+}
+
+/* =========================================================
+   SO LUONG - NUT CONG TRU
+   ========================================================= */
+
+.sportix-shopping .cart-quantity-form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+}
+
+.sportix-shopping .cart-quantity-control {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    min-height: 39px;
+    padding: 3px;
+    border: 1px solid #DCE6F0;
+    border-radius: 11px;
+    background: #F8FAFC;
+}
+
+.sportix-shopping .cart-quantity-btn {
+    display: grid;
+    flex: 0 0 31px;
+    width: 31px;
+    height: 31px;
+    padding: 0;
+    place-items: center;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #0875D1;
+    font-size: .9rem;
+    cursor: pointer;
+    transition: background .16s ease, color .16s ease;
+}
+
+    .sportix-shopping .cart-quantity-btn:hover:not(:disabled) {
+        background: #E4F2FF;
+        color: #005EB8;
+    }
+
+    .sportix-shopping .cart-quantity-btn:disabled {
+        color: #B8C4D0;
+        cursor: not-allowed;
+        opacity: .55;
+    }
+
+.sportix-shopping .cart-quantity {
+    width: 42px;
+    min-width: 42px;
+    height: 31px;
+    padding: 0 2px;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: #17283D;
+    font-size: .86rem;
+    font-weight: 900;
+    text-align: center;
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+
+    .sportix-shopping .cart-quantity::-webkit-inner-spin-button,
+    .sportix-shopping .cart-quantity::-webkit-outer-spin-button {
+        margin: 0;
+        appearance: none;
+        -webkit-appearance: none;
+    }
+
+    .sportix-shopping .cart-quantity:focus {
+        outline: 0;
+    }
+
+.sportix-shopping .cart-quantity-control:focus-within {
+    border-color: #76B9E9;
+    box-shadow: 0 0 0 3px rgba(8, 117, 209, .09);
+}
+
+.sportix-shopping .cart-quantity-error {
+    width: 150px;
+    margin: 0;
+    font-size: .7rem;
+    text-align: center;
+}
+
+.sportix-shopping .cart-btn-update {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 30px;
+    padding: 5px 9px;
+    border: 1px solid #D4E8F8;
+    border-radius: 8px;
+    background: #F1F8FF;
+    color: #0875D1;
+    font-size: .72rem;
+    font-weight: 850;
+    cursor: pointer;
+    transition: .16s ease;
+}
+
+    .sportix-shopping .cart-btn-update:hover {
+        border-color: #9CCCF0;
+        background: #E5F3FF;
+    }
+
+.sportix-shopping .cart-quantity-unavailable {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+    .sportix-shopping .cart-quantity-unavailable span {
+        color: #BE293E;
+        font-size: .73rem;
+        font-weight: 800;
+    }
+
+/* =========================================================
+   THANH TIEN
+   ========================================================= */
+
+.sportix-shopping .cart-line-total {
+    color: #0875D1;
+    font-size: .9rem;
+    font-weight: 900;
+    white-space: nowrap;
+}
+
+/* =========================================================
+   NUT XOA
+   ========================================================= */
+
+.sportix-shopping .cart-delete-form {
+    margin: 0;
+}
+
+.sportix-shopping .cart-btn-delete {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 7px 11px;
+    border: 1px solid #F0D1D6;
+    border-radius: 9px;
+    background: #FFF8F8;
+    color: #C6374B;
+    font-size: .77rem;
+    font-weight: 850;
+    cursor: pointer;
+    transition: .16s ease;
+}
+
+    .sportix-shopping .cart-btn-delete:hover {
+        border-color: #E7ADB7;
+        background: #FFF0F2;
+        color: #A51F33;
+    }
+
+/* =========================================================
+   TONG KET
+   ========================================================= */
+
+.sportix-shopping .cart-summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(330px, 440px);
+    align-items: center;
+    gap: 30px;
+    margin-top: 22px;
+    padding: 25px 28px;
+    border: 1px solid #DDE8F2;
+    border-radius: 17px;
+    background: #fff;
+    box-shadow: 0 9px 28px rgba(20, 60, 100, .05);
+}
+
+.sportix-shopping .cart-summary-note {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.sportix-shopping .cart-summary-icon {
+    display: grid;
+    flex: 0 0 48px;
+    width: 48px;
+    height: 48px;
+    place-items: center;
+    border-radius: 15px;
+    background: #EAF5FF;
+    color: #0875D1;
+    font-size: 1.35rem;
+}
+
+.sportix-shopping .cart-summary-note strong {
+    display: block;
+    color: #1C3048;
+    font-size: .92rem;
+    font-weight: 900;
+}
+
+.sportix-shopping .cart-summary-note p {
+    margin: 5px 0 0;
+    color: #7A8798;
+    font-size: .81rem;
+    line-height: 1.55;
+}
+
+.sportix-shopping .cart-summary-content {
+    width: 100%;
+}
+
+.sportix-shopping .cart-summary-count {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #E9EFF5;
+    color: #64748B;
+    font-size: .85rem;
+}
+
+    .sportix-shopping .cart-summary-count strong {
+        color: #34445A;
+        font-weight: 850;
+        white-space: nowrap;
+    }
+
+.sportix-shopping .cart-summary-content .cart-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 14px 0 6px;
+    color: #263A52;
+    font-size: .9rem;
+    font-weight: 850;
+}
+
+    .sportix-shopping .cart-summary-content .cart-total strong {
+        color: #0875D1;
+        font-size: clamp(1.3rem, 2.5vw, 1.65rem);
+        font-weight: 950;
+        white-space: nowrap;
+    }
+
+.sportix-shopping .cart-summary-hint {
+    margin: 8px 0 16px;
+    color: #8996A6;
+    font-size: .76rem;
+    line-height: 1.5;
+}
+
+.sportix-shopping .cart-summary-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.sportix-shopping .cart-btn-continue,
+.sportix-shopping .cart-btn-checkout {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 15px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    font-size: .83rem;
+    font-weight: 900;
+    line-height: 1.4;
+    text-decoration: none;
+    transition: .18s ease;
+}
+
+.sportix-shopping .cart-btn-continue {
+    border-color: #D7E5F1;
+    background: #fff;
+    color: #0875D1;
+}
+
+    .sportix-shopping .cart-btn-continue:hover {
+        border-color: #A9D1F1;
+        background: #F1F8FF;
+        color: #005BAE;
+    }
+
+.sportix-shopping .cart-btn-checkout {
+    border-color: #0065C9;
+    background: linear-gradient(110deg, #119DFF, #0065C9);
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(0, 101, 201, .16);
+}
+
+    .sportix-shopping .cart-btn-checkout:hover {
+        border-color: #0055AA;
+        background: #005EB8;
+        color: #fff;
+        box-shadow: 0 8px 20px rgba(0, 101, 201, .23);
+        transform: translateY(-1px);
+    }
+
+.sportix-shopping .cart-btn-checkout-disabled {
+    border-color: #D5DEE8;
+    background: #E8EDF2;
+    color: #8290A0;
+    box-shadow: none;
+    cursor: not-allowed;
+}
+
+/* =========================================================
+   GIO HANG TRONG
+   ========================================================= */
+
+.sportix-shopping .cart-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 65px 22px;
+    border: 1px solid #DFE8F1;
+    border-radius: 18px;
+    background: #fff;
+    text-align: center;
+    box-shadow: 0 9px 28px rgba(20, 60, 100, .045);
+}
+
+.sportix-shopping .cart-empty-icon {
+    display: grid;
+    width: 76px;
+    height: 76px;
+    margin-bottom: 18px;
+    place-items: center;
+    border-radius: 24px;
+    background: #EAF5FF;
+    color: #0875D1;
+    font-size: 2rem;
+}
+
+.sportix-shopping .cart-empty h2 {
+    margin: 0;
+    color: #17283D;
+    font-size: 1.3rem;
+    font-weight: 900;
+}
+
+.sportix-shopping .cart-empty p {
+    max-width: 430px;
+    margin: 9px 0 21px;
+    color: #77869A;
+    font-size: .9rem;
+    line-height: 1.6;
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 991.98px) {
+    .sportix-shopping .cart-summary {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 20px;
+    }
+
+    .sportix-shopping .cart-summary-content {
+        max-width: none;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .cart-container.sportix-shopping {
+        margin-top: 25px;
+        padding: 0 15px;
+    }
+
+    .sportix-shopping .cart-heading {
+        margin-bottom: 21px;
+    }
+
+    .sportix-shopping .cart-list-heading {
+        align-items: flex-start;
+    }
+
+    .sportix-shopping .cart-table {
+        min-width: 850px;
+        font-size: .8rem;
+    }
+
+        .sportix-shopping .cart-table th {
+            padding: 13px 10px;
+        }
+
+        .sportix-shopping .cart-table td {
+            padding: 14px 9px;
+        }
+
+    .sportix-shopping .cart-product {
+        min-width: 245px;
+        gap: 10px;
+    }
+
+    .sportix-shopping .cart-product-image {
+        flex-basis: 72px;
+        width: 72px;
+        height: 72px;
+    }
+
+    .sportix-shopping .cart-summary {
+        padding: 19px;
+    }
+
+    .sportix-shopping .cart-summary-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+        .sportix-shopping .cart-summary-actions a {
+            width: 100%;
+        }
+
+    .sportix-shopping .cart-btn-continue,
+    .sportix-shopping .cart-btn-checkout {
+        width: 100%;
+    }
+}
+
+@media (max-width: 420px) {
+    .sportix-shopping .cart-title {
+        font-size: 1.65rem;
+    }
+
+    .sportix-shopping .cart-items-badge {
+        padding: 7px 9px;
+        font-size: .73rem;
+    }
+
+    .sportix-shopping .cart-summary {
+        padding: 16px;
+    }
+
+    .sportix-shopping .cart-summary-icon {
+        flex-basis: 41px;
+        width: 41px;
+        height: 41px;
+        font-size: 1.15rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sportix-shopping *,
+    .sportix-shopping *::before,
+    .sportix-shopping *::after {
+        transition: none !important;
+    }
+}
+/* =========================================================
+   CART TOAST - THONG BAO SPORTIX
+   ========================================================= */
+
+.cart-container .cart-toast {
+    position: fixed;
+    top: 95px;
+    right: 24px;
+    z-index: 1085;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: min(420px, calc(100vw - 30px));
+    padding: 15px 17px;
+    border: 1px solid #B8E5CE;
+    border-radius: 14px;
+    background: #FFFFFF;
+    color: #177447;
+    box-shadow: 0 12px 35px rgba(15, 40, 65, .16);
+    font-size: .88rem;
+    font-weight: 750;
+    animation: cartToastIn .25s ease-out;
+}
+
+.cart-container .cart-toast-error {
+    border-color: #F3C7CE;
+    color: #B42338;
+}
+
+.cart-container .cart-toast > i {
+    flex: 0 0 auto;
+    font-size: 1.2rem;
+}
+
+.cart-container .cart-toast span {
+    flex: 1;
+    line-height: 1.5;
+}
+
+.cart-container .cart-toast-close {
+    display: grid;
+    flex: 0 0 30px;
+    width: 30px;
+    height: 30px;
+    place-items: center;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #8290A0;
+    cursor: pointer;
+}
+
+    .cart-container .cart-toast-close:hover {
+        background: #F1F5F9;
+        color: #26384D;
+    }
+
+@keyframes cartToastIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 575px) {
+    .cart-container .cart-toast {
+        top: 75px;
+        right: 15px;
+    }
+}

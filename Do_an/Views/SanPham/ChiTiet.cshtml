@@ -1,4 +1,4 @@
-﻿﻿
+﻿
 @model Do_an.Models.SanPham
 @using System
 @using System.Linq
@@ -8,6 +8,7 @@
 @{
     ViewBag.Title = Model.TenSanPham;
     var vi = CultureInfo.GetCultureInfo("vi-VN");
+
     bool laAdmin;
     using (var db = new Do_an.Models.SPORTIXEntities())
     {
@@ -59,15 +60,22 @@
             giaBanDau += " – " + caoNhat.ToString("N0", vi) + " đ";
         }
     }
+
+    string urlDangNhap = Url.Action(
+        "DangNhap",
+        "TaiKhoan",
+        new
+        {
+            area = "",
+            returnUrl = Request.RawUrl
+        });
 }
 
 @section Styles {
     <link href="@Url.Content("~/Content/mua-sam.css")" rel="stylesheet" />
     <link href="@Url.Content("~/Content/san-pham.css")" rel="stylesheet" />
-    <link href="@Url.Content("~/Content/chi-tiet-san-pham.css")"
-          rel="stylesheet" />
-    <link href="@Url.Content("~/Content/danh-gia.css")"
-          rel="stylesheet" />
+    <link href="@Url.Content("~/Content/chi-tiet-san-pham.css")" rel="stylesheet" />
+    <link href="@Url.Content("~/Content/danh-gia.css")" rel="stylesheet" />
 }
 
 <div id="chiTietSanPham"
@@ -76,16 +84,19 @@
      data-anh-mac-dinh="@anhMacDinh"
      data-gia-ban-dau="@giaBanDau">
 
-    <nav class="mb-3" aria-label="Đường dẫn">
+    <nav class="detail-breadcrumb mb-3" aria-label="Đường dẫn">
         <a href="@Url.Action("Index", "SanPham", new { area = "" })"
            class="text-decoration-none">
             <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
             Danh sách sản phẩm
         </a>
     </nav>
+
     <div class="detail-card">
 
-        <div>
+        <!-- HINH ANH SAN PHAM -->
+        <div class="detail-gallery">
+
             <div class="detail-main-image">
                 @if (!string.IsNullOrEmpty(anhMacDinh))
                 {
@@ -95,9 +106,10 @@
                 }
                 else
                 {
-                    <span class="text-secondary">
-                        Chưa có ảnh sản phẩm
-                    </span>
+                    <div class="detail-no-image">
+                        <i class="bi bi-image" aria-hidden="true"></i>
+                        <span>Chưa có ảnh sản phẩm</span>
+                    </div>
                 }
             </div>
 
@@ -126,16 +138,21 @@
             }
         </div>
 
+        <!-- THONG TIN / LUA CHON SAN PHAM -->
         <div class="detail-info">
 
-            <h1>@Model.TenSanPham</h1>
+            <div class="detail-heading">
 
-            @if (Model.ThuongHieu != null)
-            {
-                <p class="text-secondary mb-3">
-                    @Model.ThuongHieu.TenThuongHieu
-                </p>
-            }
+                <h1>@Model.TenSanPham</h1>
+
+                @if (Model.ThuongHieu != null)
+                {
+                    <p class="text-secondary mb-3">
+                        @Model.ThuongHieu.TenThuongHieu
+                    </p>
+                }
+
+            </div>
 
             <div id="giaSanPham"
                  class="detail-price"
@@ -145,16 +162,17 @@
 
             @if (Model.PhanTramGiam > 0)
             {
-                <span class="badge bg-primary mt-2">
+                <span class="detail-discount mt-3">
+                    <i class="bi bi-tag-fill" aria-hidden="true"></i>
                     Giảm @Model.PhanTramGiam%
                 </span>
             }
 
             @if (nhomMau.Count > 0)
             {
-                <div class="mt-4">
+                <div class="detail-choice-block mt-4">
 
-                    <h2 class="h6 fw-semibold">Màu</h2>
+                    <h2 class="detail-section-title">Màu sắc</h2>
 
                     <div class="detail-options"
                          role="group"
@@ -177,7 +195,7 @@
 
                             string nhan = mau == "Mặc định"
                                 ? Model.TenSanPham
-                                : Model.TenSanPham + " - " + mau;
+                                : mau;
 
                             <button type="button"
                                     class="detail-option detail-color"
@@ -195,17 +213,18 @@
                                 <span>@nhan</span>
                             </button>
                         }
+
                     </div>
                 </div>
 
-                <div class="mt-4">
+                <div class="detail-choice-block mt-4">
 
-                    <h2 class="h6 fw-semibold">
+                    <h2 class="detail-section-title">
                         Kích cỡ / dung tích
                     </h2>
 
-                    <p id="huongDanChonMau" class="text-secondary">
-                        Chọn màu để xem kích cỡ.
+                    <p id="huongDanChonMau" class="detail-help-text">
+                        Chọn màu sắc trước để xem các kích cỡ còn hàng.
                     </p>
 
                     @for (int i = 0; i < nhomMau.Count; i++)
@@ -223,7 +242,7 @@
                                 if (hetHang)
                                 {
                                     <button type="button"
-                                            class="detail-option"
+                                            class="detail-option detail-size"
                                             data-bien-the="@bienThe.MaBienThe"
                                             aria-pressed="false"
                                             disabled="disabled">
@@ -233,14 +252,14 @@
                                         </span>
 
                                         <span class="small">
-                                            (Hết hàng)
+                                            Hết hàng
                                         </span>
                                     </button>
                                 }
                                 else
                                 {
                                     <button type="button"
-                                            class="detail-option"
+                                            class="detail-option detail-size"
                                             data-bien-the="@bienThe.MaBienThe"
                                             aria-pressed="false">
 
@@ -250,12 +269,14 @@
                                     </button>
                                 }
                             }
+
                         </div>
                     }
+
                 </div>
 
                 <p id="tonSanPham"
-                   class="text-secondary mt-3 mb-2"
+                   class="detail-stock mt-3 mb-2"
                    aria-live="polite">
                 </p>
 
@@ -264,14 +285,34 @@
                     using (Html.BeginForm(
                         "Them",
                         "GioHang",
+                        new { area = "" },
                         FormMethod.Post,
-                        new { id = "formThemGioHang", novalidate = "novalidate" }))
+                        new
+                        {
+                            id = "formThemGioHang",
+                            novalidate = "novalidate",
+
+                            data_url_them_ajax = Url.Action(
+                                "ThemAjax",
+                                "GioHang",
+                                new { area = "" }),
+
+                            // MUA NGAY CHUYEN DEN TRANG GIO HANG
+                            data_url_gio_hang = Url.Action(
+                                "Index",
+                                "GioHang",
+                                new { area = "" }),
+
+                            data_url_dang_nhap = urlDangNhap
+                        }))
                     {
                         @Html.AntiForgeryToken()
 
-                        <div id="vungSoLuong" hidden>
+                        <div id="vungSoLuong"
+                             class="detail-buy-panel"
+                             hidden>
 
-                            <div class="mb-3">
+                            <div class="detail-quantity-group">
 
                                 <label for="soLuongSanPham"
                                        class="form-label">
@@ -281,31 +322,73 @@
                                 <input id="soLuongSanPham"
                                        name="soLuong"
                                        type="number"
-                                       class="form-control"
+                                       class="form-control detail-quantity-input"
                                        value="1"
                                        min="1"
                                        step="1"
+                                       inputmode="numeric"
                                        disabled />
 
-                                <span id="loiSoLuongSanPham" class="shopping-field-error" aria-live="polite"></span>
+                                <span id="loiSoLuongSanPham"
+                                      class="shopping-field-error"
+                                      aria-live="polite">
+                                </span>
+
                                 <input id="maBienTheDangChon"
                                        name="maBienThe"
                                        type="hidden" />
                             </div>
 
-                            <button type="submit"
-                                    class="btn btn-primary">
+                            <div class="detail-purchase-actions">
 
-                                <i class="bi bi-cart-plus"
-                                   aria-hidden="true"></i>
+                                <!-- THEM VAO GIO -->
+                                <button type="submit"
+                                        id="btnThemGioHang"
+                                        class="detail-btn-add">
 
-                                Thêm vào giỏ hàng
-                            </button>
+                                    <i class="bi bi-cart-plus"
+                                       aria-hidden="true"></i>
+
+                                    <span>Thêm vào giỏ hàng</span>
+                                </button>
+
+                                <!-- MUA NGAY -->
+                                <button type="button"
+                                        id="btnMuaNgay"
+                                        class="detail-btn-buy">
+
+                                    <i class="bi bi-lightning-fill"
+                                       aria-hidden="true"></i>
+
+                                    <span>Mua ngay</span>
+                                </button>
+
+                            </div>
+
+                            <div id="thongBaoThemGioHang"
+                                 class="detail-cart-toast"
+                                 role="status"
+                                 aria-live="polite"
+                                 hidden>
+                            </div>
+
+                            <p class="detail-purchase-note">
+                                Thêm vào giỏ để tiếp tục mua sắm hoặc chọn
+                                Mua ngay để chuyển đến giỏ hàng.
+                            </p>
 
                         </div>
                     }
                 }
+            }
+            else
+            {
+                <div class="detail-unavailable mt-4">
+                    <i class="bi bi-exclamation-circle"
+                       aria-hidden="true"></i>
 
+                    Sản phẩm hiện chưa có phân loại đang bán.
+                </div>
             }
 
         </div>
@@ -325,8 +408,10 @@
             <p>@Model.MoTa</p>
         </section>
     }
+
     @Html.Partial("_DanhGiaSanPham", Model)
     @Html.Partial("_SanPhamLienQuan", Model)
+
 </div>
 
 @section Scripts {

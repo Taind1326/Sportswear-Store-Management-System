@@ -1,243 +1,861 @@
 ﻿
 @model Do_an.ViewModels.GioHangViewModel
+@using System
+@using System.Linq
 
 @{
     ViewBag.Title = "Giỏ hàng";
+
+    bool gioHangTrong =
+        Model == null ||
+        Model.DongHang == null ||
+        !Model.DongHang.Any();
+
+    bool coSanPhamLoi =
+        !gioHangTrong &&
+        Model.DongHang.Any(x => !x.ConTheMua);
+
+    bool thongBaoLoi = TempData["ThongBaoLoi"] != null;
+
+    string noiDungThongBao = Convert.ToString(
+        thongBaoLoi
+            ? TempData["ThongBaoLoi"]
+            : TempData["ThongBao"]
+    );
 }
-
-
 
 <div class="cart-container sportix-shopping">
 
-    <h1 class="cart-title">Giỏ hàng của bạn</h1>
+    <!-- HEADER -->
+    <div class="cart-heading">
 
-    @if (TempData["ThongBao"] != null)
+        <div class="cart-heading-kicker">
+            SPORTIX / SHOPPING BAG
+        </div>
+
+        <h1 class="cart-title">
+            Giỏ hàng của bạn
+        </h1>
+
+        <p class="cart-heading-subtitle">
+            Kiểm tra sản phẩm và số lượng trước khi tiến hành đặt hàng.
+        </p>
+
+    </div>
+
+
+    <!-- TOAST THONG BAO -->
+    @if (!string.IsNullOrWhiteSpace(noiDungThongBao))
     {
-        <div class="cart-alert cart-success">
-            @TempData["ThongBao"]
+        <div id="cartToast"
+             class="cart-toast @(thongBaoLoi ? "cart-toast-error" : "cart-toast-success")"
+             role="@(thongBaoLoi ? "alert" : "status")"
+             aria-live="polite">
+
+            <i class="bi @(thongBaoLoi ? "bi-exclamation-circle-fill" : "bi-check-circle-fill")"
+               aria-hidden="true"></i>
+
+            <span>@noiDungThongBao</span>
+
+            <button type="button"
+                    class="cart-toast-close"
+                    id="cartToastClose"
+                    aria-label="Đóng thông báo">
+
+                <i class="bi bi-x-lg"
+                   aria-hidden="true"></i>
+
+            </button>
+
         </div>
     }
 
-    @if (Model == null || Model.DongHang == null || !Model.DongHang.Any())
-    {
-        <div class="cart-empty">
-            <h4>Giỏ hàng của bạn đang trống</h4>
-            <p>Hãy chọn những sản phẩm yêu thích để thêm vào giỏ hàng.</p>
 
-            <a href="@Url.Action("Index", "SanPham")"
+    @if (gioHangTrong)
+    {
+        <!-- GIO HANG TRONG -->
+        <div class="cart-empty">
+
+            <div class="cart-empty-icon">
+                <i class="bi bi-bag-x"
+                   aria-hidden="true"></i>
+            </div>
+
+            <h2>Giỏ hàng đang trống</h2>
+
+            <p>
+                Bạn chưa có sản phẩm nào trong giỏ hàng.
+                Hãy khám phá các sản phẩm SPORTIX nhé!
+            </p>
+
+            <a href="@Url.Action(
+                "Index",
+                "SanPham",
+                new { area = "" })"
                class="cart-btn-checkout">
+
+                <i class="bi bi-arrow-left"
+                   aria-hidden="true"></i>
+
                 Tiếp tục mua sắm
             </a>
+
         </div>
     }
     else
     {
-        <div class="table-responsive">
+        <!-- THONG TIN GIO HANG -->
+        <div class="cart-content">
 
-            <table class="cart-table">
+            <div class="cart-list-heading">
 
-                <thead>
-                    <tr>
-                        <th>Sản phẩm</th>
-                        <th>Đơn giá</th>
-                        <th>Số lượng</th>
-                        <th>Thành tiền</th>
-                        <th>Thao tác</th>
-                    </tr>
-                </thead>
+                <div>
+                    <h2>Sản phẩm của bạn</h2>
 
-                <tbody>
+                    <p>
+                        Có @Model.DongHang.Count sản phẩm trong giỏ hàng.
+                    </p>
+                </div>
 
-                    @foreach (var item in Model.DongHang)
-                    {
-                        <tr>
-                            <td>
-                                <div class="cart-product">
+                <span class="cart-items-badge">
+                    <i class="bi bi-bag-check"
+                       aria-hidden="true"></i>
 
-                                    @if (!string.IsNullOrEmpty(item.DuongDanAnh))
-                                    {
-                                        <img src="@Url.Content(item.DuongDanAnh)"
-                                             alt="@item.TenSanPham" />
-                                    }
-                                    else
-                                    {
-                                        <div class="cart-image-placeholder">
-                                            Không có ảnh
-                                        </div>
-                                    }
+                    @Model.TongSoLuong sản phẩm
+                </span>
 
-                                    <div>
-                                        <div class="cart-product-name">
-                                            @item.TenSanPham
-                                        </div>
+            </div>
 
-                                        <div class="cart-muted">
-                                            SKU: @item.SKU
-                                        </div>
 
-                                        <div class="cart-muted">
-                                            Màu: @item.MauSac
-                                            | Size: @item.KichThuoc
-                                        </div>
+            @if (coSanPhamLoi)
+            {
+                <div class="cart-stock-alert" role="alert">
 
-                                        @if (!item.ConTheMua)
-                                        {
-                                            <div class="shopping-field-error">
-                                                Sản phẩm không đủ điều kiện mua.
+                    <i class="bi bi-exclamation-triangle-fill"
+                       aria-hidden="true"></i>
+
+                    <div>
+                        <strong>Cần kiểm tra lại giỏ hàng</strong>
+
+                        <p>
+                            Có sản phẩm không còn đủ điều kiện mua.
+                            Vui lòng kiểm tra số lượng hoặc tình trạng kinh doanh.
+                        </p>
+                    </div>
+
+                </div>
+            }
+
+
+            <!-- BANG SAN PHAM -->
+            <div class="cart-table-wrapper">
+
+                <div class="table-responsive">
+
+                    <table class="cart-table">
+
+                        <thead>
+                            <tr>
+                                <th class="cart-col-product">Sản phẩm</th>
+                                <th>Đơn giá</th>
+                                <th>Số lượng</th>
+                                <th>Thành tiền</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var item in Model.DongHang)
+                            {
+                                <tr class="cart-item-row">
+
+                                    <!-- SAN PHAM -->
+                                    <td class="cart-col-product">
+
+                                        <div class="cart-product">
+
+                                            @if (!string.IsNullOrEmpty(item.DuongDanAnh))
+                                            {
+                                                <div class="cart-product-image">
+
+                                                    <img src="@Url.Content(item.DuongDanAnh)"
+                                                         alt="@item.TenSanPham"
+                                                         loading="lazy" />
+
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <div class="cart-product-image cart-image-placeholder">
+
+                                                    <i class="bi bi-image"
+                                                       aria-hidden="true"></i>
+
+                                                </div>
+                                            }
+
+                                            <div class="cart-product-info">
+
+                                                <a href="@Url.Action(
+                                                    "ChiTiet",
+                                                    "SanPham",
+                                                    new
+                                                    {
+                                                        area = "",
+                                                        id = item.MaBienThe
+                                                    })"
+                                                   class="cart-product-name">
+
+                                                    @item.TenSanPham
+
+                                                </a>
+
+                                                <div class="cart-product-sku">
+                                                    SKU: @item.SKU
+                                                </div>
+
+                                                <div class="cart-product-variant">
+
+                                                    <span>
+                                                        Màu: @item.MauSac
+                                                    </span>
+
+                                                    <span class="cart-variant-divider">·</span>
+
+                                                    <span>
+                                                        Size: @item.KichThuoc
+                                                    </span>
+
+                                                </div>
+
+                                                @if (!item.ConTheMua)
+                                                {
+                                                    <div class="cart-product-warning">
+
+                                                        <i class="bi bi-exclamation-circle-fill"
+                                                           aria-hidden="true"></i>
+
+                                                        Sản phẩm không đủ điều kiện mua.
+
+                                                    </div>
+                                                }
+
                                             </div>
+
+                                        </div>
+
+                                    </td>
+
+
+                                    <!-- DON GIA -->
+                                    <td>
+
+                                        <div class="cart-unit-price">
+                                            @item.DonGia.ToString("N0") đ
+                                        </div>
+
+                                        @if (item.PhanTramGiam > 0)
+                                        {
+                                            <div class="cart-original-price">
+                                                @item.GiaGoc.ToString("N0") đ
+                                            </div>
+
+                                            <span class="cart-discount-badge">
+                                                -@item.PhanTramGiam%
+                                            </span>
                                         }
-                                    </div>
 
-                                </div>
-                            </td>
+                                    </td>
 
-                            <td>
-                                <div class="cart-price">
-                                    @item.DonGia.ToString("N0") đ
-                                </div>
 
-                                @if (item.PhanTramGiam > 0)
-                                {
-                                    <div class="cart-muted">
-                                        Giá gốc:
-                                        <s>@item.GiaGoc.ToString("N0") đ</s>
-                                    </div>
-                                    <div class="cart-muted">
-                                        Giảm @item.PhanTramGiam%
-                                    </div>
-                                }
-                            </td>
+                                    <!-- SO LUONG -->
+                                    <td>
 
-                            <td>
-                                @using (Html.BeginForm(
-                                    "CapNhat",
-                                    "GioHang",
-                                    FormMethod.Post,
-                                    new { @class = "m-0", novalidate = "novalidate" }))
-                                {
-                                    @Html.AntiForgeryToken()
+                                        @using (Html.BeginForm(
+                                            "CapNhat",
+                                            "GioHang",
+                                            new { area = "" },
+                                            FormMethod.Post,
+                                            new
+                                            {
+                                                @class = "cart-quantity-form",
+                                                novalidate = "novalidate"
+                                            }))
+                                        {
+                                            @Html.AntiForgeryToken()
 
-                                    <input type="hidden"
-                                           name="id"
-                                           value="@item.MaChiTietGioHang" />
+                                            <input type="hidden"
+                                                   name="id"
+                                                   value="@item.MaChiTietGioHang" />
 
-                                    if (item.SoLuongTon > 0)
-                                    {
-                                        <input type="number"
-                                               name="soLuong"
-                                               class="cart-quantity"
-                                               value="@item.SoLuong"
-                                               min="1"
-                                               max="@item.SoLuongTon"
-                                               required />
+                                            if (item.SoLuongTon > 0)
+                                            {
+                                                <div class="cart-quantity-control"
+                                                     role="group"
+                                                     aria-label="Điều chỉnh số lượng">
 
-                                        <span class="shopping-field-error" data-quantity-error aria-live="polite"></span>
+                                                    <button type="button"
+                                                            class="cart-quantity-btn"
+                                                            data-quantity-step="-1"
+                                                            aria-label="Giảm số lượng">
 
-                                        <button type="submit"
-                                                class="cart-btn cart-btn-update">
-                                            Cập nhật
+                                                        <i class="bi bi-dash-lg"
+                                                           aria-hidden="true"></i>
+
+                                                    </button>
+
+                                                    <input type="number"
+                                                           name="soLuong"
+                                                           class="cart-quantity"
+                                                           value="@item.SoLuong"
+                                                           min="1"
+                                                           max="@item.SoLuongTon"
+                                                           step="1"
+                                                           required
+                                                           inputmode="numeric"
+                                                           aria-label="Số lượng @item.TenSanPham" />
+
+                                                    <button type="button"
+                                                            class="cart-quantity-btn"
+                                                            data-quantity-step="1"
+                                                            aria-label="Tăng số lượng">
+
+                                                        <i class="bi bi-plus-lg"
+                                                           aria-hidden="true"></i>
+
+                                                    </button>
+
+                                                </div>
+
+                                                <span class="shopping-field-error cart-quantity-error"
+                                                      data-quantity-error
+                                                      aria-live="polite">
+                                                </span>
+
+                                                <button type="submit"
+                                                        class="cart-btn-update">
+
+                                                    <i class="bi bi-arrow-repeat"
+                                                       aria-hidden="true"></i>
+
+                                                    Cập nhật
+
+                                                </button>
+                                            }
+                                            else
+                                            {
+                                                <div class="cart-quantity-unavailable">
+
+                                                    <input type="number"
+                                                           class="cart-quantity"
+                                                           value="@item.SoLuong"
+                                                           disabled="disabled" />
+
+                                                    <span>
+                                                        Hết hàng
+                                                    </span>
+
+                                                </div>
+                                            }
+                                        }
+
+                                    </td>
+
+
+                                    <!-- THANH TIEN -->
+                                    <td>
+
+                                        <strong class="cart-line-total">
+                                            @item.ThanhTien.ToString("N0") đ
+                                        </strong>
+
+                                    </td>
+
+
+                                    <!-- NUT XOA -->
+                                    <td>
+
+                                        <button type="button"
+                                                class="cart-btn-delete"
+                                                data-cart-delete
+                                                data-delete-id="@item.MaChiTietGioHang"
+                                                data-delete-name="@item.TenSanPham">
+
+                                            <i class="bi bi-trash3"
+                                               aria-hidden="true"></i>
+
+                                            <span>Xóa</span>
+
                                         </button>
-                                    }
-                                    else
-                                    {
-                                        <input type="number"
-                                               class="cart-quantity"
-                                               value="@item.SoLuong"
-                                               disabled="disabled" />
-                                    }
-                                }
-                            </td>
 
-                            <td>
-                                <strong class="cart-price">
-                                    @item.ThanhTien.ToString("N0") đ
-                                </strong>
-                            </td>
+                                    </td>
 
-                            <td>
-                                <button type="button" class="cart-btn cart-btn-delete"
-                                        data-bs-toggle="modal" data-bs-target="#xoaGioHangModal-@item.MaChiTietGioHang">
-                                    Xóa
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+
+            <!-- TONG KET GIO HANG -->
+            <div class="cart-summary">
+
+                <div class="cart-summary-note">
+
+                    <div class="cart-summary-icon">
+                        <i class="bi bi-shield-check"
+                           aria-hidden="true"></i>
+                    </div>
+
+                    <div>
+                        <strong>Sẵn sàng cho bước tiếp theo?</strong>
+
+                        <p>
+                            Hãy kiểm tra lại sản phẩm và số lượng trước khi đặt hàng.
+                        </p>
+                    </div>
+
+                </div>
+
+
+                <div class="cart-summary-content">
+
+                    <div class="cart-summary-count">
+
+                        <span>Tổng số lượng</span>
+
+                        <strong>
+                            @Model.TongSoLuong sản phẩm
+                        </strong>
+
+                    </div>
+
+                    <div class="cart-total">
+
+                        <span>Tổng tiền hàng</span>
+
+                        <strong>
+                            @Model.TienHang.ToString("N0") đ
+                        </strong>
+
+                    </div>
+
+                    <p class="cart-summary-hint">
+                        Phí vận chuyển và mã giảm giá sẽ được tính ở bước đặt hàng.
+                    </p>
+
+
+                    <div class="cart-summary-actions">
+
+                        <a href="@Url.Action(
+                            "Index",
+                            "SanPham",
+                            new { area = "" })"
+                           class="cart-btn-continue">
+
+                            <i class="bi bi-arrow-left"
+                               aria-hidden="true"></i>
+
+                            Tiếp tục mua sắm
+
+                        </a>
+
+                        @if (coSanPhamLoi)
+                        {
+                            <button type="button"
+                                    class="cart-btn-checkout cart-btn-checkout-disabled"
+                                    disabled>
+
+                                <i class="bi bi-exclamation-circle"
+                                   aria-hidden="true"></i>
+
+                                Kiểm tra sản phẩm
+
+                            </button>
+                        }
+                        else
+                        {
+                            <a href="@Url.Action(
+                                "DatHang",
+                                "DonHang",
+                                new { area = "" })"
+                               class="cart-btn-checkout">
+
+                                Tiến hành đặt hàng
+
+                                <i class="bi bi-arrow-right"
+                                   aria-hidden="true"></i>
+
+                            </a>
+                        }
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- MODAL XAC NHAN XOA -->
+            <div class="modal fade sportix-logout"
+                 id="cartDeleteModal"
+                 tabindex="-1"
+                 aria-labelledby="cartDeleteTitle"
+                 aria-hidden="true">
+
+                <div class="modal-dialog modal-dialog-centered">
+
+                    <div class="modal-content">
+
+                        <div class="modal-body">
+
+                            <span class="sportix-logout-icon"
+                                  aria-hidden="true">
+
+                                <i class="bi bi-trash3"></i>
+
+                            </span>
+
+                            <h2 id="cartDeleteTitle">
+                                Xóa sản phẩm khỏi giỏ hàng?
+                            </h2>
+
+                            <p id="cartDeleteDescription">
+                                Bạn có chắc chắn muốn xóa sản phẩm này?
+                            </p>
+
+
+                            @using (Html.BeginForm(
+                                "Xoa",
+                                "GioHang",
+                                new { area = "" },
+                                FormMethod.Post,
+                                new
+                                {
+                                    id = "cartDeleteForm",
+                                    @class = "sportix-logout-actions",
+                                    novalidate = "novalidate"
+                                }))
+                            {
+                                @Html.AntiForgeryToken()
+
+                                <input type="hidden"
+                                       name="id"
+                                       id="cartDeleteId" />
+
+                                <button type="button"
+                                        class="btn sportix-logout-stay"
+                                        data-bs-dismiss="modal">
+
+                                    Giữ lại
+
                                 </button>
-                            </td>
-                        </tr>
-                    }
 
-                </tbody>
+                                <button type="submit"
+                                        class="btn sportix-logout-confirm">
 
-            </table>
+                                    <i class="bi bi-trash3 me-1"
+                                       aria-hidden="true"></i>
 
-        </div>
+                                    Xóa sản phẩm
 
-        <div class="cart-summary">
+                                </button>
+                            }
 
-            <div>
-                Tổng số lượng:
-                <strong>@Model.TongSoLuong sản phẩm</strong>
+                        </div>
+                    </div>
+                </div>
+
             </div>
 
-            <div class="cart-total">
-                Tổng tiền hàng:
-                @Model.TienHang.ToString("N0") đ
-            </div>
-
-            <p class="cart-muted">
-                Phí vận chuyển và mã giảm giá sẽ được tính ở bước đặt hàng.
-            </p>
-
-            <a href="@Url.Action("Index", "SanPham")"
-               class="cart-btn-checkout">
-                Tiếp tục mua sắm
-            </a>
-
-            <a href="@Url.Action("DatHang", "DonHang")"
-               class="cart-btn-checkout">
-                Tiến hành đặt hàng
-            </a>
-
-
         </div>
-    }
-
-    @if (TempData["ThongBaoLoi"] != null)
-    {
-        <p class="shopping-action-error" role="alert">@TempData["ThongBaoLoi"]</p>
     }
 
 </div>
 
 
-@if (Model != null && Model.DongHang != null)
-{
-    foreach (var item in Model.DongHang)
-    {
-        <div class="modal fade sportix-logout" id="xoaGioHangModal-@item.MaChiTietGioHang" tabindex="-1"
-             aria-labelledby="xoaGioHangTitle-@item.MaChiTietGioHang" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content">
-                    <div class="modal-body">
-                        <span class="sportix-logout-icon" aria-hidden="true"><i class="bi bi-trash"></i></span>
-                        <h2 id="xoaGioHangTitle-@item.MaChiTietGioHang">Xóa sản phẩm khỏi giỏ?</h2>
-                        <p>Bạn có chắc muốn xóa <strong>@item.TenSanPham</strong> khỏi giỏ hàng?</p>
-                        @using (Html.BeginForm("Xoa", "GioHang", FormMethod.Post,
-                            new { @class = "sportix-logout-actions", novalidate = "novalidate" }))
-                        {
-                            @Html.AntiForgeryToken()
-                            <input type="hidden" name="id" value="@item.MaChiTietGioHang" />
-                            <button type="button" class="btn sportix-logout-stay" data-bs-dismiss="modal">Hủy</button>
-                            <button type="submit" class="btn sportix-logout-confirm">Xóa sản phẩm</button>
-                        }
-                    </div>
-                </div>
-            </div>
-        </div>
-    }
+@section Styles {
+
+    <link href="@Url.Content("~/Content/mua-sam.css")"
+          rel="stylesheet" />
+
+    <link href="@Url.Content("~/Content/gio-hang.css")"
+          rel="stylesheet" />
+
+    <style>
+
+        /* TOAST THONG BAO */
+        .cart-container .cart-toast {
+            position: fixed;
+            top: 95px;
+            right: 24px;
+            z-index: 1090;
+
+            display: flex;
+            align-items: center;
+            gap: 12px;
+
+            width: min(420px, calc(100vw - 30px));
+            padding: 15px 17px;
+
+            border: 1px solid #B8E5CE;
+            border-radius: 14px;
+
+            background: #FFFFFF;
+            color: #177447;
+
+            box-shadow: 0 12px 35px rgba(15, 40, 65, .16);
+
+            font-size: .88rem;
+            font-weight: 750;
+
+            animation: cartToastIn .25s ease-out;
+        }
+
+        .cart-container .cart-toast[hidden] {
+            display: none !important;
+        }
+
+        .cart-container .cart-toast-error {
+            border-color: #F3C7CE;
+            color: #B42338;
+        }
+
+        .cart-container .cart-toast > i {
+            flex: 0 0 auto;
+            font-size: 1.2rem;
+        }
+
+        .cart-container .cart-toast span {
+            flex: 1;
+            line-height: 1.5;
+        }
+
+        .cart-container .cart-toast-close {
+            display: grid;
+            flex: 0 0 30px;
+            width: 30px;
+            height: 30px;
+            place-items: center;
+
+            border: 0;
+            border-radius: 8px;
+
+            background: transparent;
+            color: #8290A0;
+
+            cursor: pointer;
+        }
+
+        .cart-container .cart-toast-close:hover {
+            background: #F1F5F9;
+            color: #26384D;
+        }
+
+        @@keyframes cartToastIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @@media (max-width: 575px) {
+            .cart-container .cart-toast {
+                top: 75px;
+                right: 15px;
+            }
+        }
+
+        /* MODAL XOA SAN PHAM */
+        #cartDeleteModal .modal-content {
+            border-radius: 22px;
+        }
+
+        #cartDeleteModal .sportix-logout-icon {
+            color: #C6374B;
+            background: #FFF0F2;
+            border-color: #F5D0D6;
+        }
+
+        #cartDeleteModal .sportix-logout-confirm {
+            --bs-btn-bg: #D93B51;
+            --bs-btn-border-color: #D93B51;
+            --bs-btn-hover-bg: #BD2A40;
+            --bs-btn-hover-border-color: #BD2A40;
+        }
+
+        #cartDeleteModal .sportix-logout-confirm:focus-visible {
+            outline-color: #D93B51;
+        }
+
+    </style>
+
 }
 
-@section Styles {
-    <link href="@Url.Content("~/Content/mua-sam.css")" rel="stylesheet" />
-}
 
 @section Scripts {
+
     <script src="@Url.Content("~/Scripts/mua-sam.js")"></script>
+
+    <script src="@Url.Content("~/Scripts/gio-hang.js")"></script>
+
+    <script>
+        (function () {
+            "use strict";
+
+            document.addEventListener("DOMContentLoaded", function () {
+
+                // =========================================
+                // TOAST THONG BAO
+                // =========================================
+
+                var toast = document.getElementById("cartToast");
+
+                if (toast) {
+
+                    var nutDongToast =
+                        document.getElementById("cartToastClose");
+
+                    var timerToast = null;
+
+                    function dongToast() {
+
+                        if (!toast || !toast.isConnected) {
+                            return;
+                        }
+
+                        toast.style.transition =
+                            "opacity .25s ease, transform .25s ease";
+
+                        toast.style.opacity = "0";
+                        toast.style.transform = "translateY(-8px)";
+
+                        window.setTimeout(function () {
+
+                            if (toast && toast.parentNode) {
+                                toast.parentNode.removeChild(toast);
+                            }
+
+                        }, 260);
+                    }
+
+                    if (nutDongToast) {
+                        nutDongToast.addEventListener(
+                            "click",
+                            dongToast
+                        );
+                    }
+
+                    timerToast = window.setTimeout(
+                        dongToast,
+                        3500
+                    );
+                }
+
+
+                // =========================================
+                // MODAL XAC NHAN XOA SAN PHAM
+                // =========================================
+
+                var modalElement =
+                    document.getElementById("cartDeleteModal");
+
+                var inputId =
+                    document.getElementById("cartDeleteId");
+
+                var moTaXoa =
+                    document.getElementById("cartDeleteDescription");
+
+                if (
+                    !modalElement ||
+                    !inputId ||
+                    !moTaXoa
+                ) {
+                    return;
+                }
+
+                // Bootstrap Modal da duoc nap trong _Layout.
+                if (
+                    !window.bootstrap ||
+                    !window.bootstrap.Modal
+                ) {
+                    console.error(
+                        "Không tìm thấy Bootstrap Modal."
+                    );
+
+                    return;
+                }
+
+                var modal = window.bootstrap.Modal.getOrCreateInstance(
+                    modalElement
+                );
+
+
+                // Khi bam nut Xoa cua tung san pham.
+                document.querySelectorAll(
+                    "[data-cart-delete]"
+                ).forEach(function (button) {
+
+                    button.addEventListener(
+                        "click",
+                        function () {
+
+                            var id = button.getAttribute(
+                                "data-delete-id"
+                            );
+
+                            var tenSanPham = button.getAttribute(
+                                "data-delete-name"
+                            ) || "sản phẩm này";
+
+                            if (!id || !/^\d+$/.test(id)) {
+                                return;
+                            }
+
+                            // Dien ma san pham can xoa.
+                            inputId.value = id;
+
+                            // Dung textContent de tranh HTML injection.
+                            moTaXoa.textContent =
+                                "Bạn có chắc chắn muốn xóa \"" +
+                                tenSanPham +
+                                "\" khỏi giỏ hàng?";
+
+                            modal.show();
+
+                        }
+                    );
+
+                });
+
+
+                // Xoa du lieu cu khi dong modal.
+                modalElement.addEventListener(
+                    "hidden.bs.modal",
+                    function () {
+
+                        inputId.value = "";
+
+                        moTaXoa.textContent =
+                            "Bạn có chắc chắn muốn xóa sản phẩm này?";
+
+                    }
+                );
+
+            });
+
+        })();
+    </script>
+
 }

@@ -12,37 +12,98 @@ namespace Do_an.ViewModels
             PhuongThucThanhToan = "COD";
         }
 
+        // =====================================================
+        // DIA CHI DA LUU
+        // =====================================================
+
+        public int? MaDiaChiDaChon { get; set; }
+
+        // =====================================================
+        // THONG TIN NGUOI NHAN
+        // =====================================================
+
         [Required(ErrorMessage = "Vui lòng nhập họ tên người nhận.")]
-        [StringLength(100)]
+        [StringLength(
+            100,
+            ErrorMessage = "Họ tên không được vượt quá 100 ký tự."
+        )]
         public string HoTenNguoiNhan { get; set; }
 
         [Required(ErrorMessage = "Vui lòng nhập số điện thoại.")]
         [RegularExpression(
             @"^[0-9+\s().-]{9,20}$",
-            ErrorMessage = "Số điện thoại không hợp lệ.")]
+            ErrorMessage = "Số điện thoại không hợp lệ."
+        )]
         public string SoDienThoai { get; set; }
 
         [Required(ErrorMessage = "Vui lòng nhập tỉnh/thành phố.")]
-        [StringLength(100)]
+        [StringLength(
+            100,
+            ErrorMessage = "Tỉnh/thành phố không được vượt quá 100 ký tự."
+        )]
         public string TinhThanh { get; set; }
 
         [Required(ErrorMessage = "Vui lòng nhập phường/xã.")]
-        [StringLength(100)]
+        [StringLength(
+            100,
+            ErrorMessage = "Phường/xã không được vượt quá 100 ký tự."
+        )]
         public string PhuongXa { get; set; }
 
         [Required(ErrorMessage = "Vui lòng nhập địa chỉ cụ thể.")]
-        [StringLength(255)]
+        [StringLength(
+            255,
+            ErrorMessage = "Địa chỉ cụ thể không được vượt quá 255 ký tự."
+        )]
         public string DiaChiCuThe { get; set; }
 
-        [StringLength(1000)]
+        // =====================================================
+        // GHI CHU DON HANG
+        // =====================================================
+
+        [StringLength(
+            1000,
+            ErrorMessage = "Ghi chú không được vượt quá 1000 ký tự."
+        )]
         public string GhiChu { get; set; }
 
-        [StringLength(30)]
+        // =====================================================
+        // MA GIAM GIA
+        // =====================================================
+
+        [StringLength(
+            30,
+            ErrorMessage = "Mã giảm giá không được vượt quá 30 ký tự."
+        )]
         public string MaCode { get; set; }
+
+        // =====================================================
+        // PHUONG THUC THANH TOAN
+        // COD / ChuyenKhoan
+        // =====================================================
 
         public string PhuongThucThanhToan { get; set; }
 
+        // =====================================================
+        // TOA DO OPENSTREETMAP
+        // Khong bat buoc.
+        // De dang string de nhan du lieu tu HiddenFor.
+        // Controller se kiem tra va chuyen sang decimal.
+        // =====================================================
+
+        public string ViDo { get; set; }
+
+        public string KinhDo { get; set; }
+
+        // =====================================================
+        // DANH SACH SAN PHAM TRONG DON HANG
+        // =====================================================
+
         public List<DatHangDongViewModel> DongHang { get; set; }
+
+        // =====================================================
+        // THONG TIN SO LUONG VA THANH TOAN
+        // =====================================================
 
         public int TongSoLuong { get; set; }
 
@@ -54,6 +115,10 @@ namespace Do_an.ViewModels
 
         public decimal TongTien { get; set; }
     }
+
+    // =========================================================
+    // CHI TIET SAN PHAM TRONG TRANG DAT HANG
+    // =========================================================
 
     public class DatHangDongViewModel
     {
@@ -79,6 +144,7 @@ namespace Do_an.ViewModels
 
         public int PhanTramGiam { get; set; }
 
+        // Thanh tien cua mot dong san pham.
         public decimal ThanhTien
         {
             get
