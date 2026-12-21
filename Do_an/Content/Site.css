@@ -501,3 +501,28 @@ html.sportix-public-page {
             transform: translateY(16px);
         }
 }
+/* ===== Hiệu ứng cuộn rõ hơn cho danh sách sản phẩm ===== */
+@media (prefers-reduced-motion: no-preference) {
+    .sportix-public #mainContent .catalog-product-item[data-reveal] {
+        transition: opacity 750ms cubic-bezier(.22, 1, .36, 1), transform 750ms cubic-bezier(.22, 1, .36, 1), filter 750ms ease;
+    }
+
+        .sportix-public #mainContent .catalog-product-item[data-reveal].reveal-pending:not(:focus-within) {
+            opacity: 0;
+            transform: translateY(48px) scale(.94);
+            filter: blur(4px);
+        }
+
+        /* Hiện lần lượt trong cùng một hàng (lặp theo chu kỳ 4 thẻ) */
+        .sportix-public #mainContent .catalog-product-item[data-reveal]:nth-child(4n + 2) {
+            transition-delay: 90ms;
+        }
+
+        .sportix-public #mainContent .catalog-product-item[data-reveal]:nth-child(4n + 3) {
+            transition-delay: 180ms;
+        }
+
+        .sportix-public #mainContent .catalog-product-item[data-reveal]:nth-child(4n + 4) {
+            transition-delay: 270ms;
+        }
+}
