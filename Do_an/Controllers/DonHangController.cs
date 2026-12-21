@@ -11,6 +11,8 @@ using System.Threading.Tasks;
 using System.Web;
 using System.Web.Mvc;
 using Do_an.Models;
+using System.Text;
+using System.Globalization;
 using Do_an.Services;
 using Do_an.ViewModels;
 
@@ -21,9 +23,69 @@ namespace Do_an.Controllers
     {
         private readonly DonHangService dichVu = new DonHangService();
 
-        private const decimal TV3PhiVanChuyen = 0m;
+        // TP. Hồ Chí Minh miễn phí; tỉnh/thành khác 30.000 đồng.
+        private const decimal TV3PhiVanChuyenNgoaiSaiGon = 30000m;
 
-        // Mở kết nối trước khi tạo transaction EF5.
+        // =====================================================
+        // CHUẨN HÓA TÊN TỈNH / THÀNH PHỐ
+        // =====================================================
+
+        private static string TV3ChuanHoaTinhThanh(string tinhThanh)
+        {
+            if (string.IsNullOrWhiteSpace(tinhThanh))
+                return string.Empty;
+
+            string chuoi = tinhThanh.Trim().Normalize(
+                NormalizationForm.FormD
+            );
+
+            var ketQua = new StringBuilder();
+
+            foreach (char kyTu in chuoi)
+            {
+                if (CharUnicodeInfo.GetUnicodeCategory(kyTu)
+                    != UnicodeCategory.NonSpacingMark)
+                {
+                    ketQua.Append(kyTu);
+                }
+            }
+
+            return ketQua.ToString()
+                .Normalize(NormalizationForm.FormC)
+                .Replace("đ", "d")
+                .Replace("Đ", "D")
+                .ToLowerInvariant()
+                .Replace(" ", string.Empty)
+                .Replace("-", string.Empty)
+                .Replace(".", string.Empty);
+        }
+
+        // =====================================================
+        // TÍNH PHÍ VẬN CHUYỂN
+        // TP. HỒ CHÍ MINH: 0 ĐỒNG
+        // TỈNH / THÀNH KHÁC: 30.000 ĐỒNG
+        // =====================================================
+
+        private static decimal TV3TinhPhiVanChuyen(string tinhThanh)
+        {
+            string tenTinh = TV3ChuanHoaTinhThanh(tinhThanh);
+
+            // API địa chỉ của dự án trả tên chuẩn:
+            // Thành phố Hồ Chí Minh.
+            if (tenTinh == "thanhphohochiminh" ||
+                tenTinh == "tphochiminh" ||
+                tenTinh == "tphcm")
+            {
+                return 0m;
+            }
+
+            return TV3PhiVanChuyenNgoaiSaiGon;
+        }
+
+        // =====================================================
+        // TẠO GIAO DỊCH SERIALIZABLE
+        // =====================================================
+
         private DbTransaction TV3TaoGiaoDichSerializable(SPORTIXEntities db)
         {
             var ketNoi = ((IObjectContextAdapter)db)
@@ -217,7 +279,7 @@ namespace Do_an.Controllers
 
         // =====================================================
         // TV3: KIỂM TRA MÃ GIẢM GIÁ
-        // Giá trị tiền hàng gửi từ trình duyệt không được tin cậy.
+        // KHÔNG TIN TIỀN HÀNG GỬI TỪ TRÌNH DUYỆT
         // =====================================================
 
         [HttpPost]
@@ -263,6 +325,7 @@ namespace Do_an.Controllers
 
         // =====================================================
         // TV3: TRANG ĐẶT HÀNG GET
+        // NẠP DANH SÁCH ĐỊA CHỈ ĐÃ LƯU VÀ ĐỊA CHỈ MẶC ĐỊNH
         // =====================================================
 
         [HttpGet]
@@ -289,20 +352,43 @@ namespace Do_an.Controllers
 
                 model.PhuongThucThanhToan = "COD";
 
-                var diaChi = db.DiaChis
-                    .Where(x => x.MaTaiKhoan == maTaiKhoan.Value)
-                    .OrderByDescending(x => x.MacDinh)
-                    .ThenByDescending(x => x.MaDiaChi)
-                    .FirstOrDefault();
+                // Danh sách địa chỉ của đúng tài khoản đang đăng nhập.
+                var danhSachDiaChi = ViewBag.DanhSachDiaChiDaLuu
+                    as List<DiaChi>
+                    ?? new List<DiaChi>();
 
-                if (diaChi != null)
+                // Chỉ tự động chọn địa chỉ được đánh dấu mặc định.
+                var diaChiMacDinh = danhSachDiaChi
+                    .FirstOrDefault(x => x.MacDinh);
+
+                if (diaChiMacDinh != null)
                 {
-                    model.HoTenNguoiNhan = diaChi.HoTenNguoiNhan;
-                    model.SoDienThoai = diaChi.SoDienThoai;
-                    model.TinhThanh = diaChi.TinhThanh;
-                    model.PhuongXa = diaChi.PhuongXa;
-                    model.DiaChiCuThe = diaChi.DiaChiCuThe;
+                    model.MaDiaChiDaChon = diaChiMacDinh.MaDiaChi;
+
+                    model.HoTenNguoiNhan =
+                        diaChiMacDinh.HoTenNguoiNhan;
+
+                    model.SoDienThoai =
+                        diaChiMacDinh.SoDienThoai;
+
+                    model.TinhThanh =
+                        diaChiMacDinh.TinhThanh;
+
+                    model.PhuongXa =
+                        diaChiMacDinh.PhuongXa;
+
+                    model.DiaChiCuThe =
+                        diaChiMacDinh.DiaChiCuThe;
                 }
+
+                // Tính phí theo tỉnh/thành đã chọn.
+                model.PhiVanChuyen =
+                    TV3TinhPhiVanChuyen(model.TinhThanh);
+
+                model.TongTien =
+                    model.TienHang -
+                    model.TienGiam +
+                    model.PhiVanChuyen;
 
                 return View("DatHang", model);
             }
@@ -335,11 +421,66 @@ namespace Do_an.Controllers
                 );
             }
 
+            // Tọa độ giao hàng là tùy chọn.
+            // Nếu có gửi thì phải đủ cả vĩ độ và kinh độ.
+            decimal? viDoDatHang = null;
+            decimal? kinhDoDatHang = null;
+
+            bool coViDo = !string.IsNullOrWhiteSpace(model.ViDo);
+            bool coKinhDo = !string.IsNullOrWhiteSpace(model.KinhDo);
+
+            if (coViDo != coKinhDo)
+            {
+                ModelState.AddModelError(
+                    "",
+                    "Vị trí giao hàng không đầy đủ. Vui lòng chọn lại vị trí trên bản đồ."
+                );
+            }
+            else if (coViDo && coKinhDo)
+            {
+                decimal viDo;
+                decimal kinhDo;
+
+                bool viDoHopLe = decimal.TryParse(
+                    model.ViDo,
+                    NumberStyles.Float,
+                    CultureInfo.InvariantCulture,
+                    out viDo
+                );
+
+                bool kinhDoHopLe = decimal.TryParse(
+                    model.KinhDo,
+                    NumberStyles.Float,
+                    CultureInfo.InvariantCulture,
+                    out kinhDo
+                );
+
+                if (!viDoHopLe || !kinhDoHopLe ||
+                    viDo < -90m || viDo > 90m ||
+                    kinhDo < -180m || kinhDo > 180m)
+                {
+                    ModelState.AddModelError(
+                        "",
+                        "Tọa độ giao hàng không hợp lệ. Vui lòng chọn lại vị trí trên bản đồ."
+                    );
+                }
+                else
+                {
+                    viDoDatHang = viDo;
+                    kinhDoDatHang = kinhDo;
+                }
+            }
+
             if (!ModelState.IsValid)
             {
                 using (var db = new SPORTIXEntities())
                 {
-                    TV3NapLaiDanhSach(db, maTaiKhoan.Value, model);
+                    TV3NapLaiDanhSach(
+                        db,
+                        maTaiKhoan.Value,
+                        model
+                    );
+
                     return View("DatHang", model);
                 }
             }
@@ -372,7 +513,7 @@ namespace Do_an.Controllers
 
                     decimal tienHang = 0m;
 
-                    // 1. Kiểm tra sản phẩm, trạng thái, số lượng.
+                    // 1. Kiểm tra sản phẩm, trạng thái và số lượng.
                     foreach (var dong in danhSachGioHang)
                     {
                         var bienThe = dong.BienTheSanPham;
@@ -461,7 +602,9 @@ namespace Do_an.Controllers
                     if (tienGiam > tienHang)
                         tienGiam = tienHang;
 
-                    decimal phiVanChuyen = TV3PhiVanChuyen;
+                    // Tính phí ship từ tỉnh/thành trên máy chủ.
+                    decimal phiVanChuyen =
+                        TV3TinhPhiVanChuyen(model.TinhThanh);
 
                     decimal tongTien =
                         tienHang - tienGiam + phiVanChuyen;
@@ -486,12 +629,34 @@ namespace Do_an.Controllers
                         TrangThai = "ChoXacNhan",
 
                         GhiChu = string.IsNullOrWhiteSpace(model.GhiChu)
-                            ? null
-                            : model.GhiChu.Trim()
+                         ? null
+                         : model.GhiChu.Trim()
                     };
 
                     db.DonHangs.Add(donHang);
                     db.SaveChanges();
+
+                    // Lưu tọa độ bằng SQL trực tiếp vì EDMX gốc
+                    // chưa ánh xạ hai cột ViDo và KinhDo.
+                    if (viDoDatHang.HasValue && kinhDoDatHang.HasValue)
+                    {
+                        int soDongCapNhatToaDo = db.Database.ExecuteSqlCommand(
+                            @"UPDATE dbo.DonHang
+                              SET ViDo = @p0,
+                                  KinhDo = @p1
+                              WHERE MaDonHang = @p2",
+                            viDoDatHang.Value,
+                            kinhDoDatHang.Value,
+                            donHang.MaDonHang
+                        );
+
+                        if (soDongCapNhatToaDo != 1)
+                        {
+                            throw new InvalidOperationException(
+                                "Không thể lưu tọa độ giao hàng."
+                            );
+                        }
+                    }
 
                     // Mã chuyển khoản gắn duy nhất với đơn.
                     string maThanhToan = phuongThuc == "ChuyenKhoan"
@@ -913,6 +1078,7 @@ namespace Do_an.Controllers
 
         // =====================================================
         // TV3: NẠP DỮ LIỆU GIỎ HÀNG VÀO VIEWMODEL
+        // ĐỒNG THỜI NẠP DANH SÁCH ĐỊA CHỈ ĐÃ LƯU
         // =====================================================
 
         private DatHangViewModel TV3NapLaiDanhSach(
@@ -923,11 +1089,23 @@ namespace Do_an.Controllers
             if (model == null)
                 model = new DatHangViewModel();
 
+            // Nạp tất cả địa chỉ của tài khoản đang đăng nhập.
+            // Không lấy địa chỉ của tài khoản khác.
+            ViewBag.DanhSachDiaChiDaLuu = db.DiaChis
+                .AsNoTracking()
+                .Where(x => x.MaTaiKhoan == maTaiKhoan)
+                .OrderByDescending(x => x.MacDinh)
+                .ThenByDescending(x => x.MaDiaChi)
+                .ToList();
+
             model.DongHang = new List<DatHangDongViewModel>();
             model.TongSoLuong = 0;
             model.TienHang = 0m;
             model.TienGiam = 0m;
-            model.PhiVanChuyen = TV3PhiVanChuyen;
+
+            model.PhiVanChuyen =
+                TV3TinhPhiVanChuyen(model.TinhThanh);
+
             model.TongTien = 0m;
 
             var gioHang = db.GioHangs.FirstOrDefault(

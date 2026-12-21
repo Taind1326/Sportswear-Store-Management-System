@@ -1,5 +1,4 @@
-﻿
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
 namespace Do_an.ViewModels
@@ -11,6 +10,10 @@ namespace Do_an.ViewModels
             DongHang = new List<DatHangDongViewModel>();
             PhuongThucThanhToan = "COD";
         }
+
+        // Ma dia chi dang duoc chon trong Checkout.
+        // Khong bat buoc.
+        public int? MaDiaChiDaChon { get; set; }
 
         [Required(ErrorMessage = "Vui lòng nhập họ tên người nhận.")]
         [StringLength(100)]
@@ -41,6 +44,12 @@ namespace Do_an.ViewModels
         public string MaCode { get; set; }
 
         public string PhuongThucThanhToan { get; set; }
+
+        // Tọa độ Google Maps.
+        // Không bắt buộc nếu khách chỉ nhập địa chỉ.
+        public string ViDo { get; set; }
+
+        public string KinhDo { get; set; }
 
         public List<DatHangDongViewModel> DongHang { get; set; }
 

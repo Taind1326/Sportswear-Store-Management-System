@@ -1,5 +1,4 @@
-﻿
-using System;
+﻿using System;
 using System.Data;
 using System.Data.Common;
 using System.Data.Entity;
@@ -30,7 +29,6 @@ namespace Do_an.Controllers
             return maTaiKhoan;
         }
 
-        // Chuyen den dang nhap va quay lai trang gio hang.
         private ActionResult ChuyenDenDangNhap()
         {
             string returnUrl = Url.Action("Index", "GioHang");
@@ -42,9 +40,7 @@ namespace Do_an.Controllers
             );
         }
 
-        // Mo ket noi truoc khi tao transaction EF5.
-        private DbTransaction TaoGiaoDichSerializable(
-            SPORTIXEntities db)
+        private DbTransaction TaoGiaoDichSerializable(SPORTIXEntities db)
         {
             var ketNoi = ((IObjectContextAdapter)db)
                 .ObjectContext.Connection;
@@ -57,6 +53,24 @@ namespace Do_an.Controllers
             return ketNoi.BeginTransaction(
                 IsolationLevel.Serializable
             );
+        }
+
+        private ActionResult TraLoiThemGioHang(
+            bool laAjax,
+            string thongBao)
+        {
+            if (laAjax)
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = thongBao
+                });
+            }
+
+            TempData["ThongBaoLoi"] = thongBao;
+
+            return RedirectToAction("Index");
         }
 
         // GET: GioHang/SoLuongHienTai
@@ -175,7 +189,6 @@ namespace Do_an.Controllers
         }
 
         // GET: GioHang/Them
-        // Tranh loi 404 khi trinh duyet truy cap action Them bang GET.
         [HttpGet]
         public ActionResult Them()
         {
@@ -183,112 +196,165 @@ namespace Do_an.Controllers
         }
 
         // POST: GioHang/Them
+        // ThemGioHang: them bang AJAX, khong chuyen trang.
+        // MuaNgay: them san pham va chuyen den trang dat hang.
         [HttpPost]
         [ValidateAntiForgeryToken]
         [YeuCauKhachHang]
-        public ActionResult Them(int maBienThe, int soLuong = 1)
+        public ActionResult Them(
+            int maBienThe,
+            int soLuong = 1,
+            string hanhDong = "ThemGioHang")
         {
+            bool laAjax = Request.IsAjaxRequest();
+
+            bool muaNgay = string.Equals(
+                hanhDong,
+                "MuaNgay",
+                StringComparison.OrdinalIgnoreCase
+            );
+
             int? maTaiKhoan = LayMaTaiKhoanHienTai();
 
             if (!maTaiKhoan.HasValue)
             {
+                if (laAjax)
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng.",
+                        redirectUrl = Url.Action("DangNhap", "TaiKhoan")
+                    });
+                }
+
                 return ChuyenDenDangNhap();
             }
 
             if (maBienThe <= 0 || soLuong <= 0)
             {
-                TempData["ThongBaoLoi"] =
-                    "Thông tin sản phẩm không hợp lệ.";
-
-                return RedirectToAction("Index");
+                return TraLoiThemGioHang(
+                    laAjax,
+                    "Thông tin sản phẩm hoặc số lượng không hợp lệ."
+                );
             }
 
-            using (var db = new SPORTIXEntities())
-            using (var giaoDich = TaoGiaoDichSerializable(db))
+            try
             {
-                var bienThe = db.BienTheSanPhams
-                    .Include("SanPham")
-                    .FirstOrDefault(x => x.MaBienThe == maBienThe);
-
-                if (bienThe == null || bienThe.SanPham == null)
+                using (var db = new SPORTIXEntities())
+                using (var giaoDich = TaoGiaoDichSerializable(db))
                 {
-                    TempData["ThongBaoLoi"] =
-                        "Không tìm thấy sản phẩm.";
+                    var bienThe = db.BienTheSanPhams
+                        .Include("SanPham")
+                        .FirstOrDefault(x => x.MaBienThe == maBienThe);
 
-                    return RedirectToAction("Index");
-                }
-
-                if (!bienThe.DangBan || !bienThe.SanPham.DangBan)
-                {
-                    TempData["ThongBaoLoi"] =
-                        "Sản phẩm hiện không được kinh doanh.";
-
-                    return RedirectToAction("Index");
-                }
-
-                var gioHang = db.GioHangs.FirstOrDefault(
-                    x => x.MaTaiKhoan == maTaiKhoan.Value
-                );
-
-                if (gioHang == null)
-                {
-                    gioHang = new GioHang
+                    if (bienThe == null || bienThe.SanPham == null)
                     {
-                        MaTaiKhoan = maTaiKhoan.Value,
-                        NgayTao = DateTime.Now
-                    };
+                        return TraLoiThemGioHang(
+                            laAjax,
+                            "Không tìm thấy phân loại sản phẩm."
+                        );
+                    }
 
-                    db.GioHangs.Add(gioHang);
+                    if (!bienThe.DangBan || !bienThe.SanPham.DangBan)
+                    {
+                        return TraLoiThemGioHang(
+                            laAjax,
+                            "Sản phẩm hiện không được kinh doanh."
+                        );
+                    }
+
+                    var gioHang = db.GioHangs.FirstOrDefault(
+                        x => x.MaTaiKhoan == maTaiKhoan.Value
+                    );
+
+                    if (gioHang == null)
+                    {
+                        gioHang = new GioHang
+                        {
+                            MaTaiKhoan = maTaiKhoan.Value,
+                            NgayTao = DateTime.Now
+                        };
+
+                        db.GioHangs.Add(gioHang);
+
+                        db.SaveChanges();
+                    }
+
+                    var chiTiet = db.ChiTietGioHangs.FirstOrDefault(
+                        x => x.MaGioHang == gioHang.MaGioHang &&
+                             x.MaBienThe == maBienThe
+                    );
+
+                    int soLuongHienTai = chiTiet == null
+                        ? 0
+                        : chiTiet.SoLuong;
+
+                    if (soLuongHienTai > bienThe.SoLuongTon ||
+                        soLuong > bienThe.SoLuongTon - soLuongHienTai)
+                    {
+                        return TraLoiThemGioHang(
+                            laAjax,
+                            "Số lượng trong kho không đủ. Hiện chỉ còn " +
+                            bienThe.SoLuongTon + " sản phẩm."
+                        );
+                    }
+
+                    int tongSoLuongBienThe = soLuongHienTai + soLuong;
+
+                    if (chiTiet == null)
+                    {
+                        chiTiet = new ChiTietGioHang
+                        {
+                            MaGioHang = gioHang.MaGioHang,
+                            MaBienThe = maBienThe,
+                            SoLuong = tongSoLuongBienThe
+                        };
+
+                        db.ChiTietGioHangs.Add(chiTiet);
+                    }
+                    else
+                    {
+                        chiTiet.SoLuong = tongSoLuongBienThe;
+                    }
 
                     db.SaveChanges();
-                }
 
-                var chiTiet = db.ChiTietGioHangs.FirstOrDefault(
-                    x => x.MaGioHang == gioHang.MaGioHang &&
-                         x.MaBienThe == maBienThe
-                );
+                    long tongSoLuongTrongGio = db.ChiTietGioHangs
+                        .Where(x => x.MaGioHang == gioHang.MaGioHang)
+                        .Sum(x => (long?)x.SoLuong) ?? 0;
 
-                int soLuongHienTai = chiTiet == null
-                    ? 0
-                    : chiTiet.SoLuong;
+                    giaoDich.Commit();
 
-                // Kiem tra truoc khi cong de tranh tran so nguyen.
-                if (soLuongHienTai > bienThe.SoLuongTon ||
-                    soLuong > bienThe.SoLuongTon - soLuongHienTai)
-                {
-                    TempData["ThongBaoLoi"] =
-                        "Số lượng trong kho không đủ. Hiện chỉ còn " +
-                        bienThe.SoLuongTon + " sản phẩm.";
-
-                    return RedirectToAction("Index");
-                }
-
-                int tongSoLuong = soLuongHienTai + soLuong;
-
-                if (chiTiet == null)
-                {
-                    chiTiet = new ChiTietGioHang
+                    if (laAjax)
                     {
-                        MaGioHang = gioHang.MaGioHang,
-                        MaBienThe = maBienThe,
-                        SoLuong = tongSoLuong
-                    };
-
-                    db.ChiTietGioHangs.Add(chiTiet);
+                        return Json(new
+                        {
+                            success = true,
+                            message = "Đã thêm sản phẩm vào giỏ hàng.",
+                            soLuong = tongSoLuongTrongGio
+                        });
+                    }
                 }
-                else
+
+                if (muaNgay)
                 {
-                    chiTiet.SoLuong = tongSoLuong;
+                    return RedirectToAction("DatHang", "DonHang");
                 }
-
-                db.SaveChanges();
-
-                giaoDich.Commit();
 
                 TempData["ThongBao"] =
                     "Đã thêm sản phẩm vào giỏ hàng.";
 
                 return RedirectToAction("Index");
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine(ex);
+
+                return TraLoiThemGioHang(
+                    laAjax,
+                    "Không thể thêm sản phẩm vào giỏ hàng. Vui lòng thử lại."
+                );
             }
         }
 

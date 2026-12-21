@@ -1,5 +1,4 @@
-﻿
-(function () {
+﻿(function () {
     "use strict";
 
     document.addEventListener("DOMContentLoaded", function () {
@@ -39,8 +38,34 @@
         var form = picker.closest("form");
 
         // =================================================
+        // CAC TRUONG TREN CHECKOUT
+        // =================================================
+
+        var selectDiaChiDaLuu =
+            document.getElementById("MaDiaChiDaChon");
+
+        var inputHoTen =
+            document.getElementById("HoTenNguoiNhan");
+
+        var inputSoDienThoai =
+            document.getElementById("SoDienThoai");
+
+        var inputDiaChiCuThe =
+            document.getElementById("DiaChiCuThe");
+
+        var inputViDo =
+            document.getElementById("ViDo");
+
+        var inputKinhDo =
+            document.getElementById("KinhDo");
+
+        var thongBaoBanDo =
+            document.getElementById("checkoutMapMessage");
+
+        var dangNapDiaChiDaLuu = false;
+
+        // =================================================
         // BO DAU DE TIM KIEM
-        // Ho tro ca tim kiem khong dau.
         // =================================================
 
         function chuanHoaTimKiem(value) {
@@ -74,6 +99,7 @@
             });
 
             if (ketQua.length === 0) {
+
                 var thongBao = document.createElement("div");
 
                 thongBao.className =
@@ -118,6 +144,25 @@
         }
 
         // =================================================
+        // PHAT SU KIEN CHO CAC SCRIPT CHECKOUT
+        // =================================================
+
+        function phatSuKienCapNhat(input) {
+
+            if (!input) {
+                return;
+            }
+
+            input.dispatchEvent(
+                new Event("input", { bubbles: true })
+            );
+
+            input.dispatchEvent(
+                new Event("change", { bubbles: true })
+            );
+        }
+
+        // =================================================
         // TAI DANH SACH TINH
         // =================================================
 
@@ -128,6 +173,7 @@
             }
 
             if (dangTaiTinh) {
+
                 while (dangTaiTinh) {
                     await new Promise(function (resolve) {
                         setTimeout(resolve, 100);
@@ -327,11 +373,13 @@
         inputTinh.addEventListener("focus", async function () {
 
             try {
+
                 await taiDanhSachTinh();
 
                 hienThiDanhSachTinh(inputTinh.value);
 
             } catch (error) {
+
                 console.error(error);
 
                 danhSachTinhElement.innerHTML =
@@ -349,6 +397,11 @@
         // =================================================
 
         inputTinh.addEventListener("input", async function () {
+
+            // Bo qua khi dang tu dong nap dia chi da luu.
+            if (dangNapDiaChiDaLuu) {
+                return;
+            }
 
             tinhDaChon = null;
 
@@ -398,6 +451,10 @@
 
         inputPhuongXa.addEventListener("input", function () {
 
+            if (dangNapDiaChiDaLuu) {
+                return;
+            }
+
             xaDaChon = null;
 
             inputPhuongXa.setCustomValidity("");
@@ -415,9 +472,11 @@
         inputTinh.addEventListener("invalid", function () {
 
             if (!tinhDaChon) {
+
                 inputTinh.setCustomValidity(
                     "Vui lòng chọn tỉnh/thành từ danh sách."
                 );
+
             }
 
         });
@@ -425,9 +484,11 @@
         inputPhuongXa.addEventListener("invalid", function () {
 
             if (!xaDaChon) {
+
                 inputPhuongXa.setCustomValidity(
                     "Vui lòng chọn phường/xã từ danh sách."
                 );
+
             }
 
         });
@@ -472,11 +533,280 @@
         document.addEventListener("click", function (event) {
 
             if (!picker.contains(event.target)) {
+
                 dongDropdown(danhSachTinhElement);
                 dongDropdown(danhSachXaElement);
+
             }
 
         });
+
+        // =================================================
+        // TIM TINH / XA TU DIA CHI DA LUU
+        // =================================================
+
+        function timTinhTheoTen(tenTinh) {
+
+            var tenCanTim =
+                chuanHoaTimKiem(tenTinh);
+
+            return danhSachTinh.find(function (item) {
+
+                var tenDayDu = item.tenDayDu || item.ten || "";
+
+                return chuanHoaTimKiem(tenDayDu) === tenCanTim ||
+                    chuanHoaTimKiem(item.ten) === tenCanTim;
+
+            });
+        }
+
+        function timXaTheoTen(tenXa) {
+
+            var tenCanTim =
+                chuanHoaTimKiem(tenXa);
+
+            return danhSachXa.find(function (item) {
+
+                return chuanHoaTimKiem(item.ten) === tenCanTim;
+
+            });
+        }
+
+        // =================================================
+        // XOA TRANG THAI DIA CHI
+        // =================================================
+
+        function xoaThongTinDiaChiDaChon() {
+
+            tinhDaChon = null;
+            xaDaChon = null;
+
+            danhSachXa = [];
+
+            inputTinh.value = "";
+
+            inputTinh.setCustomValidity("");
+
+            inputPhuongXa.value = "";
+
+            inputPhuongXa.disabled = true;
+
+            inputPhuongXa.placeholder =
+                "Vui lòng chọn tỉnh/thành trước";
+
+            inputPhuongXa.setCustomValidity("");
+
+            dongDropdown(danhSachTinhElement);
+            dongDropdown(danhSachXaElement);
+        }
+
+        // =================================================
+        // NAP DIA CHI DA LUU
+        // =================================================
+
+        async function napDiaChiDaLuu(option) {
+
+            // Nguoi dung chon nhap dia chi moi.
+            if (!option || !option.value) {
+
+                dangNapDiaChiDaLuu = true;
+
+                try {
+
+                    if (inputHoTen) inputHoTen.value = "";
+                    if (inputSoDienThoai) inputSoDienThoai.value = "";
+                    if (inputDiaChiCuThe) inputDiaChiCuThe.value = "";
+
+                    xoaThongTinDiaChiDaChon();
+
+                    phatSuKienCapNhat(inputHoTen);
+                    phatSuKienCapNhat(inputSoDienThoai);
+                    phatSuKienCapNhat(inputTinh);
+                    phatSuKienCapNhat(inputPhuongXa);
+                    phatSuKienCapNhat(inputDiaChiCuThe);
+
+                    // Xoa toa do cu.
+                    if (inputViDo) inputViDo.value = "";
+                    if (inputKinhDo) inputKinhDo.value = "";
+
+                    if (thongBaoBanDo) {
+                        thongBaoBanDo.textContent =
+                            "Chọn lại vị trí giao hàng trên bản đồ nếu cần.";
+                    }
+
+                } finally {
+                    dangNapDiaChiDaLuu = false;
+                }
+
+                return;
+            }
+
+            var hoTen = option.dataset.hoTen || "";
+
+            var soDienThoai =
+                option.dataset.soDienThoai || "";
+
+            var tenTinh =
+                option.dataset.tinhThanh || "";
+
+            var tenXa =
+                option.dataset.phuongXa || "";
+
+            var diaChiCuThe =
+                option.dataset.diaChiCuThe || "";
+
+            dangNapDiaChiDaLuu = true;
+
+            try {
+
+                // 1. Nap thong tin nguoi nhan.
+                if (inputHoTen) {
+                    inputHoTen.value = hoTen;
+                }
+
+                if (inputSoDienThoai) {
+                    inputSoDienThoai.value = soDienThoai;
+                }
+
+                if (inputDiaChiCuThe) {
+                    inputDiaChiCuThe.value = diaChiCuThe;
+                }
+
+                phatSuKienCapNhat(inputHoTen);
+                phatSuKienCapNhat(inputSoDienThoai);
+                phatSuKienCapNhat(inputDiaChiCuThe);
+
+                // 2. Xoa toa do cu vi bang DiaChi
+                // khong luu vi do va kinh do.
+                if (inputViDo) inputViDo.value = "";
+                if (inputKinhDo) inputKinhDo.value = "";
+
+                if (thongBaoBanDo) {
+                    thongBaoBanDo.textContent =
+                        "Địa chỉ đã thay đổi. Bạn có thể chọn lại vị trí trên bản đồ.";
+                }
+
+                // 3. Nap ten tinh va cap nhat phi van chuyen.
+                inputTinh.value = tenTinh;
+
+                inputTinh.setCustomValidity("");
+
+                phatSuKienCapNhat(inputTinh);
+
+                // 4. Lay du lieu tinh tu API.
+                await taiDanhSachTinh();
+
+                var tinh = timTinhTheoTen(tenTinh);
+
+                if (!tinh) {
+
+                    tinhDaChon = null;
+                    xaDaChon = null;
+
+                    danhSachXa = [];
+
+                    inputPhuongXa.value = tenXa;
+
+                    inputPhuongXa.disabled = false;
+
+                    inputTinh.setCustomValidity(
+                        "Không tìm thấy tỉnh/thành trong danh sách. Vui lòng chọn lại."
+                    );
+
+                    inputPhuongXa.setCustomValidity(
+                        "Vui lòng chọn phường/xã từ danh sách."
+                    );
+
+                    phatSuKienCapNhat(inputPhuongXa);
+
+                    return;
+                }
+
+                // 5. Chon tinh tu API va tai phuong xa.
+                await chonTinh(tinh, false);
+
+                // 6. Tim phuong xa tu API.
+                var xa = timXaTheoTen(tenXa);
+
+                if (xa) {
+
+                    chonXa(xa);
+
+                } else {
+
+                    xaDaChon = null;
+
+                    inputPhuongXa.value = tenXa;
+
+                    inputPhuongXa.disabled = false;
+
+                    inputPhuongXa.setCustomValidity(
+                        "Vui lòng chọn phường/xã từ danh sách."
+                    );
+
+                }
+
+                phatSuKienCapNhat(inputPhuongXa);
+
+            } catch (error) {
+
+                console.error(
+                    "Không thể nạp địa chỉ đã lưu:",
+                    error
+                );
+
+                inputTinh.setCustomValidity(
+                    "Không thể tải danh sách tỉnh/thành. Vui lòng thử lại."
+                );
+
+            } finally {
+
+                dangNapDiaChiDaLuu = false;
+
+            }
+        }
+
+        // =================================================
+        // SU KIEN CHON DIA CHI DA LUU
+        // =================================================
+
+        if (selectDiaChiDaLuu) {
+
+            selectDiaChiDaLuu.addEventListener("change", function () {
+
+                var option = selectDiaChiDaLuu.options[
+                    selectDiaChiDaLuu.selectedIndex
+                ];
+
+                napDiaChiDaLuu(option);
+
+            });
+
+            // Neu nguoi dung tu sua thong tin,
+            // bo trang thai dang chon dia chi da luu.
+            [
+                inputHoTen,
+                inputSoDienThoai,
+                inputTinh,
+                inputPhuongXa,
+                inputDiaChiCuThe
+            ].forEach(function (input) {
+
+                if (!input) return;
+
+                input.addEventListener("input", function () {
+
+                    if (!dangNapDiaChiDaLuu &&
+                        selectDiaChiDaLuu.value) {
+
+                        selectDiaChiDaLuu.value = "";
+
+                    }
+
+                });
+
+            });
+        }
 
         // =================================================
         // KHOI PHUC GIA TRI KHI TAI LAI TRANG

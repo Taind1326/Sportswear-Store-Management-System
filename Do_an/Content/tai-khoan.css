@@ -1,4 +1,8 @@
-﻿.tk-page {
+﻿/* =====================================================
+   TAI KHOAN - CSS GOC SPORTIX
+   ===================================================== */
+
+.tk-page {
 	padding: 40px 0 72px;
 	background: var(--blue-soft);
 	min-height: 60vh;
@@ -44,6 +48,7 @@
 	font-weight: 700;
 	text-align: center;
 	text-decoration: none;
+	transition: background .2s ease;
 }
 
 	.tk-btn:hover {
@@ -65,6 +70,10 @@
 		text-decoration: underline;
 	}
 
+/* =====================================================
+   MENU TAI KHOAN
+   ===================================================== */
+
 .tk-tabs {
 	display: flex;
 	flex-wrap: wrap;
@@ -84,6 +93,7 @@
 		color: var(--text);
 		font-weight: 600;
 		text-decoration: none;
+		transition: background .2s ease, color .2s ease;
 	}
 
 		.tk-tabs a.active,
@@ -98,13 +108,23 @@
 	margin: 0 auto 16px;
 }
 
+/* =====================================================
+   THE DIA CHI
+   ===================================================== */
+
 .tk-addr {
 	border: 1px solid var(--border);
 	border-radius: 12px;
 	padding: 16px;
 	background: #fff;
 	margin-bottom: 12px;
+	transition: border-color .2s ease, box-shadow .2s ease;
 }
+
+	.tk-addr:hover {
+		border-color: #a8cfee;
+		box-shadow: 0 5px 16px rgba(15, 23, 42, .05);
+	}
 
 .tk-addr-default {
 	border-color: var(--blue);
@@ -112,11 +132,486 @@
 }
 
 .tk-badge {
-	display: inline-block;
-	padding: 2px 10px;
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	padding: 3px 10px;
 	border-radius: 999px;
 	background: var(--blue);
 	color: #fff;
-	font-size: 0.75rem;
+	font-size: .75rem;
 	font-weight: 700;
+	white-space: nowrap;
+}
+
+/* =====================================================
+   TRANG DIA CHI
+   ===================================================== */
+
+.tk-dia-chi-page {
+	padding-top: 32px;
+}
+
+.tk-dia-chi-layout {
+	align-items: start;
+}
+
+/* Form ben phai */
+
+.tk-dia-chi-form {
+	max-width: none;
+	width: 100%;
+	margin: 0;
+	padding: 24px;
+	border-radius: 14px;
+}
+
+/* Thong tin dia chi */
+
+.tk-dia-chi-thong-tin {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.tk-dia-chi-dia-chi {
+	display: flex;
+	align-items: flex-start;
+	gap: 7px;
+	margin-top: 8px;
+	color: #475569;
+	font-size: .88rem;
+	line-height: 1.5;
+	overflow-wrap: anywhere;
+}
+
+	.tk-dia-chi-dia-chi i {
+		flex-shrink: 0;
+		margin-top: 3px;
+		color: var(--blue-dark);
+	}
+
+/* =====================================================
+   CAC NUT SUA / MAC DINH / XOA
+   CAN DEU CAC NUT
+   ===================================================== */
+
+.tk-dia-chi-actions {
+	display: flex;
+	flex-direction: row;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin-top: 13px;
+	padding-top: 11px;
+	border-top: 1px solid #e8edf3;
+}
+
+	/* Form dat mac dinh */
+
+	.tk-dia-chi-actions .tk-dia-chi-action-form {
+		display: inline-flex !important;
+		flex: 0 0 auto;
+		align-items: center;
+		justify-content: center;
+		align-self: center;
+		width: auto !important;
+		height: 34px;
+		margin: 0 !important;
+		padding: 0 !important;
+	}
+
+	/* Cac phan tu thao tac */
+
+	.tk-dia-chi-actions > a,
+	.tk-dia-chi-actions > button {
+		display: inline-flex;
+		flex: 0 0 auto;
+		align-items: center;
+		justify-content: center;
+		align-self: center;
+	}
+
+	/* Tat ca nut co cung chieu cao */
+
+	.tk-dia-chi-actions .btn {
+		display: inline-flex;
+		flex: 0 0 auto;
+		align-items: center;
+		justify-content: center;
+		gap: 5px;
+		box-sizing: border-box;
+		width: auto !important;
+		height: 34px;
+		min-height: 34px;
+		margin: 0 !important;
+		padding: 0 10px;
+		border-radius: 7px;
+		font-size: .79rem;
+		font-weight: 600;
+		line-height: 1.3;
+		white-space: nowrap;
+		vertical-align: middle;
+	}
+
+	/* Nut nam ben trong form */
+
+	.tk-dia-chi-actions .tk-dia-chi-action-form .btn {
+		height: 34px;
+		min-height: 34px;
+		margin: 0 !important;
+	}
+
+/* =====================================================
+   FORM NHAP DIA CHI
+   ===================================================== */
+
+.tk-dia-chi-form h2 {
+	color: var(--text);
+}
+
+.tk-dia-chi-form .form-label {
+	display: block;
+	margin-bottom: 6px;
+	color: #334155;
+	font-size: .88rem;
+	font-weight: 650;
+}
+
+.tk-dia-chi-form .form-control {
+	display: block;
+	width: 100%;
+	min-height: 41px;
+	padding: 8px 11px;
+	border: 1px solid #d5dce6;
+	border-radius: 8px;
+	background: #fff;
+	color: #253247;
+	font-size: .88rem;
+	box-shadow: none;
+}
+
+	.tk-dia-chi-form .form-control:focus {
+		border-color: var(--blue);
+		box-shadow: 0 0 0 3px rgba(37, 99, 235, .1);
+	}
+
+	.tk-dia-chi-form .form-control:disabled {
+		background: #f1f5f9;
+		color: #94a3b8;
+		cursor: not-allowed;
+	}
+
+.tk-dia-chi-form .form-check {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.tk-dia-chi-form .form-check-input {
+	flex-shrink: 0;
+	margin: 0;
+	cursor: pointer;
+}
+
+.tk-dia-chi-form .form-check-label {
+	margin: 0;
+	color: #475569;
+	font-size: .86rem;
+	cursor: pointer;
+}
+
+.tk-dia-chi-form .field-validation-error {
+	display: block;
+	margin-top: 4px;
+	color: #dc2626;
+	font-size: .8rem;
+}
+
+/* =====================================================
+   DROPDOWN TINH THANH / PHUONG XA
+   ===================================================== */
+
+#sportixDiaChiPicker {
+	position: relative;
+}
+
+	#sportixDiaChiPicker .tk-dia-chi-dropdown {
+		position: relative;
+		width: 100%;
+	}
+
+	/* Dropdown tinh thanh */
+
+	#sportixDiaChiPicker .tk-dia-chi-dropdown-tinh {
+		z-index: 20;
+	}
+
+	/* Dropdown phuong xa */
+
+	#sportixDiaChiPicker .tk-dia-chi-dropdown-phuong {
+		z-index: 10;
+	}
+
+	/* Truong dang focus */
+
+	#sportixDiaChiPicker .tk-dia-chi-dropdown:focus-within {
+		z-index: 30;
+	}
+
+	/* Danh sach goi y */
+
+	#sportixDiaChiPicker .diachi-options {
+		display: none !important;
+		position: absolute !important;
+		top: 100% !important;
+		left: 0 !important;
+		right: 0 !important;
+		width: 100% !important;
+		max-width: 100% !important;
+		max-height: 180px !important;
+		height: auto !important;
+		box-sizing: border-box !important;
+		padding: 0 !important;
+		margin: 0 !important;
+		overflow-x: hidden !important;
+		overflow-y: auto !important;
+		overscroll-behavior: contain;
+		border: 1px solid #d5dce6 !important;
+		border-top: 0 !important;
+		border-radius: 0 0 8px 8px !important;
+		background: #fff !important;
+		box-shadow: 0 7px 18px rgba(15, 23, 42, .12) !important;
+		z-index: 2000 !important;
+	}
+
+		/* Khi JavaScript mo dropdown */
+
+		#sportixDiaChiPicker .diachi-options.diachi-open {
+			display: block !important;
+		}
+
+		/* Tung dong goi y */
+
+		#sportixDiaChiPicker .diachi-options .list-group-item {
+			display: block !important;
+			flex: none !important;
+			width: 100% !important;
+			min-height: 37px;
+			padding: 9px 12px !important;
+			border: 0 !important;
+			border-bottom: 1px solid #edf0f4 !important;
+			background: #fff !important;
+			color: #334155 !important;
+			font-size: .86rem !important;
+			line-height: 1.4 !important;
+			text-align: left !important;
+			white-space: normal !important;
+			overflow-wrap: anywhere;
+			cursor: pointer;
+		}
+
+			#sportixDiaChiPicker .diachi-options .list-group-item:last-child {
+				border-bottom: 0 !important;
+			}
+
+			#sportixDiaChiPicker .diachi-options .list-group-item:hover {
+				background: #eff6ff !important;
+				color: var(--blue-dark) !important;
+			}
+
+		/* Thanh cuon */
+
+		#sportixDiaChiPicker .diachi-options::-webkit-scrollbar {
+			width: 6px;
+		}
+
+		#sportixDiaChiPicker .diachi-options::-webkit-scrollbar-track {
+			background: #f1f5f9;
+		}
+
+		#sportixDiaChiPicker .diachi-options::-webkit-scrollbar-thumb {
+			border-radius: 10px;
+			background: #cbd5e1;
+		}
+
+			#sportixDiaChiPicker .diachi-options::-webkit-scrollbar-thumb:hover {
+				background: #94a3b8;
+			}
+
+/* =====================================================
+   SPORTIX - MODAL XAC NHAN XOA DIA CHI
+   ===================================================== */
+
+.sportix-address-delete {
+	--bs-modal-width: 420px;
+	font-family: Inter, "Segoe UI", sans-serif;
+}
+
+	.sportix-address-delete .modal-content {
+		overflow: hidden;
+		border: 1px solid #f1d5d5;
+		border-radius: 22px;
+		color: #0f172a;
+		background: radial-gradient(ellipse at top, #fff1f1 0%, #fff 70%);
+		box-shadow: 0 24px 64px rgba(50, 20, 20, .22);
+	}
+
+		.sportix-address-delete .modal-content::before {
+			content: "";
+			display: block;
+			height: 4px;
+			background: linear-gradient(90deg, #f87171, #dc2626);
+		}
+
+	.sportix-address-delete .modal-body {
+		padding: clamp(1.25rem, 5vw, 2rem);
+		text-align: center;
+	}
+
+.sportix-address-delete-icon {
+	display: inline-grid;
+	place-items: center;
+	width: 3.2rem;
+	height: 3.2rem;
+	margin-bottom: 1rem;
+	border: 1px solid #fecaca;
+	border-radius: 15px;
+	color: #dc2626;
+	background: #fee2e2;
+	font-size: 1.35rem;
+}
+
+.sportix-address-delete h2 {
+	margin: 0 0 .6rem;
+	color: #0f172a;
+	font-size: 1.25rem;
+	font-weight: 800;
+	line-height: 1.35;
+}
+
+.sportix-address-delete p {
+	max-width: 32ch;
+	margin: 0 auto;
+	color: #64748b;
+	font-size: .875rem;
+	line-height: 1.65;
+}
+
+/* Thong tin dia chi sap xoa */
+
+.sportix-address-delete-info {
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+	margin-top: 1.25rem;
+	padding: 12px 14px;
+	border: 1px solid #e2e8f0;
+	border-radius: 11px;
+	background: #fff;
+	text-align: left;
+}
+
+	.sportix-address-delete-info strong {
+		color: #1e293b;
+		font-size: .88rem;
+	}
+
+	.sportix-address-delete-info span {
+		color: #64748b;
+		font-size: .82rem;
+		line-height: 1.55;
+		overflow-wrap: anywhere;
+	}
+
+/* Hai nut Huy / Xoa */
+
+.sportix-address-delete-actions {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 10px;
+	margin-top: 1.5rem;
+}
+
+	.sportix-address-delete-actions .btn {
+		min-height: 44px;
+		border-radius: 10px;
+		font-size: .86rem;
+		font-weight: 700;
+	}
+
+/* Nut Huy */
+
+.sportix-address-delete-cancel {
+	--bs-btn-color: #334155;
+	--bs-btn-bg: #fff;
+	--bs-btn-border-color: #d9e2ec;
+	--bs-btn-hover-color: #1e293b;
+	--bs-btn-hover-bg: #f1f5f9;
+	--bs-btn-hover-border-color: #cbd5e1;
+}
+
+/* Nut Xoa */
+
+.sportix-address-delete-confirm {
+	--bs-btn-color: #fff;
+	--bs-btn-bg: #dc2626;
+	--bs-btn-border-color: #dc2626;
+	--bs-btn-hover-color: #fff;
+	--bs-btn-hover-bg: #b91c1c;
+	--bs-btn-hover-border-color: #b91c1c;
+}
+
+.sportix-address-delete-actions .btn:focus-visible {
+	outline: 2px solid #dc2626;
+	outline-offset: 3px;
+}
+
+/* =====================================================
+   RESPONSIVE
+   ===================================================== */
+
+@media (max-width: 991.98px) {
+
+	.tk-dia-chi-layout {
+		max-width: 720px !important;
+	}
+
+	.tk-dia-chi-form {
+		margin-bottom: 4px;
+	}
+}
+
+@media (max-width: 575.98px) {
+
+	.tk-page {
+		padding-top: 25px;
+	}
+
+	.tk-dia-chi-form {
+		padding: 19px;
+	}
+
+	.tk-addr {
+		padding: 14px;
+	}
+
+	.tk-dia-chi-actions {
+		gap: 6px;
+	}
+
+		.tk-dia-chi-actions .btn {
+			height: 34px;
+			min-height: 34px;
+			padding: 0 8px;
+			font-size: .75rem;
+		}
+
+	.tk-tabs a {
+		padding: 7px 12px;
+		font-size: .86rem;
+	}
+
+	.sportix-address-delete-actions {
+		grid-template-columns: 1fr;
+	}
 }

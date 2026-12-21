@@ -135,8 +135,151 @@
         overflow-wrap: anywhere;
     }
 
+/* =========================================================
+   THONG BAO THEM GIO HANG
+   ========================================================= */
+
+.sportix-detail .detail-cart-toast {
+    margin: 0 0 16px;
+    padding: 13px 16px;
+    border: 1px solid #a7e2c1;
+    border-radius: 10px;
+    background: #effbf4;
+    color: #166534;
+    font-weight: 600;
+    box-shadow: 0 8px 24px rgba(22, 101, 52, 0.07);
+}
+
+    .sportix-detail .detail-cart-toast[hidden] {
+        display: none !important;
+    }
+
+.sportix-detail .detail-cart-toast-success {
+    border-color: #a7e2c1;
+    background: #effbf4;
+    color: #166534;
+}
+
+.sportix-detail .detail-cart-toast-error {
+    border-color: #fecaca;
+    background: #fff1f2;
+    color: #b91c1c;
+}
+
+/* =========================================================
+   KHU VUC SO LUONG
+   ========================================================= */
+
+.sportix-detail .detail-quantity-group {
+    max-width: 180px;
+}
+
+.sportix-detail .shopping-field-error {
+    display: block;
+    margin-top: 5px;
+    color: #b91c1c;
+    font-size: .875rem;
+}
+
+/* =========================================================
+   HAI NUT THEM GIO HANG VA MUA NGAY
+   ========================================================= */
+
+.sportix-detail .detail-purchase-actions {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+    margin-top: 16px;
+}
+
+.sportix-detail .detail-btn-add,
+.sportix-detail .detail-btn-buy {
+    flex: 1;
+    min-height: 50px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+    transition: all .2s ease;
+}
+
+.sportix-detail .detail-btn-add {
+    color: #0875d1;
+    background: #fff;
+    border: 2px solid #0875d1;
+}
+
+    .sportix-detail .detail-btn-add:hover:not(:disabled) {
+        color: #fff;
+        background: #0875d1;
+        box-shadow: 0 5px 14px rgba(8, 117, 209, .2);
+        transform: translateY(-2px);
+    }
+
+.sportix-detail .detail-btn-buy {
+    color: #fff;
+    background: linear-gradient(135deg, #0875d1, #0756a5);
+    border: 2px solid #0875d1;
+    box-shadow: 0 5px 14px rgba(8, 117, 209, .2);
+}
+
+    .sportix-detail .detail-btn-buy:hover:not(:disabled) {
+        background: linear-gradient(135deg, #0756a5, #064785);
+        box-shadow: 0 7px 18px rgba(8, 117, 209, .3);
+        transform: translateY(-2px);
+    }
+
+    .sportix-detail .detail-btn-add:focus-visible,
+    .sportix-detail .detail-btn-buy:focus-visible {
+        outline: 3px solid rgba(37, 99, 235, .25);
+        outline-offset: 3px;
+    }
+
+    .sportix-detail .detail-btn-add:disabled,
+    .sportix-detail .detail-btn-buy:disabled {
+        opacity: .6;
+        cursor: wait;
+        transform: none;
+        box-shadow: none;
+    }
+
+    .sportix-detail .detail-btn-add i,
+    .sportix-detail .detail-btn-buy i {
+        font-size: 18px;
+    }
+
+.sportix-detail .detail-purchase-note {
+    margin-top: 10px;
+    color: var(--muted, #64748b);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
 @media (max-width: 767.98px) {
     .sportix-detail .detail-card {
         grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 575.98px) {
+    .sportix-detail .detail-purchase-actions {
+        flex-direction: column;
+    }
+
+    .sportix-detail .detail-btn-add,
+    .sportix-detail .detail-btn-buy {
+        width: 100%;
+        min-height: 48px;
     }
 }

@@ -283,6 +283,7 @@
     <Compile Include="ViewModels\ThemSanPhamViewModel.cs" />
     <Compile Include="ViewModels\ThongKeViewModel.cs" />
     <Compile Include="ViewModels\TrangChuViewModel.cs" />
+    <Compile Include="Controllers\OpenStreetMapController.cs" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="Areas\Admin\Views\Dashboard\Index.cshtml" />
@@ -304,16 +305,21 @@
     <Content Include="Areas\Admin\Views\ThongBaoWebsite\Form.cshtml" />
     <Content Include="Content\admin-thong-ke.css" />
     <Content Include="Content\auth.css" />
+    <Content Include="Content\chi-tiet-don-hang.css" />
     <Content Include="Content\chi-tiet-san-pham.css" />
+    <Content Include="Content\dathang.css" />
+    <Content Include="Content\don-hang-thanh-cong.css" />
     <Content Include="Content\khuyen-mai-popup.css" />
     <Content Include="Content\mua-sam.css" />
     <Content Include="Scripts\admin\thong-ke.js" />
     <Content Include="Scripts\auth.js" />
     <Content Include="Scripts\chi-tiet-san-pham.js" />
+    <Content Include="Scripts\dathang.js" />
     <Content Include="Scripts\dia-chi.js" />
     <Content Include="Scripts\khuyen-mai-popup.js" />
     <Content Include="Scripts\mua-sam.js" />
     <Content Include="Scripts\thanh-toan.js" />
+    <Content Include="Secrets.config" />
     <Content Include="Views\ThongBaoWebsite\Index.cshtml" />
     <Content Include="Views\ThongBaoWebsite\GanDay.cshtml" />
     <Content Include="Scripts\sportix-thongbao-admin.js" />
@@ -433,7 +439,6 @@
     <Content Include="Views\TaiKhoan\QuenMatKhau.cshtml" />
     <Content Include="Views\TaiKhoan\XacNhanOtp.cshtml" />
     <Content Include="Views\TaiKhoan\DatLaiMatKhau.cshtml" />
-    <Content Include="Secrets.config" />
     <Content Include="Views\Shared\_DiaChiDropdown.cshtml" />
   </ItemGroup>
   <ItemGroup>

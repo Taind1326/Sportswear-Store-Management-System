@@ -1,0 +1,372 @@
+﻿
+/* =========================================================
+   SPORTIX - TRANG DAT HANG
+   Giao dien ban do Leaflet, voucher va tong tien.
+   ========================================================= */
+
+/* Dropdown dia chi */
+.diachi-form-group {
+    position: relative;
+}
+
+.diachi-dropdown {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 1100;
+    max-height: 280px;
+    overflow-y: auto;
+    margin-top: 2px;
+    padding: 4px 0;
+    border: 1px solid #dce4ed;
+    border-radius: 0 0 10px 10px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(16, 48, 86, .12);
+}
+
+    .diachi-dropdown.diachi-open {
+        display: block;
+    }
+
+    .diachi-dropdown .list-group-item {
+        width: 100%;
+        padding: 10px 13px;
+        border: 0;
+        background: #fff;
+        color: #26374a;
+        cursor: pointer;
+        text-align: left;
+        white-space: normal;
+    }
+
+        .diachi-dropdown .list-group-item:hover,
+        .diachi-dropdown .list-group-item:focus {
+            background: #f0f7ff;
+        }
+
+/* Khu vuc ban do */
+.checkout-map-section {
+    margin-top: 20px;
+    padding: 17px;
+    border: 1px solid var(--border, #e3eaf2);
+    border-radius: 15px;
+    background: #fff;
+}
+
+.checkout-map-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+    .checkout-map-heading h4 {
+        margin: 0 0 7px;
+        color: #21364d;
+        font-size: 17px;
+        font-weight: 800;
+    }
+
+    .checkout-map-heading p {
+        margin: 0;
+        color: #6b7b8d;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+.checkout-map-optional {
+    flex-shrink: 0;
+    padding: 5px 10px;
+    border-radius: 20px;
+    background: #edf6ff;
+    color: #0874ce;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.checkout-map-tools {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+    .checkout-map-tools .form-control {
+        min-width: 0;
+        flex: 1 1 auto;
+    }
+
+.checkout-map-search-btn,
+.checkout-map-location-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 42px;
+    padding: 9px 14px;
+    border: 1px solid #0879dc;
+    border-radius: 9px;
+    background: #0879dc;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .18s ease, opacity .18s ease;
+}
+
+    .checkout-map-search-btn:hover,
+    .checkout-map-location-btn:hover {
+        border-color: #075fb0;
+        background: #075fb0;
+        color: #fff;
+    }
+
+    .checkout-map-search-btn:disabled,
+    .checkout-map-location-btn:disabled {
+        opacity: .55;
+        cursor: wait;
+    }
+
+.checkout-map-search-note {
+    display: block;
+    margin: 0 0 11px;
+    color: #718096;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.checkout-map-search-results {
+    display: flex;
+    flex-direction: column;
+    max-height: 220px;
+    margin: 0 0 10px;
+    overflow-y: auto;
+    border: 1px solid #dfe7f0;
+    border-radius: 9px;
+    background: #fff;
+}
+
+    .checkout-map-search-results[hidden] {
+        display: none;
+    }
+
+.checkout-map-result-item {
+    width: 100%;
+    padding: 10px 12px;
+    border: 0;
+    border-bottom: 1px solid #edf1f5;
+    background: #fff;
+    color: #304258;
+    font-size: 12px;
+    line-height: 1.5;
+    text-align: left;
+    cursor: pointer;
+}
+
+    .checkout-map-result-item:last-child {
+        border-bottom: 0;
+    }
+
+    .checkout-map-result-item:hover,
+    .checkout-map-result-item:focus {
+        background: #f0f7ff;
+        outline: none;
+    }
+
+.checkout-map {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 370px;
+    min-height: 280px;
+    overflow: hidden;
+    border: 1px solid #dce5ee;
+    border-radius: 11px;
+    background: #edf1f5;
+}
+
+    .checkout-map .leaflet-container {
+        width: 100%;
+        height: 100%;
+        font-family: inherit;
+    }
+
+    .checkout-map .leaflet-control-attribution {
+        font-size: 10px;
+    }
+
+.checkout-map-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.checkout-map-message {
+    color: #617286;
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.checkout-map-message-error {
+    color: #c62828;
+}
+
+.checkout-map-message-success {
+    color: #16804a;
+}
+
+/* Voucher */
+.checkout-voucher {
+    margin: 19px 0 15px;
+    padding: 15px;
+    border: 1px solid var(--border, #e3eaf2);
+    border-radius: 12px;
+    background: #fbfdff;
+}
+
+.checkout-voucher-label {
+    display: block;
+    margin-bottom: 8px;
+    color: #33465d;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.checkout-voucher-row {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+}
+
+    .checkout-voucher-row .form-control {
+        min-width: 0;
+        flex: 1 1 auto;
+    }
+
+.checkout-voucher-btn {
+    flex: 0 0 auto;
+    min-width: 92px;
+    padding: 9px 13px;
+    border: 1px solid #0879dc;
+    border-radius: 9px;
+    background: #0879dc;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+    .checkout-voucher-btn:hover {
+        border-color: #075fb0;
+        background: #075fb0;
+    }
+
+    .checkout-voucher-btn:disabled {
+        opacity: .6;
+        cursor: wait;
+    }
+
+.checkout-voucher-message {
+    min-height: 19px;
+    margin-top: 8px;
+    color: #718096;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.checkout-voucher-message-success {
+    color: #16804a;
+}
+
+.checkout-voucher-message-error {
+    color: #c62828;
+}
+
+/* Tong tien */
+#checkoutSummary {
+    margin-top: 7px;
+}
+
+.checkout-summary-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 7px 0;
+    color: #52657b;
+    font-size: 13px;
+}
+
+    .checkout-summary-row strong {
+        color: #263b52;
+        font-weight: 700;
+        text-align: right;
+        white-space: nowrap;
+    }
+
+.checkout-summary-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 11px 0 2px;
+    color: #20364e;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+    .checkout-summary-total strong {
+        color: #0874ce;
+        font-size: 20px;
+        text-align: right;
+        white-space: nowrap;
+    }
+
+.checkout-shipping-note {
+    margin: 11px 0 0;
+    color: #718096;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+@media (max-width: 576px) {
+    .checkout-map-section {
+        padding: 12px;
+    }
+
+    .checkout-map-heading {
+        flex-direction: column;
+    }
+
+    .checkout-map-tools {
+        flex-wrap: wrap;
+    }
+
+    .checkout-map-search-btn {
+        flex: 0 0 auto;
+    }
+
+    .checkout-map {
+        height: 300px;
+    }
+
+    .checkout-map-actions {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .checkout-voucher-row {
+        flex-direction: column;
+    }
+
+    .checkout-voucher-btn {
+        width: 100%;
+        min-height: 42px;
+    }
+}

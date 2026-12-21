@@ -1,20 +1,32 @@
-﻿
-@model Do_an.ViewModels.GioHangViewModel
+﻿@model Do_an.ViewModels.GioHangViewModel
 
 @{
     ViewBag.Title = "Giỏ hàng";
 }
 
-
-
 <div class="cart-container sportix-shopping">
 
-    <h1 class="cart-title">Giỏ hàng của bạn</h1>
+    <div class="cart-heading">
+        <div class="cart-heading-kicker">SPORTIX / SHOPPING BAG</div>
+        <h1 class="cart-title">Giỏ hàng của bạn</h1>
+        <p class="cart-heading-subtitle">
+            Kiểm tra sản phẩm và số lượng trước khi tiến hành đặt hàng.
+        </p>
+    </div>
 
     @if (TempData["ThongBao"] != null)
     {
-        <div class="cart-alert cart-success">
-            @TempData["ThongBao"]
+        <div class="cart-alert cart-success" role="status">
+            <i class="bi bi-check-circle-fill"></i>
+            <span>@TempData["ThongBao"]</span>
+        </div>
+    }
+
+    @if (TempData["ThongBaoLoi"] != null)
+    {
+        <div class="cart-alert cart-error" role="alert">
+            <i class="bi bi-exclamation-circle-fill"></i>
+            <span>@TempData["ThongBaoLoi"]</span>
         </div>
     }
 
@@ -102,6 +114,7 @@
                                         Giá gốc:
                                         <s>@item.GiaGoc.ToString("N0") đ</s>
                                     </div>
+
                                     <div class="cart-muted">
                                         Giảm @item.PhanTramGiam%
                                     </div>
@@ -113,7 +126,11 @@
                                     "CapNhat",
                                     "GioHang",
                                     FormMethod.Post,
-                                    new { @class = "m-0", novalidate = "novalidate" }))
+                                    new
+                                    {
+                                        @class = "cart-quantity-form",
+                                        novalidate = "novalidate"
+                                    }))
                                 {
                                     @Html.AntiForgeryToken()
 
@@ -123,18 +140,42 @@
 
                                     if (item.SoLuongTon > 0)
                                     {
-                                        <input type="number"
-                                               name="soLuong"
-                                               class="cart-quantity"
-                                               value="@item.SoLuong"
-                                               min="1"
-                                               max="@item.SoLuongTon"
-                                               required />
+                                        <div class="cart-quantity-control"
+                                             aria-label="Điều chỉnh số lượng">
 
-                                        <span class="shopping-field-error" data-quantity-error aria-live="polite"></span>
+                                            <button type="button"
+                                                    class="cart-quantity-btn"
+                                                    data-quantity-step="-1"
+                                                    aria-label="Giảm số lượng của @item.TenSanPham">
+                                                <i class="bi bi-dash-lg"></i>
+                                            </button>
+
+                                            <input type="number"
+                                                   name="soLuong"
+                                                   class="cart-quantity"
+                                                   value="@item.SoLuong"
+                                                   min="1"
+                                                   max="@item.SoLuongTon"
+                                                   step="1"
+                                                   required
+                                                   aria-label="Số lượng @item.TenSanPham" />
+
+                                            <button type="button"
+                                                    class="cart-quantity-btn"
+                                                    data-quantity-step="1"
+                                                    aria-label="Tăng số lượng của @item.TenSanPham">
+                                                <i class="bi bi-plus-lg"></i>
+                                            </button>
+
+                                        </div>
+
+                                        <span class="shopping-field-error"
+                                              data-quantity-error
+                                              aria-live="polite"></span>
 
                                         <button type="submit"
                                                 class="cart-btn cart-btn-update">
+                                            <i class="bi bi-arrow-repeat"></i>
                                             Cập nhật
                                         </button>
                                     }
@@ -144,6 +185,10 @@
                                                class="cart-quantity"
                                                value="@item.SoLuong"
                                                disabled="disabled" />
+
+                                        <span class="cart-stock-unavailable">
+                                            Tạm hết hàng
+                                        </span>
                                     }
                                 }
                             </td>
@@ -159,7 +204,11 @@
                                     "Xoa",
                                     "GioHang",
                                     FormMethod.Post,
-                                    new { @class = "m-0", novalidate = "novalidate" }))
+                                    new
+                                    {
+                                        @class = "m-0",
+                                        novalidate = "novalidate"
+                                    }))
                                 {
                                     @Html.AntiForgeryToken()
 
@@ -185,43 +234,60 @@
 
         <div class="cart-summary">
 
-            <div>
-                Tổng số lượng:
-                <strong>@Model.TongSoLuong sản phẩm</strong>
+            <div class="cart-summary-note">
+                <div class="cart-summary-icon">
+                    <i class="bi bi-bag-check"></i>
+                </div>
+
+                <div>
+                    <strong>Sẵn sàng cho bước tiếp theo?</strong>
+                    <p>
+                        Hãy kiểm tra lại sản phẩm và số lượng trong giỏ hàng của bạn.
+                    </p>
+                </div>
             </div>
 
-            <div class="cart-total">
-                Tổng tiền hàng:
-                @Model.TienHang.ToString("N0") đ
+            <div class="cart-summary-content">
+
+                <div class="cart-summary-count">
+                    <span>Tổng số lượng</span>
+                    <strong>@Model.TongSoLuong sản phẩm</strong>
+                </div>
+
+                <div class="cart-total">
+                    <span>Tổng tiền hàng</span>
+                    <strong>@Model.TienHang.ToString("N0") đ</strong>
+                </div>
+
+                <p class="cart-muted cart-summary-hint">
+                    Phí vận chuyển và mã giảm giá sẽ được tính ở bước đặt hàng.
+                </p>
+
+                <div class="cart-summary-actions">
+
+                    <a href="@Url.Action("Index", "SanPham")"
+                       class="cart-btn-continue">
+                        <i class="bi bi-arrow-left"></i>
+                        Tiếp tục mua sắm
+                    </a>
+
+                    <a href="@Url.Action("DatHang", "DonHang")"
+                       class="cart-btn-checkout">
+                        Tiến hành đặt hàng
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+
+                </div>
+
             </div>
-
-            <p class="cart-muted">
-                Phí vận chuyển và mã giảm giá sẽ được tính ở bước đặt hàng.
-            </p>
-
-            <a href="@Url.Action("Index", "SanPham")"
-               class="cart-btn-checkout">
-                Tiếp tục mua sắm
-            </a>
-
-            <a href="@Url.Action("DatHang", "DonHang")"
-               class="cart-btn-checkout">
-                Tiến hành đặt hàng
-            </a>
-
-
         </div>
-    }
-
-    @if (TempData["ThongBaoLoi"] != null)
-    {
-        <p class="shopping-action-error" role="alert">@TempData["ThongBaoLoi"]</p>
     }
 
 </div>
 
 @section Styles {
-    <link href="@Url.Content("~/Content/mua-sam.css")" rel="stylesheet" />
+    <link href="@Url.Content("~/Content/mua-sam.css")"
+          rel="stylesheet" />
 }
 
 @section Scripts {

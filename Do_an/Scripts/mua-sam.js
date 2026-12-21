@@ -3,50 +3,75 @@
 
 
     // =========================================
-    // KIEM TRA SO LUONG GIO HANG
+    // KIEM TRA VA DIEU CHINH SO LUONG GIO HANG
     // =========================================
 
     document.querySelectorAll(
         '.cart-container form[action*="CapNhat"]'
     ).forEach(function (form) {
 
-        const input =
-            form.querySelector('[name="soLuong"]');
-
-        const error =
-            form.querySelector('[data-quantity-error]');
+        const input = form.querySelector('[name="soLuong"]');
+        const error = form.querySelector('[data-quantity-error]');
+        const stepButtons = form.querySelectorAll('[data-quantity-step]');
 
         if (!input || !error) {
             return;
         }
 
+        const min = Number(input.min || 1);
+
+        const max = input.max !== ""
+            ? Number(input.max)
+            : Number.MAX_SAFE_INTEGER;
+
+
+        // Cap nhat trang thai nut tang giam.
+        function updateStepButtons() {
+
+            const quantity = Number(input.value);
+            const isValidNumber = Number.isSafeInteger(quantity);
+
+            stepButtons.forEach(function (button) {
+
+                const step = Number(button.dataset.quantityStep);
+                let disabled = false;
+
+                if (step < 0) {
+                    disabled = !isValidNumber || quantity <= min;
+                }
+                else if (step > 0) {
+                    disabled = isValidNumber
+                        ? quantity >= max
+                        : max <= min;
+                }
+
+                button.disabled = disabled;
+
+            });
+        }
+
+
+        // Kiem tra so luong.
         function validate() {
 
-            const number = Number(input.value);
+            const rawValue = input.value.trim();
+            const number = Number(rawValue);
 
             let message = "";
 
-            if (!input.value.trim()) {
-
+            if (!rawValue) {
                 message = "Vui lòng nhập số lượng.";
-
             }
             else if (
                 !Number.isSafeInteger(number) ||
-                number < 1
+                number < min
             ) {
-
                 message =
-                    "Số lượng phải là số nguyên lớn hơn 0.";
-
+                    "Số lượng phải là số nguyên lớn hơn hoặc bằng 1.";
             }
-            else if (
-                input.max &&
-                number > Number(input.max)
-            ) {
-
+            else if (number > max) {
                 message =
-                    "Hiện chỉ còn " + input.max + " sản phẩm.";
+                    "Hiện chỉ còn " + max + " sản phẩm.";
             }
 
             error.textContent = message;
@@ -56,26 +81,55 @@
                 String(!!message)
             );
 
+            updateStepButtons();
+
             return !message;
         }
 
-        input.addEventListener(
-            "input",
-            validate
-        );
 
-        form.addEventListener(
-            "submit",
-            function (event) {
+        // Nut tang va giam so luong.
+        stepButtons.forEach(function (button) {
 
-                if (!validate()) {
+            button.addEventListener("click", function () {
 
-                    event.preventDefault();
+                const step = Number(button.dataset.quantityStep);
 
-                    input.focus();
+                let quantity = Number(input.value);
+
+                if (!Number.isSafeInteger(quantity)) {
+                    quantity = min;
                 }
+
+                quantity = Math.max(
+                    min,
+                    Math.min(max, quantity + step)
+                );
+
+                input.value = String(quantity);
+
+                validate();
+
+            });
+
+        });
+
+
+        // Kiem tra khi nguoi dung nhap truc tiep.
+        input.addEventListener("input", validate);
+        input.addEventListener("change", validate);
+
+
+        // Kiem tra truoc khi gui form cap nhat.
+        form.addEventListener("submit", function (event) {
+
+            if (!validate()) {
+                event.preventDefault();
+                input.focus();
             }
-        );
+
+        });
+
+        validate();
 
     });
 
@@ -101,9 +155,9 @@
                 if (!window.confirm(
                     "Bạn có chắc muốn xóa sản phẩm này?"
                 )) {
-
                     event.preventDefault();
                 }
+
             }
         );
 
@@ -144,6 +198,7 @@
         modal = window.bootstrap.Modal.getOrCreateInstance(
             modalElement
         );
+
     }
 
 
@@ -178,10 +233,12 @@
                 if (window.confirm(noiDung)) {
 
                     HTMLFormElement.prototype.submit.call(form);
+
                 }
                 else {
 
                     formDangCho = null;
+
                 }
 
             }
@@ -246,9 +303,9 @@
             function (event) {
 
                 if (!window.confirm(form.dataset.confirm)) {
-
                     event.preventDefault();
                 }
+
             }
         );
 

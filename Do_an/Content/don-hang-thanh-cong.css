@@ -1,0 +1,307 @@
+﻿
+.order-complete-page {
+    min-height: 75vh;
+    padding: 48px 16px 64px;
+    background: radial-gradient(circle at 10% 0%, #e3f2ff 0, transparent 30%), linear-gradient(180deg, #f2f8ff 0%, #f8fbff 100%);
+}
+
+.order-complete-card {
+    width: 100%;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: clamp(22px, 4vw, 42px);
+    border: 1px solid #e0eaf4;
+    border-radius: 24px;
+    background: #fff;
+    box-shadow: 0 16px 48px rgba(35, 79, 125, .09);
+}
+
+.order-complete-heading {
+    text-align: center;
+    padding-bottom: 30px;
+}
+
+.order-complete-icon {
+    width: 76px;
+    height: 76px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 20px;
+    border-radius: 50%;
+    background: #e4f8ed;
+    color: #15965a;
+    font-size: 34px;
+}
+
+    .order-complete-icon.is-cancelled {
+        background: #fff0f0;
+        color: #d74343;
+    }
+
+.order-complete-eyebrow {
+    display: block;
+    color: #1877cc;
+    font-size: .76rem;
+    font-weight: 800;
+    letter-spacing: .13em;
+    margin-bottom: 8px;
+}
+
+.order-complete-heading h1 {
+    margin: 0;
+    color: #183b62;
+    font-size: clamp(1.65rem, 4vw, 2.15rem);
+    font-weight: 850;
+}
+
+.order-complete-heading p {
+    max-width: 550px;
+    margin: 12px auto 22px;
+    color: #68798e;
+    line-height: 1.7;
+}
+
+.order-complete-code {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    min-width: 200px;
+    padding: 13px 26px;
+    border: 1px dashed #9fc9ee;
+    border-radius: 14px;
+    background: #f4f9ff;
+}
+
+    .order-complete-code span {
+        color: #71869c;
+        font-size: .72rem;
+        font-weight: 800;
+        letter-spacing: .1em;
+    }
+
+    .order-complete-code strong {
+        color: #126ac0;
+        font-size: 1.5rem;
+    }
+
+    .order-complete-code small {
+        color: #77879a;
+    }
+
+.order-complete-sections {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.order-complete-section,
+.order-complete-summary {
+    min-width: 0;
+    padding: 22px;
+    border: 1px solid #e5edf5;
+    border-radius: 17px;
+    background: #fff;
+}
+
+.order-section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+    .order-section-title i {
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        flex: 0 0 36px;
+        border-radius: 10px;
+        background: #eaf4ff;
+        color: #1877cc;
+        font-size: 1.1rem;
+    }
+
+    .order-section-title h2 {
+        margin: 0;
+        color: #234361;
+        font-size: 1rem;
+        font-weight: 800;
+    }
+
+.order-info-row,
+.order-summary-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 11px 0;
+    border-bottom: 1px solid #eef2f6;
+    font-size: .9rem;
+}
+
+    .order-info-row:last-child,
+    .order-summary-row:last-child {
+        border-bottom: 0;
+    }
+
+    .order-info-row > span,
+    .order-summary-row > span {
+        flex: 0 0 auto;
+        color: #718096;
+    }
+
+    .order-info-row > strong,
+    .order-summary-row > strong {
+        color: #263d55;
+        text-align: right;
+        overflow-wrap: anywhere;
+    }
+
+.order-info-address > strong {
+    max-width: 65%;
+    line-height: 1.6;
+}
+
+.order-status-pill {
+    display: inline-flex;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: .78rem;
+    font-weight: 800;
+}
+
+    .order-status-pill.is-processing {
+        background: #fff5df;
+        color: #98630c;
+    }
+
+    .order-status-pill.is-paid {
+        background: #e4f8ed;
+        color: #16834f;
+    }
+
+    .order-status-pill.is-unpaid {
+        background: #fff5df;
+        color: #98630c;
+    }
+
+    .order-status-pill.is-cancelled {
+        background: #fff0f0;
+        color: #c13d3d;
+    }
+
+.order-complete-summary {
+    margin-top: 16px;
+}
+
+.order-discount {
+    color: #16965b !important;
+}
+
+.order-summary-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 14px;
+    padding-top: 19px;
+    border-top: 1px dashed #d8e3ed;
+}
+
+    .order-summary-total span {
+        color: #234361;
+        font-weight: 800;
+    }
+
+    .order-summary-total strong {
+        color: #d74754;
+        font-size: clamp(1.3rem, 4vw, 1.7rem);
+        font-weight: 900;
+        text-align: right;
+    }
+
+.order-complete-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 26px;
+}
+
+.order-action-primary,
+.order-action-secondary {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 9px;
+    min-height: 46px;
+    padding: 11px 20px;
+    border: 1px solid transparent;
+    border-radius: 11px;
+    font-size: .9rem;
+    font-weight: 750;
+    text-decoration: none;
+    transition: .2s ease;
+}
+
+.order-action-primary {
+    background: #087bd3;
+    color: #fff;
+    box-shadow: 0 5px 13px rgba(8, 123, 211, .18);
+}
+
+    .order-action-primary:hover {
+        background: #0669b6;
+        color: #fff;
+        transform: translateY(-1px);
+    }
+
+.order-action-secondary {
+    background: #fff;
+    border-color: #d9e5f0;
+    color: #31536f;
+}
+
+    .order-action-secondary:hover {
+        background: #f2f8ff;
+        border-color: #a8c9e8;
+        color: #126ac0;
+    }
+
+@media (max-width: 650px) {
+    .order-complete-page {
+        padding: 25px 12px 40px;
+    }
+
+    .order-complete-card {
+        border-radius: 17px;
+        padding: 20px 15px;
+    }
+
+    .order-complete-sections {
+        grid-template-columns: 1fr;
+    }
+
+    .order-complete-section,
+    .order-complete-summary {
+        padding: 17px;
+    }
+
+    .order-complete-actions {
+        flex-direction: column;
+    }
+
+    .order-action-primary,
+    .order-action-secondary {
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .order-action-primary,
+    .order-action-secondary {
+        transition: none;
+    }
+}

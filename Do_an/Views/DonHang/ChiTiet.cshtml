@@ -1,5 +1,4 @@
-﻿
-@model Do_an.ViewModels.ChiTietDonHangViewModel
+﻿@model Do_an.ViewModels.ChiTietDonHangViewModel
 @using System.Linq
 @using Do_an.Services
 
@@ -34,375 +33,812 @@
             thanhToanChoHoanTien.ChuTaiKhoanHoanTien);
 }
 
-<div class="sportix-shopping container py-4">
+<div class="sportix-shopping sx-order-detail-page">
 
-    <a href="@Url.Action("Index", "DonHang", new { area = "" })">
-        &larr; Đơn hàng của tôi
-    </a>
+    <div class="sx-order-detail-shell">
 
-    <h1 class="h3 my-3">
-        Đơn hàng #@d.MaDonHang
+        <!-- ======================================
+             QUAY LAI
+             ====================================== -->
 
-        <span class="badge @TrangThaiDonHang.LopBadge(d.TrangThai) ms-2">
-            @TrangThaiDonHang.Ten(d.TrangThai)
-        </span>
-    </h1>
+        <a class="sx-order-back"
+           href="@Url.Action("Index", "DonHang", new { area = "" })">
 
-    @if (TempData["ThanhCong"] != null)
-    {
-        <div class="alert alert-success" role="alert">
-            @TempData["ThanhCong"]
+            <i class="bi bi-arrow-left"></i>
+            Đơn hàng của tôi
+
+        </a>
+
+        <!-- ======================================
+             HEADER DON HANG
+             ====================================== -->
+
+        <div class="sx-order-header">
+
+            <div class="sx-order-heading-main">
+
+                <span class="sx-order-kicker">
+                    THÔNG TIN ĐƠN HÀNG
+                </span>
+
+                <h1>
+                    Đơn hàng #@d.MaDonHang
+                </h1>
+
+                <p>
+                    Kiểm tra sản phẩm, địa chỉ giao hàng và thanh toán.
+                </p>
+
+            </div>
+
+            <div class="sx-order-header-status">
+
+                <span class="sx-order-status-label">
+                    Trạng thái đơn hàng
+                </span>
+
+                <span class="badge @TrangThaiDonHang.LopBadge(d.TrangThai) sx-order-status-badge">
+                    @TrangThaiDonHang.Ten(d.TrangThai)
+                </span>
+
+            </div>
+
         </div>
-    }
 
-    <div class="table-responsive mb-3">
-        <table class="table align-middle">
-            <thead>
-                <tr>
-                    <th>Sản phẩm</th>
-                    <th>Size / Màu</th>
-                    <th class="text-end">SL</th>
-                    <th class="text-end">Đơn giá</th>
-                    <th class="text-end">Thành tiền</th>
-                </tr>
-            </thead>
+        <!-- ======================================
+             THONG BAO
+             ====================================== -->
 
-            <tbody>
-                @foreach (var x in Model.Dong)
-                {
-                    <tr>
-                        <td>@x.TenSanPham</td>
-                        <td>@x.KichThuoc / @x.MauSac</td>
-                        <td class="text-end">@x.SoLuong</td>
-                        <td class="text-end">
-                            @x.DonGia.ToString("N0")đ
-                        </td>
-                        <td class="text-end">
-                            @((x.ThanhTien ?? x.DonGia * x.SoLuong).ToString("N0"))đ
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
+        @if (TempData["ThanhCong"] != null)
+        {
+            <div class="sx-order-alert sx-order-alert-success">
 
-    <div class="row g-3">
+                <i class="bi bi-check-circle-fill"></i>
 
-        <div class="col-md-6">
+                <span>
+                    @TempData["ThanhCong"]
+                </span>
 
-            <h2 class="h6">Giao tới</h2>
+            </div>
+        }
 
-            <p class="mb-0">
-                @d.HoTenNguoiNhan · @d.SoDienThoai
-                <br />
-                @d.DiaChiCuThe, @d.PhuongXa, @d.TinhThanh
-            </p>
+        @if (TempData["Loi"] != null)
+        {
+            <div class="sx-order-alert sx-order-alert-error">
 
-            @if (d.TrangThai == TrangThaiDonHang.DaHuy)
-            {
-                <p class="mt-2 mb-0">
-                    <strong>Lý do hủy:</strong> @d.LyDoHuy
-                </p>
-            }
+                <i class="bi bi-exclamation-circle-fill"></i>
 
-            @foreach (var t in Model.ThanhToans)
-            {
-                <p class="mt-2 mb-0">
-                    Thanh toán @t.PhuongThuc:
-                    @TrangThaiThanhToan.Ten(t.TrangThai)
-                </p>
-            }
+                <span>
+                    @TempData["Loi"]
+                </span>
 
+            </div>
+        }
 
-            @* KHACH QUAY LAI THANH TOAN *@
+        <!-- ======================================
+             SAN PHAM TRONG DON HANG
+             ====================================== -->
 
-            @if (
-                d.TrangThai != TrangThaiDonHang.DaHuy &&
-                thanhToanChuyenKhoan != null &&
-                thanhToanChuyenKhoan.TrangThai ==
-                    TrangThaiThanhToan.ChuaThanhToan
-            )
-            {
-                <div class="alert alert-warning mt-3">
+        <section class="sx-order-panel sx-order-products">
 
-                    Đơn hàng đang chờ thanh toán chuyển khoản.
-                    Bạn có thể mở lại mã QR đã tạo trước đó.
+            <div class="sx-order-panel-heading">
 
-                    <div class="mt-2">
+                <div class="sx-order-panel-title">
 
-                        <a class="btn btn-primary"
-                           href="@Url.Action(
-                               "ThanhToanSePay",
-                               "DonHang",
-                               new
-                               {
-                                   area = "",
-                                   id = d.MaDonHang
-                               }
-                           )">
+                    <span class="sx-order-panel-icon">
+                        <i class="bi bi-bag-check-fill"></i>
+                    </span>
 
-                            <i class="bi bi-qr-code me-1"></i>
-                            Tiếp tục thanh toán
+                    <div>
 
-                        </a>
+                        <h2>Sản phẩm đã đặt</h2>
+
+                        <p>
+                            @Model.Dong.Count sản phẩm trong đơn hàng
+                        </p>
 
                     </div>
-                </div>
-            }
-
-
-            @* DON DA HUY NHUNG CHUA NHAN TIEN *@
-
-            @if (
-                d.TrangThai == TrangThaiDonHang.DaHuy &&
-                thanhToanChuyenKhoan != null &&
-                thanhToanChuyenKhoan.TrangThai ==
-                    TrangThaiThanhToan.ChuaThanhToan
-            )
-            {
-                <div class="alert alert-warning mt-3">
-
-                    Đơn hàng đã bị hủy.
-                    Vui lòng không chuyển khoản vào mã/VA của đơn này nữa.
-
-                    Nếu bạn đã chuyển tiền trước khi đơn bị hủy,
-                    hãy liên hệ SPORTIX để được hỗ trợ đối soát.
 
                 </div>
-            }
 
+                <span class="sx-order-id">
+                    #@d.MaDonHang
+                </span>
 
-            @* DON DA NHAN TIEN VA DANG CHO HOAN *@
+            </div>
 
-            @if (
-                d.TrangThai == TrangThaiDonHang.DaHuy &&
-                thanhToanChoHoanTien != null
-            )
-            {
-                <div class="alert alert-warning mt-3">
+            <div class="sx-order-table-wrap">
 
-                    SPORTIX đã ghi nhận tiền thanh toán cho đơn hàng đã hủy.
-                    Khoản tiền đang chờ Admin thực hiện hoàn trả thực tế.
+                <table class="sx-order-table">
 
-                    @if (daCoThongTinHoanTien)
+                    <thead>
+                        <tr>
+
+                            <th>Sản phẩm</th>
+
+                            <th>Size / Màu</th>
+
+                            <th class="text-end">
+                                Số lượng
+                            </th>
+
+                            <th class="text-end">
+                                Đơn giá
+                            </th>
+
+                            <th class="text-end">
+                                Thành tiền
+                            </th>
+
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var x in Model.Dong)
+                        {
+                            <tr>
+
+                                <td>
+                                    <div class="sx-order-product-name">
+                                        @x.TenSanPham
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <span class="sx-order-variant">
+                                        @x.KichThuoc / @x.MauSac
+                                    </span>
+                                </td>
+
+                                <td class="text-end">
+                                    <span class="sx-order-quantity">
+                                        @x.SoLuong
+                                    </span>
+                                </td>
+
+                                <td class="text-end">
+                                    @x.DonGia.ToString("N0")đ
+                                </td>
+
+                                <td class="text-end">
+                                    <strong class="sx-order-line-total">
+                                        @((x.ThanhTien ?? x.DonGia * x.SoLuong).ToString("N0"))đ
+                                    </strong>
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- ======================================
+             THONG TIN GIAO HANG VA THANH TOAN
+             ====================================== -->
+
+        <div class="sx-order-info-grid">
+
+            <!-- COT TRAI -->
+            <div class="sx-order-left-column">
+
+                <!-- DIA CHI GIAO HANG -->
+                <section class="sx-order-panel sx-order-delivery">
+
+                    <div class="sx-order-panel-title">
+
+                        <span class="sx-order-panel-icon">
+                            <i class="bi bi-geo-alt-fill"></i>
+                        </span>
+
+                        <div>
+
+                            <h2>Thông tin giao hàng</h2>
+
+                            <p>
+                                Địa chỉ nhận hàng của đơn hàng này
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="sx-order-recipient">
+
+                        <span class="sx-order-recipient-icon">
+                            <i class="bi bi-person-fill"></i>
+                        </span>
+
+                        <div>
+
+                            <strong>
+                                @d.HoTenNguoiNhan
+                            </strong>
+
+                            <span>
+                                <i class="bi bi-telephone"></i>
+                                @d.SoDienThoai
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <div class="sx-order-address">
+
+                        <i class="bi bi-geo-alt-fill"></i>
+
+                        <span>
+                            @d.DiaChiCuThe,
+                            @d.PhuongXa,
+                            @d.TinhThanh
+                        </span>
+
+                    </div>
+
+                    @if (d.TrangThai == TrangThaiDonHang.DaHuy &&
+                         !string.IsNullOrWhiteSpace(d.LyDoHuy))
                     {
-                        <hr />
+                        <div class="sx-order-cancel-reason">
 
-                        <p class="mb-1">
-                            <strong>Thông tin nhận hoàn tiền:</strong>
-                        </p>
+                            <strong>
+                                <i class="bi bi-info-circle"></i>
+                                Lý do hủy đơn
+                            </strong>
 
-                        <p class="mb-1">
-                            Ngân hàng:
-                            @thanhToanChoHoanTien.NganHangHoanTien
-                        </p>
+                            <p>
+                                @d.LyDoHuy
+                            </p>
 
-                        <p class="mb-1">
-                            Số tài khoản:
-                            @thanhToanChoHoanTien.SoTaiKhoanHoanTien
-                        </p>
+                        </div>
+                    }
 
-                        <p class="mb-0">
-                            Chủ tài khoản:
-                            @thanhToanChoHoanTien.ChuTaiKhoanHoanTien
-                        </p>
+                </section>
+
+                <!-- ======================================
+                     THONG TIN THANH TOAN
+                     ====================================== -->
+
+                <section class="sx-order-panel sx-order-payment">
+
+                    <div class="sx-order-panel-title">
+
+                        <span class="sx-order-panel-icon">
+                            <i class="bi bi-credit-card-2-front-fill"></i>
+                        </span>
+
+                        <div>
+
+                            <h2>Thông tin thanh toán</h2>
+
+                            <p>
+                                Phương thức và trạng thái thanh toán
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    @if (Model.ThanhToans.Any())
+                    {
+                        foreach (var t in Model.ThanhToans)
+                        {
+                            <div class="sx-order-payment-row">
+
+                                <div class="sx-order-payment-method">
+
+                                    <span class="sx-order-payment-icon">
+
+                                        @if (t.PhuongThuc == "COD")
+                                        {
+                                            <i class="bi bi-cash-coin"></i>
+                                        }
+                                        else
+                                        {
+                                            <i class="bi bi-bank"></i>
+                                        }
+
+                                    </span>
+
+                                    <div>
+
+                                        <strong>
+
+                                            @if (t.PhuongThuc == "COD")
+                                            {
+                                                <text>
+                                                    Thanh toán khi nhận hàng
+                                                </text>
+                                            }
+                                            else
+                                            {
+                                                <text>
+                                                    Chuyển khoản ngân hàng
+                                                </text>
+                                            }
+
+                                        </strong>
+
+                                        <small>
+                                            @TrangThaiThanhToan.Ten(t.TrangThai)
+                                        </small>
+
+                                    </div>
+
+                                </div>
+
+                                <span class="sx-order-payment-amount">
+                                    @t.SoTien.ToString("N0")đ
+                                </span>
+
+                            </div>
+                        }
                     }
                     else
                     {
-                        <p class="mb-0 mt-2">
-                            Chưa có thông tin tài khoản nhận hoàn tiền.
-                            Vui lòng liên hệ SPORTIX để được hỗ trợ.
-                        </p>
+                        <div class="sx-order-empty-payment">
+                            Chưa có thông tin thanh toán.
+                        </div>
                     }
 
-                </div>
-            }
+                </section>
 
+                <!-- ======================================
+                     DON CHO THANH TOAN CHUYEN KHOAN
+                     ====================================== -->
 
-            @* DON DA HOAN TIEN *@
+                @if (
+                    d.TrangThai != TrangThaiDonHang.DaHuy &&
+                    thanhToanChuyenKhoan != null &&
+                    thanhToanChuyenKhoan.TrangThai ==
+                        TrangThaiThanhToan.ChuaThanhToan
+                )
+                {
+                    <div class="sx-order-notice sx-order-notice-warning">
 
-            @if (
-                d.TrangThai == TrangThaiDonHang.DaHuy &&
-                thanhToanDaHoanTien != null
-            )
-            {
-                <div class="alert alert-success mt-3">
+                        <div class="sx-order-notice-icon">
+                            <i class="bi bi-clock-history"></i>
+                        </div>
 
-                    Khoản thanh toán của đơn hàng này đã được hoàn tiền.
+                        <div>
 
-                    @if (thanhToanDaHoanTien.NgayHoanTien.HasValue)
-                    {
-                        <span>
-                            Thời gian hoàn:
-                            @thanhToanDaHoanTien.NgayHoanTien.Value.ToString(
-                                     "dd/MM/yyyy HH:mm"
-                                 ).
+                            <strong>
+                                Đơn hàng đang chờ thanh toán
+                            </strong>
+
+                            <p>
+                                Bạn có thể mở lại mã QR đã tạo trước đó
+                                để tiếp tục thanh toán.
+                            </p>
+
+                            <a class="sx-order-action-primary"
+                               href="@Url.Action(
+                                   "ThanhToanSePay",
+                                   "DonHang",
+                                   new
+                                   {
+                                       area = "",
+                                       id = d.MaDonHang
+                                   })">
+
+                                <i class="bi bi-qr-code"></i>
+                                Tiếp tục thanh toán
+
+                            </a>
+
+                        </div>
+
+                    </div>
+                }
+
+                <!-- ======================================
+                     DON DA HUY NHUNG CHUA NHAN TIEN
+                     ====================================== -->
+
+                @if (
+                    d.TrangThai == TrangThaiDonHang.DaHuy &&
+                    thanhToanChuyenKhoan != null &&
+                    thanhToanChuyenKhoan.TrangThai ==
+                        TrangThaiThanhToan.ChuaThanhToan
+                )
+                {
+                    <div class="sx-order-notice sx-order-notice-warning">
+
+                        <div class="sx-order-notice-icon">
+                            <i class="bi bi-exclamation-triangle-fill"></i>
+                        </div>
+
+                        <div>
+
+                            <strong>
+                                Đơn hàng đã bị hủy
+                            </strong>
+
+                            <p>
+                                Vui lòng không chuyển khoản vào mã/VA
+                                của đơn hàng này nữa.
+
+                                Nếu bạn đã chuyển tiền trước khi đơn bị hủy,
+                                hãy liên hệ SPORTIX để được hỗ trợ đối soát.
+                            </p>
+
+                        </div>
+
+                    </div>
+                }
+
+                <!-- ======================================
+                     DON DA NHAN TIEN VA DANG CHO HOAN
+                     ====================================== -->
+
+                @if (
+                    d.TrangThai == TrangThaiDonHang.DaHuy &&
+                    thanhToanChoHoanTien != null
+                )
+                {
+                    <div class="sx-order-notice sx-order-notice-warning">
+
+                        <div class="sx-order-notice-icon">
+                            <i class="bi bi-wallet2"></i>
+                        </div>
+
+                        <div>
+
+                            <strong>
+                                Đang chờ hoàn tiền
+                            </strong>
+
+                            <p>
+                                SPORTIX đã ghi nhận tiền thanh toán
+                                cho đơn hàng đã hủy.
+
+                                Khoản tiền đang chờ Admin thực hiện
+                                hoàn trả thực tế.
+                            </p>
+
+                            @if (daCoThongTinHoanTien)
+                            {
+                                <div class="sx-order-refund-info">
+
+                                    <strong>
+                                        Thông tin nhận hoàn tiền
+                                    </strong>
+
+                                    <p>
+                                        Ngân hàng:
+                                        @thanhToanChoHoanTien.NganHangHoanTien
+                                    </p>
+
+                                    <p>
+                                        Số tài khoản:
+                                        @thanhToanChoHoanTien.SoTaiKhoanHoanTien
+                                    </p>
+
+                                    <p>
+                                        Chủ tài khoản:
+                                        @thanhToanChoHoanTien.ChuTaiKhoanHoanTien
+                                    </p>
+
+                                </div>
+                            }
+                            else
+                            {
+                                <p>
+                                    Chưa có thông tin tài khoản nhận hoàn tiền.
+                                    Vui lòng liên hệ SPORTIX để được hỗ trợ.
+                                </p>
+                            }
+
+                        </div>
+
+                    </div>
+                }
+
+                <!-- ======================================
+                     DON DA HOAN TIEN
+                     ====================================== -->
+
+                @if (
+                    d.TrangThai == TrangThaiDonHang.DaHuy &&
+                    thanhToanDaHoanTien != null
+                )
+                {
+                    <div class="sx-order-notice sx-order-notice-success">
+
+                        <div class="sx-order-notice-icon">
+                            <i class="bi bi-check-circle-fill"></i>
+                        </div>
+
+                        <div>
+
+                            <strong>
+                                Đã hoàn tiền
+                            </strong>
+
+                            <p>
+                                Khoản thanh toán của đơn hàng này đã được hoàn tiền.
+                            </p>
+
+                            @if (thanhToanDaHoanTien.NgayHoanTien.HasValue)
+                            {
+                                <p>
+                                    Thời gian hoàn:
+                                    @thanhToanDaHoanTien.NgayHoanTien.Value.ToString(
+                                             "dd/MM/yyyy HH:mm"
+                                         )
+                                </p>
+                            }
+
+                        </div>
+
+                    </div>
+                }
+
+            </div>
+
+            <!-- COT PHAI: TONG TIEN -->
+            <div class="sx-order-right-column">
+
+                <section class="sx-order-panel sx-order-summary">
+
+                    <div class="sx-order-panel-title">
+
+                        <span class="sx-order-panel-icon">
+                            <i class="bi bi-receipt-cutoff"></i>
                         </span>
-                    }
 
-                </div>
-            }
+                        <div>
+
+                            <h2>Tóm tắt đơn hàng</h2>
+
+                            <p>
+                                Chi tiết chi phí
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="sx-order-summary-row">
+
+                        <span>Tiền hàng</span>
+
+                        <strong>
+                            @d.TienHang.ToString("N0")đ
+                        </strong>
+
+                    </div>
+
+                    <div class="sx-order-summary-row">
+
+                        <span>Giảm giá</span>
+
+                        <strong class="sx-order-discount">
+                            -@d.TienGiam.ToString("N0")đ
+                        </strong>
+
+                    </div>
+
+                    <div class="sx-order-summary-row">
+
+                        <span>Phí vận chuyển</span>
+
+                        <strong>
+                            @d.PhiVanChuyen.ToString("N0")đ
+                        </strong>
+
+                    </div>
+
+                    <div class="sx-order-summary-divider"></div>
+
+                    <div class="sx-order-total">
+
+                        <span>
+                            Tổng thanh toán
+                        </span>
+
+                        <strong>
+                            @((d.TongTien ?? 0).ToString("N0"))đ
+                        </strong>
+
+                    </div>
+
+                    <div class="sx-order-secure-note">
+
+                        <i class="bi bi-shield-check"></i>
+
+                        Thông tin đơn hàng được lưu trong hệ thống SPORTIX.
+
+                    </div>
+
+                </section>
+
+            </div>
 
         </div>
 
+        <!-- ======================================
+             KHU VUC HUY DON
+             ====================================== -->
 
-        <div class="col-md-6">
+        @if (d.TrangThai == TrangThaiDonHang.ChoXacNhan)
+        {
+            using (Html.BeginForm(
+                "Huy",
+                "DonHang",
+                new { area = "" },
+                FormMethod.Post,
+                new
+                {
+                    @class = "sx-order-cancel-form",
+                    data_cancel_confirm =
+                        "Bạn chắc chắn muốn hủy đơn hàng này?"
+                }))
+            {
+                @Html.AntiForgeryToken()
 
-            <dl class="row mb-0">
+                <input type="hidden"
+                       name="id"
+                       value="@d.MaDonHang" />
 
-                <dt class="col-6">Tiền hàng</dt>
+                <div class="sx-order-cancel-heading">
 
-                <dd class="col-6 text-end">
-                    @d.TienHang.ToString("N0")đ
-                </dd>
+                    <span class="sx-order-cancel-icon">
+                        <i class="bi bi-exclamation-circle"></i>
+                    </span>
 
+                    <div>
 
-                <dt class="col-6">Giảm giá</dt>
+                        <strong>
+                            Yêu cầu hủy đơn hàng
+                        </strong>
 
-                <dd class="col-6 text-end">
-                    -@d.TienGiam.ToString("N0")đ
-                </dd>
+                        <p>
+                            Bạn chỉ nên hủy khi thực sự không còn nhu cầu nhận hàng.
+                        </p>
 
+                    </div>
 
-                <dt class="col-6">Phí vận chuyển</dt>
+                </div>
 
-                <dd class="col-6 text-end">
-                    @d.PhiVanChuyen.ToString("N0")đ
-                </dd>
+                <!-- LY DO HUY -->
+                <div class="sx-order-cancel-field">
 
+                    <label for="lyDo">
+                        Lý do hủy đơn
+                        <span>(Không bắt buộc)</span>
+                    </label>
 
-                <dt class="col-6">Tổng thanh toán</dt>
+                    <textarea id="lyDo"
+                              name="lyDo"
+                              class="form-control"
+                              rows="3"
+                              maxlength="500"
+                              placeholder="Chia sẻ lý do bạn muốn hủy đơn hàng..."></textarea>
 
-                <dd class="col-6 text-end fw-bold">
-                    @((d.TongTien ?? 0).ToString("N0"))đ
-                </dd>
+                </div>
 
-            </dl>
+                <!-- THONG TIN HOAN TIEN KHI DA THANH TOAN -->
+                if (canNhapThongTinHoanTien)
+                {
+                    <div class="sx-order-refund-form">
+
+                        <div class="sx-order-refund-heading">
+
+                            <i class="bi bi-bank"></i>
+
+                            <div>
+
+                                <strong>
+                                    Thông tin nhận hoàn tiền
+                                </strong>
+
+                                <p>
+                                    Đơn hàng đã được thanh toán bằng chuyển khoản.
+                                    Vui lòng cung cấp tài khoản nhận hoàn tiền.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        <div class="sx-order-refund-fields">
+
+                            <div class="sx-order-cancel-field">
+
+                                <label for="nganHangHoanTien">
+                                    Ngân hàng nhận hoàn tiền
+                                </label>
+
+                                <input type="text"
+                                       id="nganHangHoanTien"
+                                       name="nganHangHoanTien"
+                                       class="form-control"
+                                       maxlength="100"
+                                       placeholder="Ví dụ: Vietcombank"
+                                       autocomplete="off"
+                                       required />
+
+                            </div>
+
+                            <div class="sx-order-cancel-field">
+
+                                <label for="soTaiKhoanHoanTien">
+                                    Số tài khoản nhận hoàn tiền
+                                </label>
+
+                                <input type="text"
+                                       id="soTaiKhoanHoanTien"
+                                       name="soTaiKhoanHoanTien"
+                                       class="form-control"
+                                       maxlength="50"
+                                       placeholder="Nhập số tài khoản"
+                                       autocomplete="off"
+                                       required />
+
+                            </div>
+
+                            <div class="sx-order-cancel-field">
+
+                                <label for="chuTaiKhoanHoanTien">
+                                    Tên chủ tài khoản
+                                </label>
+
+                                <input type="text"
+                                       id="chuTaiKhoanHoanTien"
+                                       name="chuTaiKhoanHoanTien"
+                                       class="form-control"
+                                       maxlength="150"
+                                       placeholder="Nhập tên chủ tài khoản"
+                                       autocomplete="off"
+                                       required />
+
+                            </div>
+
+                        </div>
+
+                    </div>
+                }
+
+                <div class="sx-order-cancel-actions">
+
+                    <button type="submit"
+                            class="sx-order-cancel-button">
+
+                        <i class="bi bi-x-circle"></i>
+                        Hủy đơn hàng
+
+                    </button>
+
+                </div>
+
+            }
+        }
+
+        <!-- QUAY LAI -->
+        <div class="sx-order-bottom">
+
+            <a href="@Url.Action("Index", "DonHang", new { area = "" })">
+
+                <i class="bi bi-arrow-left"></i>
+                Quay lại danh sách đơn hàng
+
+            </a>
 
         </div>
 
     </div>
 
-
-    @* KHACH CHI DUOC HUY DON CHO XAC NHAN *@
-
-    @if (d.TrangThai == TrangThaiDonHang.ChoXacNhan)
-    {
-        using (Html.BeginForm(
-            "Huy",
-            "DonHang",
-            new { area = "" },
-            FormMethod.Post,
-            new
-            {
-                @class = "mt-4",
-                data_cancel_confirm =
-                    "Bạn chắc chắn muốn hủy đơn hàng này?"
-            }))
-        {
-            @Html.AntiForgeryToken()
-
-            <input type="hidden"
-                   name="id"
-                   value="@d.MaDonHang" />
-
-            <label for="lyDo" class="form-label">
-                Lý do hủy (tùy chọn)
-            </label>
-
-            <textarea id="lyDo"
-                      name="lyDo"
-                      class="form-control mb-3"
-                      rows="2"
-                      maxlength="500"
-                      placeholder="Nhập lý do hủy đơn (nếu có)"></textarea>
-
-
-            @* CHI HIEN KHI DA THANH TOAN CHUYEN KHOAN *@
-
-            if (canNhapThongTinHoanTien)
-            {
-                <div class="alert alert-info">
-                    <strong>Thông tin nhận hoàn tiền</strong>
-
-                    <p class="mb-0 mt-1">
-                        Đơn hàng này đã được thanh toán bằng chuyển khoản.
-                        Vui lòng cung cấp thông tin tài khoản để SPORTIX hoàn tiền
-                        sau khi yêu cầu hủy được xử lý.
-                    </p>
-                </div>
-
-                <div class="mb-3">
-
-                    <label for="nganHangHoanTien" class="form-label">
-                        Ngân hàng nhận hoàn tiền
-                    </label>
-
-                    <input type="text"
-                           id="nganHangHoanTien"
-                           name="nganHangHoanTien"
-                           class="form-control"
-                           maxlength="100"
-                           placeholder="Ví dụ: Vietcombank"
-                           autocomplete="off"
-                           required />
-
-                </div>
-
-                <div class="mb-3">
-
-                    <label for="soTaiKhoanHoanTien" class="form-label">
-                        Số tài khoản nhận hoàn tiền
-                    </label>
-
-                    <input type="text"
-                           id="soTaiKhoanHoanTien"
-                           name="soTaiKhoanHoanTien"
-                           class="form-control"
-                           maxlength="50"
-                           placeholder="Nhập số tài khoản"
-                           autocomplete="off"
-                           required />
-
-                </div>
-
-                <div class="mb-3">
-
-                    <label for="chuTaiKhoanHoanTien" class="form-label">
-                        Tên chủ tài khoản
-                    </label>
-
-                    <input type="text"
-                           id="chuTaiKhoanHoanTien"
-                           name="chuTaiKhoanHoanTien"
-                           class="form-control"
-                           maxlength="150"
-                           placeholder="Nhập tên chủ tài khoản"
-                           autocomplete="off"
-                           required />
-
-                </div>
-            }
-
-            <button type="submit"
-                    class="btn btn-outline-danger">
-                Hủy đơn
-            </button>
-        }
-    }
-
-
-    @if (TempData["Loi"] != null)
-    {
-        <div class="shopping-action-error mt-3" role="alert">
-            @TempData["Loi"]
-        </div>
-    }
-
 </div>
 
-
-@* MODAL XAC NHAN HUY DON - DUNG CSS SPORTIX CU *@
+<!-- ======================================
+     MODAL XAC NHAN HUY DON
+     ====================================== -->
 
 <div class="modal fade sportix-logout"
      id="sportixCancelOrderModal"
@@ -461,10 +897,14 @@
 
 </div>
 
-
 @section Styles {
+
     <link href="@Url.Content("~/Content/mua-sam.css")"
           rel="stylesheet" />
+
+    <link href="@Url.Content("~/Content/chi-tiet-don-hang.css")"
+          rel="stylesheet" />
+
 }
 
 @section Scripts {

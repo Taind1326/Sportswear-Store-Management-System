@@ -1,0 +1,907 @@
+﻿/* =====================================================
+   SPORTIX - CHI TIET DON HANG
+   ===================================================== */
+
+.sx-order-detail-page {
+    min-height: 75vh;
+    padding: 32px 0 65px;
+    background: #f3f8fd;
+    color: #193650;
+}
+
+.sx-order-detail-shell {
+    width: min(1160px, calc(100% - 48px));
+    margin: 0 auto;
+}
+
+/* =====================================================
+   QUAY LAI
+   ===================================================== */
+
+.sx-order-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 23px;
+    color: #2779bd;
+    font-size: .85rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+    .sx-order-back:hover {
+        color: #07599f;
+    }
+
+/* =====================================================
+   HEADER
+   ===================================================== */
+
+.sx-order-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 22px;
+    margin-bottom: 25px;
+    padding: 25px 29px;
+    border: 1px solid #dceaf5;
+    border-radius: 18px;
+    background: linear-gradient(115deg, #fff 0%, #f0f8ff 100%);
+    box-shadow: 0 8px 24px rgba(20, 71, 115, .045);
+}
+
+.sx-order-kicker {
+    display: block;
+    margin-bottom: 7px;
+    color: #4388bd;
+    font-size: .68rem;
+    font-weight: 850;
+    letter-spacing: .13em;
+}
+
+.sx-order-heading-main h1 {
+    margin: 0;
+    color: #153958;
+    font-size: 1.65rem;
+    font-weight: 900;
+}
+
+.sx-order-heading-main p {
+    margin: 7px 0 0;
+    color: #8193a5;
+    font-size: .82rem;
+}
+
+.sx-order-header-status {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+.sx-order-status-label {
+    color: #8a9bad;
+    font-size: .7rem;
+    font-weight: 650;
+}
+
+.sx-order-status-badge {
+    padding: 9px 13px;
+    border-radius: 8px;
+    font-size: .78rem;
+    font-weight: 800;
+}
+
+/* =====================================================
+   THONG BAO
+   ===================================================== */
+
+.sx-order-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 18px;
+    padding: 13px 16px;
+    border: 1px solid transparent;
+    border-radius: 11px;
+    font-size: .83rem;
+    line-height: 1.5;
+}
+
+    .sx-order-alert i {
+        margin-top: 2px;
+        font-size: 1rem;
+    }
+
+.sx-order-alert-success {
+    border-color: #cbe9d6;
+    background: #effaf3;
+    color: #247347;
+}
+
+.sx-order-alert-error {
+    border-color: #f2d1d1;
+    background: #fff3f3;
+    color: #a73535;
+}
+
+/* =====================================================
+   PANEL CHUNG
+   ===================================================== */
+
+.sx-order-panel {
+    min-width: 0;
+    padding: 23px;
+    border: 1px solid #e0eaf3;
+    border-radius: 17px;
+    background: #fff;
+    box-shadow: 0 7px 24px rgba(20, 71, 115, .045);
+}
+
+.sx-order-panel-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.sx-order-panel-icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 41px;
+    height: 41px;
+    border-radius: 12px;
+    background: #eaf5ff;
+    color: #0879ce;
+    font-size: 1.08rem;
+}
+
+.sx-order-panel-title h2 {
+    margin: 0;
+    color: #1c3d5d;
+    font-size: .98rem;
+    font-weight: 850;
+}
+
+.sx-order-panel-title p {
+    margin: 4px 0 0;
+    color: #8a9bad;
+    font-size: .75rem;
+}
+
+/* =====================================================
+   SAN PHAM
+   ===================================================== */
+
+.sx-order-products {
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+}
+
+    .sx-order-products .sx-order-panel-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 17px;
+    }
+
+    .sx-order-products .sx-order-panel-title {
+        margin-bottom: 18px;
+    }
+
+.sx-order-id {
+    padding: 6px 10px;
+    border: 1px solid #dceaf5;
+    border-radius: 8px;
+    background: #f5faff;
+    color: #4e799d;
+    font-size: .73rem;
+    font-weight: 800;
+}
+
+.sx-order-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.sx-order-table {
+    width: 100%;
+    min-width: 650px;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+    .sx-order-table thead th {
+        padding: 13px 14px;
+        border-top: 1px solid #e9f0f6;
+        border-bottom: 1px solid #e1eaf2;
+        background: #f6faff;
+        color: #617b93;
+        font-size: .73rem;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+        .sx-order-table thead th:first-child {
+            border-radius: 9px 0 0 0;
+        }
+
+        .sx-order-table thead th:last-child {
+            border-radius: 0 9px 0 0;
+        }
+
+    .sx-order-table tbody td {
+        padding: 16px 14px;
+        border-bottom: 1px solid #edf2f6;
+        color: #50677e;
+        font-size: .8rem;
+        vertical-align: middle;
+    }
+
+    .sx-order-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+.sx-order-product-name {
+    color: #1e405f;
+    font-size: .84rem;
+    font-weight: 800;
+}
+
+.sx-order-variant {
+    display: inline-block;
+    padding: 5px 9px;
+    border: 1px solid #e4edf5;
+    border-radius: 7px;
+    background: #f8fbfe;
+    color: #637c93;
+    font-size: .73rem;
+}
+
+.sx-order-quantity {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 27px;
+    height: 27px;
+    border-radius: 7px;
+    background: #eef6fd;
+    color: #246b9e;
+    font-size: .76rem;
+    font-weight: 800;
+}
+
+.sx-order-line-total {
+    color: #1a4164;
+    font-weight: 850;
+}
+
+/* =====================================================
+   BO CUC GIAO HANG VA THANH TOAN
+   ===================================================== */
+
+.sx-order-info-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(285px, .75fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.sx-order-left-column {
+    display: grid;
+    gap: 18px;
+    min-width: 0;
+}
+
+.sx-order-right-column {
+    min-width: 0;
+}
+
+/* =====================================================
+   DIA CHI GIAO HANG
+   ===================================================== */
+
+.sx-order-delivery .sx-order-panel-title,
+.sx-order-payment .sx-order-panel-title {
+    margin-bottom: 20px;
+}
+
+.sx-order-recipient {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.sx-order-recipient-icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #edf6ff;
+    color: #2678b6;
+    font-size: 1.1rem;
+}
+
+.sx-order-recipient > div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.sx-order-recipient strong {
+    color: #1d3e5c;
+    font-size: .88rem;
+    font-weight: 850;
+}
+
+.sx-order-recipient span {
+    color: #8192a3;
+    font-size: .76rem;
+}
+
+.sx-order-address {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 19px;
+    padding: 13px 14px;
+    border: 1px solid #e4edf5;
+    border-radius: 10px;
+    background: #f8fbfe;
+    color: #526d84;
+    font-size: .81rem;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+
+    .sx-order-address i {
+        flex-shrink: 0;
+        margin-top: 3px;
+        color: #3184c0;
+    }
+
+.sx-order-cancel-reason {
+    margin-top: 15px;
+    padding: 13px;
+    border: 1px solid #f0dddd;
+    border-radius: 10px;
+    background: #fff8f8;
+}
+
+    .sx-order-cancel-reason strong {
+        color: #9e4242;
+        font-size: .78rem;
+    }
+
+    .sx-order-cancel-reason p {
+        margin: 6px 0 0;
+        color: #805b5b;
+        font-size: .79rem;
+        line-height: 1.6;
+    }
+
+/* =====================================================
+   THANH TOAN
+   ===================================================== */
+
+.sx-order-payment-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 13px;
+    padding: 12px 0;
+    border-bottom: 1px solid #edf2f6;
+}
+
+    .sx-order-payment-row:last-child {
+        border-bottom: 0;
+        padding-bottom: 0;
+    }
+
+.sx-order-payment-method {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.sx-order-payment-icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: #f0f7fd;
+    color: #3b82b9;
+}
+
+.sx-order-payment-method > div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.sx-order-payment-method strong {
+    color: #34516c;
+    font-size: .78rem;
+    font-weight: 800;
+}
+
+.sx-order-payment-method small {
+    color: #8496a8;
+    font-size: .72rem;
+}
+
+.sx-order-payment-amount {
+    flex-shrink: 0;
+    color: #36536e;
+    font-size: .8rem;
+    font-weight: 800;
+}
+
+.sx-order-empty-payment {
+    color: #8395a5;
+    font-size: .8rem;
+}
+
+/* =====================================================
+   TOM TAT DON HANG
+   ===================================================== */
+
+.sx-order-summary {
+    position: sticky;
+    top: 18px;
+    padding: 23px;
+}
+
+    .sx-order-summary .sx-order-panel-title {
+        margin-bottom: 23px;
+    }
+
+.sx-order-summary-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 17px;
+}
+
+    .sx-order-summary-row span {
+        color: #8192a3;
+        font-size: .79rem;
+    }
+
+    .sx-order-summary-row strong {
+        color: #36536e;
+        font-size: .82rem;
+        font-weight: 800;
+        text-align: right;
+    }
+
+    .sx-order-summary-row .sx-order-discount {
+        color: #26965e;
+    }
+
+.sx-order-summary-divider {
+    height: 1px;
+    margin: 21px 0;
+    background: repeating-linear-gradient( 90deg, #dbe7f0 0, #dbe7f0 5px, transparent 5px, transparent 9px );
+}
+
+.sx-order-total {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+    .sx-order-total span {
+        color: #5e7890;
+        font-size: .79rem;
+        font-weight: 750;
+    }
+
+    .sx-order-total strong {
+        color: #0875c5;
+        font-size: 1.65rem;
+        font-weight: 900;
+        letter-spacing: -.035em;
+    }
+
+.sx-order-secure-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 22px 0 0;
+    padding-top: 14px;
+    border-top: 1px solid #edf2f6;
+    color: #8999a8;
+    font-size: .7rem;
+    line-height: 1.55;
+}
+
+    .sx-order-secure-note i {
+        flex-shrink: 0;
+        color: #3a9a70;
+    }
+
+/* =====================================================
+   THONG BAO SEPAY / HOAN TIEN
+   ===================================================== */
+
+.sx-order-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid transparent;
+    border-radius: 13px;
+}
+
+.sx-order-notice-icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 37px;
+    height: 37px;
+    border-radius: 10px;
+    font-size: 1rem;
+}
+
+.sx-order-notice > div:last-child {
+    min-width: 0;
+}
+
+.sx-order-notice strong {
+    display: block;
+    margin-bottom: 6px;
+    font-size: .83rem;
+    font-weight: 850;
+}
+
+.sx-order-notice p {
+    margin: 0 0 9px;
+    font-size: .76rem;
+    line-height: 1.65;
+}
+
+.sx-order-notice-warning {
+    border-color: #f1e4c6;
+    background: #fffaf0;
+    color: #86642d;
+}
+
+    .sx-order-notice-warning .sx-order-notice-icon {
+        background: #fff0d0;
+        color: #b27a20;
+    }
+
+.sx-order-notice-success {
+    border-color: #cfe9d7;
+    background: #f1faf4;
+    color: #367a4e;
+}
+
+    .sx-order-notice-success .sx-order-notice-icon {
+        background: #ddf3e4;
+        color: #31925a;
+    }
+
+.sx-order-action-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 39px;
+    margin-top: 5px;
+    padding: 0 14px;
+    border-radius: 9px;
+    background: #0876ca;
+    color: #fff;
+    font-size: .76rem;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+    .sx-order-action-primary:hover {
+        background: #075da2;
+        color: #fff;
+    }
+
+.sx-order-refund-info {
+    margin-top: 12px;
+    padding: 12px;
+    border: 1px solid #eadfca;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, .7);
+}
+
+    .sx-order-refund-info > strong {
+        margin-bottom: 8px;
+    }
+
+    .sx-order-refund-info p {
+        margin-bottom: 5px;
+    }
+
+/* =====================================================
+   FORM HUY DON
+   ===================================================== */
+
+.sx-order-cancel-form {
+    margin-top: 22px;
+    padding: 23px;
+    border: 1px solid #f0dfdf;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 7px 22px rgba(115, 42, 42, .035);
+}
+
+.sx-order-cancel-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.sx-order-cancel-icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 41px;
+    height: 41px;
+    border-radius: 12px;
+    background: #fff0f0;
+    color: #cf4c4c;
+    font-size: 1.1rem;
+}
+
+.sx-order-cancel-heading strong {
+    display: block;
+    color: #344d65;
+    font-size: .9rem;
+    font-weight: 850;
+}
+
+.sx-order-cancel-heading p {
+    margin: 4px 0 0;
+    color: #8b9aa8;
+    font-size: .74rem;
+}
+
+.sx-order-cancel-field {
+    min-width: 0;
+    margin-bottom: 15px;
+}
+
+    .sx-order-cancel-field label {
+        display: block;
+        margin-bottom: 7px;
+        color: #405a72;
+        font-size: .78rem;
+        font-weight: 750;
+    }
+
+        .sx-order-cancel-field label span {
+            color: #91a0ad;
+            font-size: .7rem;
+            font-weight: 500;
+        }
+
+    .sx-order-cancel-field .form-control {
+        width: 100%;
+        min-height: 43px;
+        padding: 10px 12px;
+        border: 1px solid #dce5ed;
+        border-radius: 9px;
+        background: #fbfdff;
+        color: #29455f;
+        font-size: .8rem;
+        box-shadow: none;
+    }
+
+    .sx-order-cancel-field textarea.form-control {
+        min-height: 92px;
+        resize: vertical;
+    }
+
+    .sx-order-cancel-field .form-control:focus {
+        border-color: #8bbfe4;
+        background: #fff;
+        box-shadow: 0 0 0 3px rgba(45, 130, 190, .09);
+        outline: 0;
+    }
+
+/* Thong tin nhan hoan tien */
+
+.sx-order-refund-form {
+    margin: 19px 0;
+    padding: 17px;
+    border: 1px solid #dbeaf5;
+    border-radius: 12px;
+    background: #f7fbff;
+}
+
+.sx-order-refund-heading {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    margin-bottom: 17px;
+}
+
+    .sx-order-refund-heading > i {
+        color: #287db8;
+        font-size: 1.15rem;
+    }
+
+    .sx-order-refund-heading strong {
+        display: block;
+        color: #285275;
+        font-size: .82rem;
+        font-weight: 850;
+    }
+
+    .sx-order-refund-heading p {
+        margin: 5px 0 0;
+        color: #8195a7;
+        font-size: .73rem;
+        line-height: 1.55;
+    }
+
+.sx-order-refund-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 14px;
+}
+
+    .sx-order-refund-fields .sx-order-cancel-field:last-child {
+        grid-column: 1 / -1;
+    }
+
+.sx-order-cancel-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 19px;
+    padding-top: 15px;
+    border-top: 1px solid #f1e7e7;
+}
+
+.sx-order-cancel-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 0 17px;
+    border: 1px solid #e2a4a4;
+    border-radius: 9px;
+    background: #fff;
+    color: #bd4444;
+    font-size: .78rem;
+    font-weight: 800;
+    transition: background .2s ease, color .2s ease;
+}
+
+    .sx-order-cancel-button:hover {
+        border-color: #c43c3c;
+        background: #c43c3c;
+        color: #fff;
+    }
+
+/* =====================================================
+   CUOI TRANG
+   ===================================================== */
+
+.sx-order-bottom {
+    margin-top: 23px;
+}
+
+    .sx-order-bottom a {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #63839e;
+        font-size: .78rem;
+        font-weight: 750;
+        text-decoration: none;
+    }
+
+        .sx-order-bottom a:hover {
+            color: #0877c9;
+        }
+
+/* =====================================================
+   RESPONSIVE
+   ===================================================== */
+
+@media (max-width: 900px) {
+
+    .sx-order-info-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .sx-order-summary {
+        position: static;
+    }
+}
+
+@media (max-width: 600px) {
+
+    .sx-order-detail-page {
+        padding: 22px 0 42px;
+    }
+
+    .sx-order-detail-shell {
+        width: calc(100% - 28px);
+    }
+
+    .sx-order-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 17px;
+        padding: 20px;
+    }
+
+    .sx-order-heading-main h1 {
+        font-size: 1.35rem;
+    }
+
+    .sx-order-header-status {
+        align-items: flex-start;
+    }
+
+    .sx-order-panel {
+        padding: 17px;
+        border-radius: 14px;
+    }
+
+    .sx-order-products {
+        padding-bottom: 8px;
+    }
+
+    .sx-order-table thead th,
+    .sx-order-table tbody td {
+        padding: 12px 10px;
+    }
+
+    .sx-order-payment-row {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .sx-order-payment-amount {
+        padding-left: 46px;
+    }
+
+    .sx-order-refund-fields {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+        .sx-order-refund-fields .sx-order-cancel-field:last-child {
+            grid-column: auto;
+        }
+
+    .sx-order-cancel-form {
+        padding: 17px;
+    }
+
+    .sx-order-cancel-actions {
+        justify-content: stretch;
+    }
+
+    .sx-order-cancel-button {
+        width: 100%;
+    }
+
+    .sx-order-total strong {
+        font-size: 1.45rem;
+    }
+}
