@@ -236,25 +236,11 @@
                                     </button>
                                 }
 
-                                @using (Html.BeginForm("Xoa", "DanhGia",
-                                    new { area = "Admin" }, FormMethod.Post,
-                                    new
-                                    {
-                                        @class = "m-0",
-                                        onsubmit = "return confirm('Xóa vĩnh viễn đánh giá này? Khách hàng sẽ có thể đánh giá lại sản phẩm.');"
-                                    }))
-                                {
-                                    @Html.AntiForgeryToken()
-                                    <input type="hidden" name="id" value="@d.MaDanhGia" />
-                                    <input type="hidden" name="returnUrl" value="@urlHienTai" />
-
-                                    <button type="submit"
-                                            class="btn btn-outline-danger btn-sm"
-                                            aria-label="@("Xóa đánh giá của " + d.HoTen)">
-                                        <i class="bi bi-trash" aria-hidden="true"></i>
-                                        Xóa
-                                    </button>
-                                }
+                                <button type="button" class="btn btn-outline-danger btn-sm"
+                                        data-bs-toggle="modal" data-bs-target="#sportixDeleteMaDanhGia-@d.MaDanhGia"
+                                        aria-label="@("Xóa đánh giá của " + d.HoTen)">
+                                    <i class="bi bi-trash" aria-hidden="true"></i> Xóa
+                                </button>
                             </div>
                         </td>
                     </tr>
@@ -303,3 +289,28 @@
         </nav>
     </div>
 </div>
+
+@foreach (var d in Model.Items)
+{
+    <div class="modal fade sportix-logout" id="sportixDeleteMaDanhGia-@d.MaDanhGia" tabindex="-1"
+         aria-labelledby="sportixDeleteMaDanhGiaTitle-@d.MaDanhGia" aria-describedby="sportixDeleteMaDanhGiaDescription-@d.MaDanhGia" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-body">
+                    <span class="sportix-logout-icon" aria-hidden="true"><i class="bi bi-trash"></i></span>
+                    <h2 id="sportixDeleteMaDanhGiaTitle-@d.MaDanhGia">Xóa đánh giá?</h2>
+                    <p id="sportixDeleteMaDanhGiaDescription-@d.MaDanhGia">Đánh giá sẽ bị xóa vĩnh viễn. Khách hàng sẽ có thể đánh giá lại sản phẩm.</p>
+                    @using (Html.BeginForm("Xoa", "DanhGia", new { area = "Admin" },
+                        FormMethod.Post, new { @class = "sportix-logout-actions" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@d.MaDanhGia" />
+                        <input type="hidden" name="returnUrl" value="@urlHienTai" />
+                        <button type="button" class="btn sportix-logout-stay" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn sportix-logout-confirm">Xóa</button>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}

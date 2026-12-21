@@ -1,4 +1,4 @@
-@model System.Collections.Generic.List<Do_an.Models.ThongBaoWebsite>
+﻿@model System.Collections.Generic.List<Do_an.Models.ThongBaoWebsite>
 
 @{
     ViewBag.Title = "Thông báo khuyến mãi";
@@ -48,13 +48,10 @@
                                     <input type="hidden" name="id" value="@t.MaThongBaoWebsite" />
                                     <button type="submit" class="btn btn-outline-secondary btn-sm">@(t.HienThi ? "Ẩn" : "Hiện")</button>
                                 }
-                                @using (Html.BeginForm("Xoa", "ThongBaoWebsite", new { area = "Admin" }, FormMethod.Post,
-                                    new { @class = "m-0", onsubmit = "return confirm('Xóa thông báo này?');" }))
-                                {
-                                    @Html.AntiForgeryToken()
-                                    <input type="hidden" name="id" value="@t.MaThongBaoWebsite" />
-                                    <button type="submit" class="btn btn-outline-danger btn-sm">Xóa</button>
-                                }
+                                <button type="button" class="btn btn-outline-danger btn-sm"
+                                        data-bs-toggle="modal" data-bs-target="#sportixDeleteMaThongBaoWebsite-@t.MaThongBaoWebsite">
+                                    <i class="bi bi-trash" aria-hidden="true"></i> Xóa
+                                </button>
                             </div>
                         </td>
                     </tr>
@@ -63,3 +60,28 @@
         </table>
     </div>
 </div>
+
+
+@foreach (var t in Model)
+{
+    <div class="modal fade sportix-logout" id="sportixDeleteMaThongBaoWebsite-@t.MaThongBaoWebsite" tabindex="-1"
+         aria-labelledby="sportixDeleteMaThongBaoWebsiteTitle-@t.MaThongBaoWebsite" aria-describedby="sportixDeleteMaThongBaoWebsiteDescription-@t.MaThongBaoWebsite" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-body">
+                    <span class="sportix-logout-icon" aria-hidden="true"><i class="bi bi-trash"></i></span>
+                    <h2 id="sportixDeleteMaThongBaoWebsiteTitle-@t.MaThongBaoWebsite">Xóa thông báo?</h2>
+                    <p id="sportixDeleteMaThongBaoWebsiteDescription-@t.MaThongBaoWebsite">Bạn có chắc chắn muốn xóa thông báo này?</p>
+                    @using (Html.BeginForm("Xoa", "ThongBaoWebsite", new { area = "Admin" },
+                        FormMethod.Post, new { @class = "sportix-logout-actions" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@t.MaThongBaoWebsite" />
+                        <button type="button" class="btn sportix-logout-stay" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn sportix-logout-confirm">Xóa</button>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}

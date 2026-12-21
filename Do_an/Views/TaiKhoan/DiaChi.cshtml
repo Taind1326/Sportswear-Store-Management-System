@@ -202,32 +202,10 @@
                                 }
 
 
-                                @using (Html.BeginForm(
-                                    "XoaDiaChi",
-                                    "TaiKhoan",
-                                    new { area = "" },
-                                    FormMethod.Post,
-                                    new
-                                    {
-                                        @class = "tk-dia-chi-action-form",
-                                        onsubmit = "return confirm('Bạn có chắc chắn muốn xóa địa chỉ này?');"
-                                    }))
-                                {
-                                    @Html.AntiForgeryToken()
-
-                                    <input type="hidden"
-                                           name="id"
-                                           value="@dc.MaDiaChi" />
-
-                                    <button type="submit"
-                                            class="tk-dia-chi-btn tk-dia-chi-btn-delete">
-
-                                        <i class="bi bi-trash3"
-                                           aria-hidden="true"></i>
-
-                                        Xóa
-                                    </button>
-                                }
+                                <button type="button" class="tk-dia-chi-btn tk-dia-chi-btn-delete"
+                                        data-bs-toggle="modal" data-bs-target="#sportixDeleteMaDiaChi-@dc.MaDiaChi">
+                                    <i class="bi bi-trash" aria-hidden="true"></i> Xóa
+                                </button>
 
                             </div>
 
@@ -558,4 +536,28 @@
 
 @section Scripts {
     <script src="@Url.Content("~/Scripts/dia-chi.js")"></script>
+}
+
+@foreach (var dc in danhSach)
+{
+    <div class="modal fade sportix-logout" id="sportixDeleteMaDiaChi-@dc.MaDiaChi" tabindex="-1"
+         aria-labelledby="sportixDeleteMaDiaChiTitle-@dc.MaDiaChi" aria-describedby="sportixDeleteMaDiaChiDescription-@dc.MaDiaChi" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-body">
+                    <span class="sportix-logout-icon" aria-hidden="true"><i class="bi bi-trash"></i></span>
+                    <h2 id="sportixDeleteMaDiaChiTitle-@dc.MaDiaChi">Xóa địa chỉ?</h2>
+                    <p id="sportixDeleteMaDiaChiDescription-@dc.MaDiaChi">Bạn có chắc chắn muốn xóa địa chỉ này?</p>
+                    @using (Html.BeginForm("XoaDiaChi", "TaiKhoan", new { area = "" },
+                        FormMethod.Post, new { @class = "sportix-logout-actions" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@dc.MaDiaChi" />
+                        <button type="button" class="btn sportix-logout-stay" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn sportix-logout-confirm">Xóa</button>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
 }

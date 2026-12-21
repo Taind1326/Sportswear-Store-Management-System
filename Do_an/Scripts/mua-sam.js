@@ -1,4 +1,4 @@
-(function () {
+﻿(function () {
     "use strict";
 
 
@@ -81,36 +81,6 @@
 
 
     // =========================================
-    // XAC NHAN XOA SAN PHAM
-    // =========================================
-
-    document.querySelectorAll(
-        '[data-confirm-delete]'
-    ).forEach(function (button) {
-
-        const form = button.closest("form");
-
-        if (!form) {
-            return;
-        }
-
-        form.addEventListener(
-            "submit",
-            function (event) {
-
-                if (!window.confirm(
-                    "Bạn có chắc muốn xóa sản phẩm này?"
-                )) {
-
-                    event.preventDefault();
-                }
-            }
-        );
-
-    });
-
-
-    // =========================================
     // MODAL XAC NHAN HUY DON SPORTIX
     // =========================================
 
@@ -174,15 +144,16 @@
                     return;
                 }
 
-                // Du phong neu Bootstrap khong duoc tai.
-                if (window.confirm(noiDung)) {
-
-                    HTMLFormElement.prototype.submit.call(form);
+                // Khong gui yeu cau khi khong mo duoc hop xac nhan.
+                formDangCho = null;
+                let errorElement = form.querySelector(".sportix-confirm-error");
+                if (!errorElement) {
+                    errorElement = document.createElement("p");
+                    errorElement.className = "alert alert-danger sportix-confirm-error mt-2";
+                    errorElement.setAttribute("role", "alert");
+                    form.appendChild(errorElement);
                 }
-                else {
-
-                    formDangCho = null;
-                }
+                errorElement.textContent = "Không thể mở hộp xác nhận. Vui lòng tải lại trang và thử lại.";
 
             }
         );
@@ -232,26 +203,5 @@
 
     }
 
-
-    // =========================================
-    // CAC FORM DATA-CONFIRM KHAC
-    // =========================================
-
-    document.querySelectorAll(
-        'form[data-confirm]:not([data-cancel-confirm])'
-    ).forEach(function (form) {
-
-        form.addEventListener(
-            "submit",
-            function (event) {
-
-                if (!window.confirm(form.dataset.confirm)) {
-
-                    event.preventDefault();
-                }
-            }
-        );
-
-    });
 
 })();
