@@ -7,6 +7,8 @@ using System.Data.Common;
 using System.Data.Entity;
 using System.Data.Entity.Infrastructure;
 using System.Linq;
+using System.Globalization;
+using System.Text;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.Mvc;
@@ -21,9 +23,59 @@ namespace Do_an.Controllers
     {
         private readonly DonHangService dichVu = new DonHangService();
 
-        private const decimal TV3PhiVanChuyen = 0m;
+        // TP. Ho Chi Minh mien phi van chuyen; cac tinh/thanh khac 30.000 dong.
+        private const decimal TV3PhiVanChuyenNgoaiSaiGon = 30000m;
 
-        // Mở kết nối trước khi tạo transaction EF5.
+        // =====================================================
+        // TV3: CHUAN HOA TINH THANH
+        // =====================================================
+
+        private static string TV3ChuanHoaTinhThanh(string tinhThanh)
+        {
+            if (string.IsNullOrWhiteSpace(tinhThanh))
+                return string.Empty;
+
+            string chuoi = tinhThanh.Trim().Normalize(NormalizationForm.FormD);
+            var ketQua = new StringBuilder();
+
+            foreach (char kyTu in chuoi)
+            {
+                if (CharUnicodeInfo.GetUnicodeCategory(kyTu) != UnicodeCategory.NonSpacingMark)
+                    ketQua.Append(kyTu);
+            }
+
+            return ketQua.ToString()
+                .Normalize(NormalizationForm.FormC)
+                .Replace("đ", "d")
+                .Replace("Đ", "D")
+                .ToLowerInvariant()
+                .Replace(" ", string.Empty)
+                .Replace("-", string.Empty)
+                .Replace(".", string.Empty);
+        }
+
+        // =====================================================
+        // TV3: TINH PHI VAN CHUYEN
+        // =====================================================
+
+        private static decimal TV3TinhPhiVanChuyen(string tinhThanh)
+        {
+            string tenTinh = TV3ChuanHoaTinhThanh(tinhThanh);
+
+            if (tenTinh == "thanhphohochiminh" ||
+                tenTinh == "tphochiminh" ||
+                tenTinh == "tphcm")
+            {
+                return 0m;
+            }
+
+            return TV3PhiVanChuyenNgoaiSaiGon;
+        }
+
+        // =====================================================
+        // TV3: TAO GIAO DICH SERIALIZABLE
+        // =====================================================
+
         private DbTransaction TV3TaoGiaoDichSerializable(SPORTIXEntities db)
         {
             var ketNoi = ((IObjectContextAdapter)db)
@@ -34,6 +86,83 @@ namespace Do_an.Controllers
 
             return ketNoi.BeginTransaction(IsolationLevel.Serializable);
         }
+
+        // =====================================================
+        // TV3: KIEM TRA VA DOC TOA DO
+        // ViDo va KinhDo trong DatHangViewModel la chuoi.
+        // Cho phep bo trong ca hai neu khach khong chon ghim.
+        // =====================================================
+        private bool TV3DocToaDo(
+            DatHangViewModel model,
+            out decimal? viDo,
+            out decimal? kinhDo)
+        {
+            viDo = null;
+            kinhDo = null;
+
+            if (model == null)
+                return true;
+
+            // Xu ly null an toan khi khach chua chon ghim ban do.
+            string rawViDo = (model.ViDo ?? string.Empty).Trim();
+            string rawKinhDo = (model.KinhDo ?? string.Empty).Trim();
+
+            bool coViDo = !string.IsNullOrWhiteSpace(rawViDo);
+            bool coKinhDo = !string.IsNullOrWhiteSpace(rawKinhDo);
+
+            // Khong chon ban do: cho phep dat hang.
+            if (!coViDo && !coKinhDo)
+                return true;
+
+            // Khong chap nhan chi co mot toa do.
+            if (!coViDo || !coKinhDo)
+            {
+                ModelState.AddModelError(
+                    "",
+                    "Tọa độ giao hàng chưa đầy đủ. Vui lòng chọn lại vị trí trên bản đồ."
+                );
+
+                return false;
+            }
+
+            decimal viDoTam;
+            decimal kinhDoTam;
+
+            bool viDoHopLe = decimal.TryParse(
+                rawViDo,
+                NumberStyles.Float,
+                CultureInfo.InvariantCulture,
+                out viDoTam
+            );
+
+            bool kinhDoHopLe = decimal.TryParse(
+                rawKinhDo,
+                NumberStyles.Float,
+                CultureInfo.InvariantCulture,
+                out kinhDoTam
+            );
+
+            if (!viDoHopLe ||
+                !kinhDoHopLe ||
+                viDoTam < -90m ||
+                viDoTam > 90m ||
+                kinhDoTam < -180m ||
+                kinhDoTam > 180m)
+            {
+                ModelState.AddModelError(
+                    "",
+                    "Tọa độ giao hàng không hợp lệ. Vui lòng chọn lại vị trí trên bản đồ."
+                );
+
+                return false;
+            }
+
+            viDo = viDoTam;
+            kinhDo = kinhDoTam;
+
+            return true;
+        }
+
 
         // =====================================================
         // TV4: DANH SÁCH VÀ LỊCH SỬ ĐƠN HÀNG
@@ -73,8 +202,7 @@ namespace Do_an.Controllers
 
                 trang = Math.Max(1, Math.Min(trang, tongTrang));
 
-                // Nạp thanh toán cùng danh sách trước khi DbContext đóng.
-                // View dùng dữ liệu này để hiện trạng thái và thanh toán tiếp.
+                // Nap thanh toan cung danh sach truoc khi DbContext dong.
                 var ds = q
                     .Include(x => x.ThanhToans)
                     .OrderByDescending(x => x.NgayDat)
@@ -149,7 +277,7 @@ namespace Do_an.Controllers
         }
 
         // =====================================================
-        // TV4: KHÁCH HÀNG HỦY ĐƠN
+        // TV4: KHACH HANG HUY DON
         // =====================================================
 
         [HttpPost]
@@ -229,8 +357,8 @@ namespace Do_an.Controllers
         }
 
         // =====================================================
-        // TV3: KIỂM TRA MÃ GIẢM GIÁ
-        // Giá trị tiền hàng gửi từ trình duyệt không được tin cậy.
+        // TV3: KIEM TRA MA GIAM GIA
+        // Tien hang luon duoc tinh lai tu database.
         // =====================================================
 
         [HttpPost]
@@ -257,25 +385,55 @@ namespace Do_an.Controllers
                     maTaiKhoan.Value
                 );
 
-                KetQuaMaGiamGia kq =
-                    KhuyenMaiService.KiemTraVaTinh(
-                        db,
-                        maCode,
-                        tienHangThucTe
-                    );
+                KetQuaMaGiamGia kq = KhuyenMaiService.KiemTraVaTinh(
+                    db,
+                    maCode,
+                    tienHangThucTe
+                );
+
+                if (!kq.HopLe)
+                {
+                    return Json(new
+                    {
+                        hopLe = false,
+                        loi = kq.LoiHienThi,
+                        tienGiam = 0,
+                        tienSauGiam = tienHangThucTe
+                    });
+                }
+
+                var voucher = db.MaGiamGias
+                    .AsNoTracking()
+                    .FirstOrDefault(x => x.MaCode == kq.MaCode);
+
+                if (voucher == null)
+                {
+                    return Json(new
+                    {
+                        hopLe = false,
+                        loi = "Không tìm thấy thông tin mã giảm giá.",
+                        tienGiam = 0,
+                        tienSauGiam = tienHangThucTe
+                    });
+                }
 
                 return Json(new
                 {
-                    hopLe = kq.HopLe,
-                    loi = kq.LoiHienThi,
+                    hopLe = true,
+                    loi = "",
                     tienGiam = kq.TienGiam,
-                    tienSauGiam = kq.TienSauGiam
+                    tienSauGiam = kq.TienSauGiam,
+
+                    tenKhuyenMai = voucher.TenKhuyenMai,
+                    loaiGiam = voucher.LoaiGiam,
+                    giaTriGiam = voucher.GiaTriGiam,
+                    giamToiDa = voucher.GiamToiDa
                 });
             }
         }
 
         // =====================================================
-        // TV3: TRANG ĐẶT HÀNG GET
+        // TV3: TRANG DAT HANG GET
         // =====================================================
 
         [HttpGet]
@@ -318,32 +476,46 @@ namespace Do_an.Controllers
                         Session.Remove("MaDonHangVuaTao");
                     }
 
+                    TempData["ThongBaoLoi"] = "Giỏ hàng đang trống.";
+
                     return RedirectToAction("Index", "GioHang");
                 }
 
                 model.PhuongThucThanhToan = "COD";
 
-                var diaChi = db.DiaChis
-                    .Where(x => x.MaTaiKhoan == maTaiKhoan.Value)
-                    .OrderByDescending(x => x.MacDinh)
-                    .ThenByDescending(x => x.MaDiaChi)
-                    .FirstOrDefault();
+                // Chi nap dia chi cua tai khoan dang dang nhap.
+                var danhSachDiaChi = ViewBag.DanhSachDiaChiDaLuu
+                    as List<DiaChi>
+                    ?? new List<DiaChi>();
 
-                if (diaChi != null)
+                // Chi tu dong chon dia chi duoc danh dau mac dinh.
+                var diaChiMacDinh = danhSachDiaChi
+                    .FirstOrDefault(x => x.MacDinh);
+
+                if (diaChiMacDinh != null)
                 {
-                    model.HoTenNguoiNhan = diaChi.HoTenNguoiNhan;
-                    model.SoDienThoai = diaChi.SoDienThoai;
-                    model.TinhThanh = diaChi.TinhThanh;
-                    model.PhuongXa = diaChi.PhuongXa;
-                    model.DiaChiCuThe = diaChi.DiaChiCuThe;
+                    model.MaDiaChiDaChon = diaChiMacDinh.MaDiaChi;
+                    model.HoTenNguoiNhan = diaChiMacDinh.HoTenNguoiNhan;
+                    model.SoDienThoai = diaChiMacDinh.SoDienThoai;
+                    model.TinhThanh = diaChiMacDinh.TinhThanh;
+                    model.PhuongXa = diaChiMacDinh.PhuongXa;
+                    model.DiaChiCuThe = diaChiMacDinh.DiaChiCuThe;
                 }
+
+                model.PhiVanChuyen =
+                    TV3TinhPhiVanChuyen(model.TinhThanh);
+
+                model.TongTien =
+                    model.TienHang -
+                    model.TienGiam +
+                    model.PhiVanChuyen;
 
                 return View("DatHang", model);
             }
         }
 
         // =====================================================
-        // TV3: XỬ LÝ ĐẶT HÀNG COD / CHUYỂN KHOẢN
+        // TV3: XU LY DAT HANG COD / CHUYEN KHOAN
         // =====================================================
 
         [HttpPost]
@@ -369,11 +541,27 @@ namespace Do_an.Controllers
                 );
             }
 
+            // Kiem tra toa do truoc khi tao don.
+            // Ca hai toa do trong thi van cho phep dat hang.
+            decimal? viDo;
+            decimal? kinhDo;
+
+            TV3DocToaDo(
+                model,
+                out viDo,
+                out kinhDo
+            );
+
             if (!ModelState.IsValid)
             {
                 using (var db = new SPORTIXEntities())
                 {
-                    TV3NapLaiDanhSach(db, maTaiKhoan.Value, model);
+                    TV3NapLaiDanhSach(
+                        db,
+                        maTaiKhoan.Value,
+                        model
+                    );
+
                     return View("DatHang", model);
                 }
             }
@@ -406,7 +594,8 @@ namespace Do_an.Controllers
 
                     decimal tienHang = 0m;
 
-                    // 1. Kiểm tra sản phẩm, trạng thái, số lượng.
+                    // 1. KIEM TRA SAN PHAM, TRANG THAI VA SO LUONG.
+
                     foreach (var dong in danhSachGioHang)
                     {
                         var bienThe = dong.BienTheSanPham;
@@ -441,7 +630,8 @@ namespace Do_an.Controllers
                         tienHang += donGia * dong.SoLuong;
                     }
 
-                    // 2. Kiểm tra mã giảm giá bằng service dùng chung.
+                    // 2. KIEM TRA MA GIAM GIA BANG SERVICE.
+
                     decimal tienGiam = 0m;
                     int? maGiamGia = null;
                     string maCodeDaDung = null;
@@ -468,7 +658,7 @@ namespace Do_an.Controllers
                         maGiamGia = kq.MaGiamGia;
                         maCodeDaDung = kq.MaCode;
 
-                        // Tăng lượt dùng bằng UPDATE có điều kiện.
+                        // UPDATE co dieu kien de tranh vuot luot dung.
                         int soDongCapNhat = db.Database.ExecuteSqlCommand(
                             @"UPDATE dbo.MaGiamGia
                               SET SoLuotDaDung = SoLuotDaDung + 1
@@ -495,22 +685,35 @@ namespace Do_an.Controllers
                     if (tienGiam > tienHang)
                         tienGiam = tienHang;
 
-                    decimal phiVanChuyen = TV3PhiVanChuyen;
+                    // 3. TINH PHI VAN CHUYEN TREN SERVER.
+
+                    decimal phiVanChuyen =
+                        TV3TinhPhiVanChuyen(model.TinhThanh);
 
                     decimal tongTien =
                         tienHang - tienGiam + phiVanChuyen;
 
-                    // Không tạo đơn SePay không thể thanh toán: giỏ/kho/voucher sẽ rollback.
+                    // Don 0 dong khong can chuyen khoan.
                     if (phuongThuc == "ChuyenKhoan" && tongTien <= 0)
                     {
-                        ModelState.AddModelError("PhuongThucThanhToan",
-                            "Đơn 0 đồng không cần chuyển khoản. Vui lòng chọn COD để đặt hàng.");
+                        ModelState.AddModelError(
+                            "PhuongThucThanhToan",
+                            "Đơn 0 đồng không cần chuyển khoản. Vui lòng chọn COD để đặt hàng."
+                        );
+
                         giaoDich.Rollback();
-                        TV3NapLaiDanhSach(db, maTaiKhoan.Value, model);
+
+                        TV3NapLaiDanhSach(
+                            db,
+                            maTaiKhoan.Value,
+                            model
+                        );
+
                         return View("DatHang", model);
                     }
 
-                    // 3. Tạo đơn hàng.
+                    // 4. TAO DON HANG.
+
                     var donHang = new DonHang
                     {
                         MaTaiKhoan = maTaiKhoan.Value,
@@ -523,6 +726,11 @@ namespace Do_an.Controllers
                         TinhThanh = model.TinhThanh.Trim(),
                         PhuongXa = model.PhuongXa.Trim(),
                         DiaChiCuThe = model.DiaChiCuThe.Trim(),
+
+                        // Luu toa do neu khach da chon ghim.
+                        // Neu khong chon thi ca hai gia tri la null.
+                        ViDo = viDo,
+                        KinhDo = kinhDo,
 
                         TienHang = tienHang,
                         TienGiam = tienGiam,
@@ -537,12 +745,14 @@ namespace Do_an.Controllers
                     db.DonHangs.Add(donHang);
                     db.SaveChanges();
 
-                    // Mã chuyển khoản gắn duy nhất với đơn.
+                    // Ma tham chieu duy nhat theo ma don hang.
+                    // SePay va bo doi soat deu su dung cung ma nay.
                     string maThanhToan = phuongThuc == "ChuyenKhoan"
                         ? "SPX" + donHang.MaDonHang.ToString("D8")
                         : null;
 
-                    // 4. Tạo chi tiết đơn và trừ tồn kho.
+                    // 5. TAO CHI TIET DON HANG VA TRU TON KHO.
+
                     foreach (var dong in danhSachGioHang)
                     {
                         var bienThe = dong.BienTheSanPham;
@@ -567,7 +777,7 @@ namespace Do_an.Controllers
                             DonGia = donGia
                         });
 
-                        // UPDATE có điều kiện để chống bán vượt tồn kho.
+                        // UPDATE co dieu kien de tranh ban vuot ton kho.
                         int soDongCapNhat = db.Database.ExecuteSqlCommand(
                             @"UPDATE bt
                               SET bt.SoLuongTon = bt.SoLuongTon - @p0
@@ -590,7 +800,8 @@ namespace Do_an.Controllers
                             );
                     }
 
-                    // 5. Tạo bản ghi thanh toán.
+                    // 6. TAO BAN GHI THANH TOAN.
+
                     db.ThanhToans.Add(new ThanhToan
                     {
                         MaDonHang = donHang.MaDonHang,
@@ -598,9 +809,9 @@ namespace Do_an.Controllers
                         SoTien = tongTien,
                         TrangThai = "ChuaThanhToan",
 
-                        MaThamChieu = phuongThuc == "ChuyenKhoan"
-                            ? "SPX" + Guid.NewGuid().ToString("N").ToUpperInvariant()
-                            : maThanhToan,
+                        // Dung ma SPX theo ma don hang.
+                        // Khong tao GUID khac voi ma SePay.
+                        MaThamChieu = maThanhToan,
 
                         NgayTao = Do_an.Services.DongHoHeThong.BayGio,
 
@@ -609,7 +820,8 @@ namespace Do_an.Controllers
                             : null
                     });
 
-                    // 6. Xóa các dòng giỏ hàng.
+                    // 7. XOA GIO HANG.
+
                     foreach (var dong in danhSachGioHang)
                     {
                         db.ChiTietGioHangs.Remove(dong);
@@ -663,7 +875,7 @@ namespace Do_an.Controllers
         }
 
         // =====================================================
-        // TV3: TRANG THANH TOÁN SEPAY - SACOMBANK
+        // TV3: TRANG THANH TOAN SEPAY
         // =====================================================
 
         [HttpGet]
@@ -677,7 +889,8 @@ namespace Do_an.Controllers
 
             using (var db = new SPORTIXEntities())
             {
-                var donHang = db.DonHangs.AsNoTracking()
+                var donHang = db.DonHangs
+                    .AsNoTracking()
                     .FirstOrDefault(x =>
                         x.MaDonHang == id &&
                         x.MaTaiKhoan == maTaiKhoan.Value
@@ -687,9 +900,14 @@ namespace Do_an.Controllers
                     return HttpNotFound();
 
                 dichVu.HuyDonChuyenKhoanHetHan(id);
-                donHang = db.DonHangs.AsNoTracking().First(x => x.MaDonHang == id);
 
-                // Không dùng AsNoTracking vì cần lưu metadata SePay.
+                donHang = db.DonHangs
+                    .AsNoTracking()
+                    .FirstOrDefault(x => x.MaDonHang == id);
+
+                if (donHang == null)
+                    return HttpNotFound();
+
                 var thanhToan = db.ThanhToans
                     .FirstOrDefault(x =>
                         x.MaDonHang == id &&
@@ -699,22 +917,26 @@ namespace Do_an.Controllers
                 if (thanhToan == null)
                     return HttpNotFound();
 
-                // Thời điểm hết hạn đếm ngược 5 phút.
+                // Thoi diem het han dem nguoc.
                 DateTime ngayTaoThanhToan = DateTime.SpecifyKind(
                     thanhToan.NgayTao,
                     DateTimeKind.Unspecified
                 );
 
-                ViewBag.PaymentExpiresAtMs = DongHoHeThong.UnixMilliseconds(
-                    ngayTaoThanhToan.AddMinutes(DonHangService.SoPhutGiuHang));
+                ViewBag.PaymentExpiresAtMs =
+                    DongHoHeThong.UnixMilliseconds(
+                        ngayTaoThanhToan.AddMinutes(
+                            DonHangService.SoPhutGiuHang
+                        )
+                    );
 
-                // Không tạo VA cho đơn đã hủy.
+                // Khong tao VA cho don da huy.
                 if (donHang.TrangThai == "DaHuy")
                 {
                     ViewBag.LoiSePay =
                         "Đơn hàng đã bị hủy, không thể tiếp tục thanh toán.";
                 }
-                // Chỉ tạo VA khi chưa có metadata SePay.
+                // Chi tao VA khi chua co metadata SePay.
                 else if (
                     thanhToan.TrangThai == "ChuaThanhToan" &&
                     !SePayApiService.CoMetadata(thanhToan.GhiChu))
@@ -746,13 +968,13 @@ namespace Do_an.Controllers
                     }
                 }
 
-                // Đọc metadata đã lưu.
+                // Doc metadata da luu.
                 var metadata =
                     SePayApiService.DocThongTinThanhToan(
                         thanhToan.GhiChu
                     );
 
-                // Chỉ hiển thị QR cho khoản thanh toán còn chờ.
+                // Chi hien thi QR khi khoan thanh toan con cho.
                 if (donHang.TrangThai != "DaHuy" &&
                     thanhToan.TrangThai == "ChuaThanhToan")
                 {
@@ -815,7 +1037,7 @@ namespace Do_an.Controllers
         }
 
         // =====================================================
-        // TV3: KIỂM TRA TRẠNG THÁI THANH TOÁN
+        // TV3: KIEM TRA TRANG THAI THANH TOAN
         // =====================================================
 
         [HttpGet]
@@ -843,12 +1065,16 @@ namespace Do_an.Controllers
                     );
 
                 if (donHang == null)
-                {
                     return HttpNotFound();
-                }
 
                 dichVu.HuyDonChuyenKhoanHetHan(id);
-                donHang = db.DonHangs.AsNoTracking().First(x => x.MaDonHang == id);
+
+                donHang = db.DonHangs
+                    .AsNoTracking()
+                    .FirstOrDefault(x => x.MaDonHang == id);
+
+                if (donHang == null)
+                    return HttpNotFound();
 
                 var thanhToan = db.ThanhToans
                     .AsNoTracking()
@@ -861,9 +1087,7 @@ namespace Do_an.Controllers
                     .FirstOrDefault();
 
                 if (thanhToan == null)
-                {
                     return HttpNotFound();
-                }
 
                 return Json(new
                 {
@@ -892,20 +1116,24 @@ namespace Do_an.Controllers
         }
 
         // =====================================================
-        // TV3: TRANG ĐẶT HÀNG THÀNH CÔNG
+        // TV3: TRANG DAT HANG THANH CONG
         // =====================================================
+
 
         [HttpGet]
         public ActionResult ThanhCong(int id)
         {
-            int? maTaiKhoan = XacThucService.LayMaTaiKhoanHienTai();
+            int? maTaiKhoan =
+                XacThucService.LayMaTaiKhoanHienTai();
 
             if (!maTaiKhoan.HasValue)
                 return RedirectToAction("DangNhap", "TaiKhoan");
 
             using (var db = new SPORTIXEntities())
             {
-                var donHang = db.DonHangs.AsNoTracking()
+                // Chi xem don hang cua tai khoan dang dang nhap.
+                var donHang = db.DonHangs
+                    .AsNoTracking()
                     .FirstOrDefault(x =>
                         x.MaDonHang == id &&
                         x.MaTaiKhoan == maTaiKhoan.Value
@@ -914,16 +1142,27 @@ namespace Do_an.Controllers
                 if (donHang == null)
                     return HttpNotFound();
 
+                // Lay thanh toan gan voi don hang.
                 ViewBag.ThanhToan = db.ThanhToans
                     .AsNoTracking()
-                    .FirstOrDefault(x => x.MaDonHang == id);
+                    .Where(x => x.MaDonHang == id)
+                    .OrderByDescending(x => x.MaThanhToan)
+                    .FirstOrDefault();
+
+                // Lay toan bo san pham da luu trong don hang.
+                ViewBag.ChiTietDonHang = db.ChiTietDonHangs
+                    .AsNoTracking()
+                    .Where(x => x.MaDonHang == id)
+                    .OrderBy(x => x.MaChiTietDonHang)
+                    .ToList();
 
                 return View("ThanhCong", donHang);
             }
         }
 
+
         // =====================================================
-        // TV3: TÍNH TIỀN HÀNG TỪ GIỎ HÀNG
+        // TV3: TINH TIEN HANG TU GIO HANG
         // =====================================================
 
         private decimal TV3TinhTienHang(
@@ -962,7 +1201,7 @@ namespace Do_an.Controllers
         }
 
         // =====================================================
-        // TV3: NẠP DỮ LIỆU GIỎ HÀNG VÀO VIEWMODEL
+        // TV3: NAP DU LIEU GIO HANG VAO VIEWMODEL
         // =====================================================
 
         private DatHangViewModel TV3NapLaiDanhSach(
@@ -973,11 +1212,20 @@ namespace Do_an.Controllers
             if (model == null)
                 model = new DatHangViewModel();
 
+            // Nap dia chi da luu cua dung tai khoan.
+            ViewBag.DanhSachDiaChiDaLuu = db.DiaChis
+                .AsNoTracking()
+                .Where(x => x.MaTaiKhoan == maTaiKhoan)
+                .OrderByDescending(x => x.MacDinh)
+                .ThenByDescending(x => x.MaDiaChi)
+                .ToList();
+
             model.DongHang = new List<DatHangDongViewModel>();
             model.TongSoLuong = 0;
             model.TienHang = 0m;
             model.TienGiam = 0m;
-            model.PhiVanChuyen = TV3PhiVanChuyen;
+            model.PhiVanChuyen =
+                TV3TinhPhiVanChuyen(model.TinhThanh);
             model.TongTien = 0m;
 
             var gioHang = db.GioHangs.FirstOrDefault(
@@ -1035,6 +1283,7 @@ namespace Do_an.Controllers
                 model.TienHang += item.ThanhTien;
             }
 
+            // Tinh lai voucher tu database.
             if (!string.IsNullOrWhiteSpace(model.MaCode) &&
                 model.TienHang > 0)
             {

@@ -53,6 +53,22 @@
         }
 
         // =================================================
+        // THONG BAO CHO BAN DO OSM
+        // =================================================
+
+        function thongBaoMapChuyenKhuVuc(query, zoom) {
+
+            document.dispatchEvent(
+                new CustomEvent("sportix:region-selected", {
+                    detail: {
+                        query: query,
+                        zoom: zoom
+                    }
+                })
+            );
+        }
+
+        // =================================================
         // TAO NUT TRONG DROPDOWN
         // =================================================
 
@@ -238,6 +254,12 @@
 
             dongDropdown(danhSachTinhElement);
 
+            // Chuyen ban do den tinh/thanh pho da chon.
+            thongBaoMapChuyenKhuVuc(
+                inputTinh.value + ", Việt Nam",
+                8
+            );
+
             inputPhuongXa.value = "";
 
             inputPhuongXa.disabled = true;
@@ -282,6 +304,16 @@
             inputPhuongXa.setCustomValidity("");
 
             dongDropdown(danhSachXaElement);
+
+            var tenTinh = tinhDaChon
+                ? (tinhDaChon.tenDayDu || tinhDaChon.ten)
+                : inputTinh.value;
+
+            // Chuyen ban do den phuong/xa da chon.
+            thongBaoMapChuyenKhuVuc(
+                xa.ten + ", " + tenTinh + ", Việt Nam",
+                13
+            );
         }
 
         // =================================================

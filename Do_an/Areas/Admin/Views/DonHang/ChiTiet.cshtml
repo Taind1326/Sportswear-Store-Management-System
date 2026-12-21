@@ -1,12 +1,21 @@
 
 @model Do_an.ViewModels.ChiTietDonHangViewModel
+
+@using System
 @using System.Linq
+@using System.Globalization
+@using System.Collections.Generic
+@using Do_an.Models
 @using Do_an.Services
 
 @{
     var d = Model.Don;
 
     ViewBag.Title = "Đơn hàng #" + d.MaDonHang;
+
+    var danhSachThanhToan = Model.ThanhToans == null
+        ? new List<ThanhToan>()
+        : Model.ThanhToans.ToList();
 
     string tiepTheo = TrangThaiDonHang.TiepTheo(d.TrangThai);
 
@@ -16,15 +25,15 @@
         : d.TrangThai == TrangThaiDonHang.DangGiao ? "Xác nhận đã giao"
         : "";
 
-    var thanhToanChinh = Model.ThanhToans
+    var thanhToanChinh = danhSachThanhToan
         .OrderByDescending(x => x.MaThanhToan)
         .FirstOrDefault();
 
-    var codCho = Model.ThanhToans.FirstOrDefault(x =>
+    var codCho = danhSachThanhToan.FirstOrDefault(x =>
         x.PhuongThuc == TrangThaiThanhToan.PhuongThucCod &&
         x.TrangThai == TrangThaiThanhToan.ChuaThanhToan);
 
-    var choHoanTien = Model.ThanhToans.FirstOrDefault(x =>
+    var choHoanTien = danhSachThanhToan.FirstOrDefault(x =>
         x.TrangThai == TrangThaiThanhToan.ChoHoanTien);
 
     bool daCoThongTinHoanTien =
@@ -55,19 +64,223 @@
         choHoanTien != null &&
         d.TrangThai == TrangThaiDonHang.DaHuy &&
         daCoThongTinHoanTien;
+
+    // KIEM TRA TOA DO GIAO HANG
+    bool coToaDo =
+        d.ViDo.HasValue &&
+        d.KinhDo.HasValue;
+
+    bool toaDoHopLe =
+        coToaDo &&
+        d.ViDo.Value >= -90m &&
+        d.ViDo.Value <= 90m &&
+        d.KinhDo.Value >= -180m &&
+        d.KinhDo.Value <= 180m;
+
+    string viDoBanDo = "";
+    string kinhDoBanDo = "";
+    string urlBanDo = "";
+
+    if (toaDoHopLe)
+    {
+        viDoBanDo = d.ViDo.Value.ToString(
+            CultureInfo.InvariantCulture
+        );
+
+        kinhDoBanDo = d.KinhDo.Value.ToString(
+            CultureInfo.InvariantCulture
+        );
+
+        urlBanDo =
+            "https://www.openstreetmap.org/" +
+            "?mlat=" + viDoBanDo +
+            "&mlon=" + kinhDoBanDo +
+            "#map=18/" + viDoBanDo + "/" + kinhDoBanDo;
+    }
 }
 
+<!-- LEAFLET CSS -->
+
+<link rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin="" />
+
+<style>
+
+    /* BAN DO GIAO HANG ADMIN */
+
+    .admin-order-map-card {
+        margin-top: 18px;
+        padding-top: 17px;
+        border-top: 1px solid #e8edf3;
+    }
+
+    .admin-order-map-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 12px;
+    }
+
+        .admin-order-map-title h3 {
+            margin: 0;
+            color: #1d344d;
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .admin-order-map-title i {
+            color: #0875d1;
+            margin-right: 6px;
+        }
+
+    .admin-order-map-badge {
+        padding: 5px 9px;
+        border-radius: 20px;
+        background: #e9f7ef;
+        color: #198754;
+        font-size: 10px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    #adminOrderMap {
+        width: 100%;
+        height: 270px;
+        border: 1px solid #dce6ef;
+        border-radius: 11px;
+        background: #edf3f8;
+        z-index: 1;
+        overflow: hidden;
+    }
+
+    .admin-order-map-coordinates {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        margin-top: 10px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        background: #f5f9fc;
+        color: #52677d;
+        font-size: 11px;
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+    }
+
+        .admin-order-map-coordinates strong {
+            color: #25445e;
+            margin-right: 5px;
+        }
+
+    .admin-order-map-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 12px;
+    }
+
+        .admin-order-map-actions a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 9px 12px;
+            border: 1px solid #d3e2f0;
+            border-radius: 8px;
+            background: #fff;
+            color: #0875d1;
+            font-size: 11px;
+            font-weight: 750;
+            text-decoration: none;
+            transition: all .2s ease;
+        }
+
+            .admin-order-map-actions a:hover {
+                background: #edf7ff;
+                border-color: #0875d1;
+            }
+
+    .admin-order-map-status {
+        margin-top: 9px;
+        color: #73869a;
+        font-size: 11px;
+        line-height: 1.5;
+    }
+
+    .admin-order-map-empty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 160px;
+        padding: 20px;
+        border: 1px dashed #d7e1eb;
+        border-radius: 10px;
+        background: #f8fafc;
+        text-align: center;
+    }
+
+        .admin-order-map-empty i {
+            color: #9aaabd;
+            font-size: 30px;
+            margin-bottom: 9px;
+        }
+
+        .admin-order-map-empty strong {
+            color: #42576d;
+            font-size: 13px;
+        }
+
+        .admin-order-map-empty p {
+            margin: 6px 0 0;
+            color: #8391a1;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+    @@media (max-width: 576px) {
+
+        #adminOrderMap {
+            height: 230px;
+        }
+
+        .admin-order-map-title {
+            align-items: flex-start;
+        }
+
+        .admin-order-map-actions a {
+            flex: 1;
+        }
+    }
+</style>
+
+
+<!-- TIEU DE -->
+
 <div class="product-page-heading">
+
     <div>
+
         <h1>Đơn hàng #@d.MaDonHang</h1>
-        <p>Đặt lúc @d.NgayDat.ToString("dd/MM/yyyy HH:mm")</p>
+
+        <p>
+            Đặt lúc @d.NgayDat.ToString("dd/MM/yyyy HH:mm")
+        </p>
+
     </div>
 
     <a href="@Url.Action("Index", "DonHang", new { area = "Admin" })"
        class="btn btn-outline-secondary">
+
         Quay lại
+
     </a>
+
 </div>
+
 
 @if (TempData["ThanhCong"] != null)
 {
@@ -83,7 +296,10 @@
     </div>
 }
 
+
 <div class="row g-3">
+
+    <!-- COT BEN TRAI -->
 
     <div class="col-12 col-lg-8">
 
@@ -91,11 +307,16 @@
 
         <div class="product-panel mb-3">
 
-            <h2 class="h5 mb-3">Sản phẩm</h2>
+            <h2 class="h5 mb-3">
+                Sản phẩm
+            </h2>
 
             <div class="table-responsive">
+
                 <table class="table align-middle">
+
                     <thead>
+
                         <tr>
                             <th>Sản phẩm</th>
                             <th>Size / Màu</th>
@@ -103,72 +324,101 @@
                             <th class="text-end">Đơn giá</th>
                             <th class="text-end">Thành tiền</th>
                         </tr>
+
                     </thead>
 
                     <tbody>
-                        @foreach (var x in Model.Dong)
+
+                        @if (Model.Dong != null)
                         {
-                            <tr>
-                                <td>
-                                    @x.TenSanPham
-                                    <br />
-                                    <small class="text-secondary">
-                                        @x.SKU
-                                    </small>
-                                </td>
+                            foreach (var x in Model.Dong)
+                            {
+                                <tr>
 
-                                <td>
-                                    @x.KichThuoc / @x.MauSac
-                                </td>
+                                    <td>
 
-                                <td class="text-end">
-                                    @x.SoLuong
-                                </td>
+                                        @x.TenSanPham
 
-                                <td class="text-end">
-                                    @x.DonGia.ToString("N0")đ
-                                </td>
+                                        <br />
 
-                                <td class="text-end">
-                                    @((x.ThanhTien ?? x.DonGia * x.SoLuong).ToString("N0"))đ
-                                </td>
-                            </tr>
+                                        <small class="text-secondary">
+                                            @x.SKU
+                                        </small>
+
+                                    </td>
+
+                                    <td>
+                                        @x.KichThuoc / @x.MauSac
+                                    </td>
+
+                                    <td class="text-end">
+                                        @x.SoLuong
+                                    </td>
+
+                                    <td class="text-end">
+                                        @x.DonGia.ToString("N0")đ
+                                    </td>
+
+                                    <td class="text-end">
+                                        @((x.ThanhTien ?? x.DonGia * x.SoLuong).ToString("N0"))đ
+                                    </td>
+
+                                </tr>
+                            }
                         }
+
                     </tbody>
+
                 </table>
+
             </div>
+
+
+            <!-- TONG KET -->
 
             <dl class="row mb-0">
 
-                <dt class="col-6">Tiền hàng</dt>
+                <dt class="col-6">
+                    Tiền hàng
+                </dt>
 
                 <dd class="col-6 text-end">
                     @d.TienHang.ToString("N0")đ
                 </dd>
 
+
                 <dt class="col-6">
+
                     Giảm giá @(string.IsNullOrEmpty(d.MaCodeDaDung)
                         ? ""
                         : "(" + d.MaCodeDaDung + ")")
+
                 </dt>
 
                 <dd class="col-6 text-end">
                     -@d.TienGiam.ToString("N0")đ
                 </dd>
 
-                <dt class="col-6">Phí vận chuyển</dt>
+
+                <dt class="col-6">
+                    Phí vận chuyển
+                </dt>
 
                 <dd class="col-6 text-end">
                     @d.PhiVanChuyen.ToString("N0")đ
                 </dd>
 
-                <dt class="col-6">Tổng thanh toán</dt>
+
+                <dt class="col-6">
+                    Tổng thanh toán
+                </dt>
 
                 <dd class="col-6 text-end fw-bold">
                     @((d.TongTien ?? 0).ToString("N0"))đ
                 </dd>
 
             </dl>
+
         </div>
 
 
@@ -176,65 +426,99 @@
 
         <div class="product-panel">
 
-            <h2 class="h5 mb-3">Thanh toán</h2>
+            <h2 class="h5 mb-3">
+                Thanh toán
+            </h2>
 
-            @if (Model.ThanhToans.Count == 0)
+            @if (danhSachThanhToan.Count == 0)
             {
                 <p class="text-secondary mb-0">
                     Chưa có bản ghi thanh toán.
                 </p>
             }
 
-            @foreach (var t in Model.ThanhToans)
+            @foreach (var t in danhSachThanhToan)
             {
                 <div class="border-bottom pb-3 mb-3">
 
                     <p class="mb-1">
+
                         <strong>Phương thức:</strong>
-                        @t.PhuongThuc
+
+                        @(t.PhuongThuc == TrangThaiThanhToan.PhuongThucCod
+                            ? "COD"
+                            : t.PhuongThuc == TrangThaiThanhToan.PhuongThucChuyenKhoan
+                                ? "Chuyển khoản SePay"
+                                : t.PhuongThuc)
+
                     </p>
 
                     <p class="mb-1">
+
                         <strong>Số tiền:</strong>
+
                         @t.SoTien.ToString("N0")đ
+
                     </p>
 
                     <p class="mb-1">
+
                         <strong>Trạng thái:</strong>
 
                         <span class="badge bg-light text-dark">
                             @TrangThaiThanhToan.Ten(t.TrangThai)
                         </span>
+
                     </p>
 
                     @if (t.NgayThanhToan.HasValue)
                     {
                         <p class="mb-1 text-secondary small">
+
                             Thanh toán lúc:
+
                             @t.NgayThanhToan.Value.ToString("dd/MM/yyyy HH:mm")
+
+                        </p>
+                    }
+
+                    @if (!string.IsNullOrWhiteSpace(t.MaThamChieu))
+                    {
+                        <p class="mb-1 text-secondary small">
+
+                            Mã tham chiếu:
+                            <strong>@t.MaThamChieu</strong>
+
                         </p>
                     }
 
                     @if (t.TrangThai == TrangThaiThanhToan.ChoHoanTien)
                     {
                         <div class="alert alert-warning mt-2 mb-0">
+
                             Đơn đã hủy và khoản tiền đã được ghi nhận.
                             Đang chờ Admin thực hiện hoàn tiền thực tế.
+
                         </div>
                     }
 
                     @if (t.TrangThai == TrangThaiThanhToan.DaHoanTien)
                     {
                         <div class="alert alert-success mt-2 mb-0">
+
                             Khoản thanh toán đã được hoàn tiền.
 
                             @if (t.NgayHoanTien.HasValue)
                             {
                                 <div class="small mt-1">
+
                                     Hoàn lúc:
+
                                     @t.NgayHoanTien.Value.ToString("dd/MM/yyyy HH:mm")
+
                                 </div>
                             }
+
                         </div>
                     }
 
@@ -242,6 +526,7 @@
             }
 
         </div>
+
     </div>
 
 
@@ -249,21 +534,30 @@
 
     <div class="col-12 col-lg-4">
 
+        <!-- TRANG THAI -->
+
         <div class="product-panel mb-3">
 
-            <h2 class="h5 mb-3">Trạng thái</h2>
+            <h2 class="h5 mb-3">
+                Trạng thái
+            </h2>
 
             <p>
+
                 <span class="badge @TrangThaiDonHang.LopBadge(d.TrangThai) fs-6">
                     @TrangThaiDonHang.Ten(d.TrangThai)
                 </span>
+
             </p>
 
             @if (d.TrangThai == TrangThaiDonHang.DaHuy)
             {
                 <p class="mb-0">
+
                     <strong>Lý do hủy:</strong>
+
                     @d.LyDoHuy
+
                 </p>
             }
 
@@ -288,14 +582,19 @@
 
                     <button type="submit"
                             class="btn btn-primary w-100">
+
                         @nhanNut
+
                     </button>
+
                 </form>
             }
             else if (tiepTheo != null && thanhToanChinh == null)
             {
                 <div class="alert alert-warning small">
+
                     Không thể xử lý đơn vì chưa có bản ghi thanh toán.
+
                 </div>
             }
             else if (
@@ -305,8 +604,10 @@
                 thanhToanChinh.TrangThai != TrangThaiThanhToan.DaThanhToan)
             {
                 <div class="alert alert-warning small">
+
                     Chưa thể xác nhận hoặc giao đơn.
                     Chỉ tiếp tục sau khi SePay xác nhận đã nhận đủ tiền.
+
                 </div>
             }
 
@@ -327,24 +628,31 @@
 
                     <button type="submit"
                             class="btn btn-success w-100">
+
                         Xác nhận đã thu tiền COD
+
                     </button>
+
                 </form>
             }
 
 
             <!-- XAC NHAN HOAN TIEN -->
 
-            @if (choHoanTien != null &&
-                 d.TrangThai == TrangThaiDonHang.DaHuy)
+            @if (
+                choHoanTien != null &&
+                d.TrangThai == TrangThaiDonHang.DaHuy
+            )
             {
                 <div class="alert alert-warning mt-3 small">
 
                     <strong>Đơn hàng đang chờ hoàn tiền</strong>
 
                     <p class="mb-0 mt-1">
+
                         Admin cần thực hiện chuyển khoản hoàn trả thực tế
                         trước khi xác nhận trên hệ thống.
+
                     </p>
 
                 </div>
@@ -358,26 +666,37 @@
                         </p>
 
                         <p class="mb-2">
+
                             <strong>Ngân hàng:</strong>
+
                             @choHoanTien.NganHangHoanTien
+
                         </p>
 
                         <p class="mb-2">
+
                             <strong>Số tài khoản:</strong>
+
                             @choHoanTien.SoTaiKhoanHoanTien
+
                         </p>
 
                         <p class="mb-2">
+
                             <strong>Chủ tài khoản:</strong>
+
                             @choHoanTien.ChuTaiKhoanHoanTien
+
                         </p>
 
                         <p class="mb-0">
+
                             <strong>Số tiền cần hoàn:</strong>
 
                             <span class="text-danger fw-bold">
                                 @choHoanTien.SoTien.ToString("N0")đ
                             </span>
+
                         </p>
 
                     </div>
@@ -394,7 +713,9 @@
 
                         <label for="maGiaoDichHoanTien"
                                class="form-label">
+
                             Mã giao dịch hoàn tiền thực tế
+
                         </label>
 
                         <input id="maGiaoDichHoanTien"
@@ -419,9 +740,11 @@
                 else
                 {
                     <div class="alert alert-danger small">
+
                         Chưa có thông tin tài khoản nhận hoàn tiền
                         do khách hàng cung cấp.
                         Chưa thể xác nhận hoàn tiền.
+
                     </div>
                 }
             }
@@ -429,11 +752,13 @@
         </div>
 
 
-        <!-- THONG TIN GIAO HANG -->
+        <!-- THONG TIN GIAO HANG VA BAN DO -->
 
         <div class="product-panel">
 
-            <h2 class="h5 mb-3">Giao hàng</h2>
+            <h2 class="h5 mb-3">
+                Giao hàng
+            </h2>
 
             <p class="mb-1 fw-semibold">
                 @d.HoTenNguoiNhan
@@ -454,9 +779,109 @@
                 </p>
             }
 
+
+            <!-- BAN DO OPENSTREETMAP -->
+
+            <div class="admin-order-map-card">
+
+                <div class="admin-order-map-title">
+
+                    <h3>
+                        <i class="bi bi-geo-alt-fill"></i>
+                        Vị trí giao hàng
+                    </h3>
+
+                    @if (toaDoHopLe)
+                    {
+                        <span class="admin-order-map-badge">
+                            Đã ghim vị trí
+                        </span>
+                    }
+
+                </div>
+
+                @if (toaDoHopLe)
+                {
+                    <div id="adminOrderMap"
+                         data-lat="@viDoBanDo"
+                         data-lng="@kinhDoBanDo"
+                         data-order="@d.MaDonHang"
+                         aria-label="Bản đồ vị trí giao hàng đơn hàng @d.MaDonHang">
+                    </div>
+
+                    <div class="admin-order-map-coordinates">
+
+                        <div>
+                            <strong>Vĩ độ:</strong>
+                            @viDoBanDo
+                        </div>
+
+                        <div>
+                            <strong>Kinh độ:</strong>
+                            @kinhDoBanDo
+                        </div>
+
+                    </div>
+
+                    <div class="admin-order-map-actions">
+
+                        <a href="@urlBanDo"
+                           target="_blank"
+                           rel="noopener noreferrer">
+
+                            <i class="bi bi-map-fill"></i>
+                            Mở OpenStreetMap
+
+                        </a>
+
+                        <a href="https://www.google.com/maps?q=@viDoBanDo,@kinhDoBanDo"
+                           target="_blank"
+                           rel="noopener noreferrer">
+
+                            <i class="bi bi-google"></i>
+                            Mở Google Maps
+
+                        </a>
+
+                    </div>
+
+                    <div id="adminOrderMapStatus"
+                         class="admin-order-map-status"
+                         role="status">
+
+                        Đang tải bản đồ vị trí giao hàng...
+
+                    </div>
+                }
+                else
+                {
+                    <div class="admin-order-map-empty">
+
+                        <i class="bi bi-geo-alt"></i>
+
+                        <strong>
+                            Đơn hàng chưa có tọa độ ghim
+                        </strong>
+
+                        <p>
+                            Khách hàng chưa chọn vị trí trên bản đồ
+                            khi đặt hàng hoặc đơn hàng được tạo trước
+                            khi chức năng lưu tọa độ được bổ sung.
+                        </p>
+
+                        <p>
+                            Admin vẫn có thể xem địa chỉ giao hàng bằng văn bản phía trên.
+                        </p>
+
+                    </div>
+                }
+
+            </div>
+
         </div>
 
     </div>
+
 </div>
 
 
@@ -478,7 +903,9 @@
 
                     <h5 class="modal-title fw-bold"
                         id="sportixRefundConfirmTitle">
+
                         Xác nhận hoàn tiền
+
                     </h5>
 
                     <button type="button"
@@ -492,23 +919,32 @@
                 <div class="modal-body">
 
                     <div class="text-center mb-3">
+
                         <i class="bi bi-exclamation-circle text-warning"
-                           style="font-size: 42px;"></i>
+                           style="font-size: 42px;">
+                        </i>
+
                     </div>
 
                     <h6 class="text-center fw-bold">
+
                         Bạn đã chuyển tiền hoàn trả thật cho khách?
+
                     </h6>
 
                     <p class="text-secondary text-center mb-0">
+
                         Chỉ xác nhận khi giao dịch chuyển khoản hoàn tiền
                         đã thực hiện thành công và bạn đã kiểm tra mã
                         giao dịch ngân hàng.
+
                     </p>
 
                     <div class="alert alert-warning mt-3 mb-0 small">
+
                         Sau khi xác nhận, trạng thái thanh toán sẽ chuyển
                         thành Đã hoàn tiền.
+
                     </div>
 
                 </div>
@@ -518,7 +954,9 @@
                     <button type="button"
                             class="btn btn-outline-secondary"
                             data-bs-dismiss="modal">
+
                         Kiểm tra lại
+
                     </button>
 
                     <button type="button"
@@ -542,13 +980,128 @@
 
 @section Scripts {
 
+    <!-- LEAFLET JS -->
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+            crossorigin=""></script>
+
     <script>
+
         document.addEventListener("DOMContentLoaded", function () {
 
-            var form = document.getElementById("formXacNhanHoanTien");
-            var input = document.getElementById("maGiaoDichHoanTien");
-            var modalElement = document.getElementById("sportixRefundConfirmModal");
-            var buttonConfirm = document.getElementById("btnXacNhanHoanTien");
+            // =============================================
+            // KHOI TAO BAN DO ADMIN
+            // =============================================
+
+            var mapElement =
+                document.getElementById("adminOrderMap");
+
+            var statusElement =
+                document.getElementById("adminOrderMapStatus");
+
+            if (mapElement) {
+
+                if (typeof L === "undefined") {
+
+                    if (statusElement) {
+
+                        statusElement.textContent =
+                            "Không tải được thư viện bản đồ. Vui lòng kiểm tra kết nối Internet.";
+
+                    }
+
+                }
+                else {
+
+                    var lat =
+                        Number(mapElement.getAttribute("data-lat"));
+
+                    var lng =
+                        Number(mapElement.getAttribute("data-lng"));
+
+                    var maDon =
+                        mapElement.getAttribute("data-order");
+
+                    if (
+                        Number.isFinite(lat) &&
+                        Number.isFinite(lng) &&
+                        lat >= -90 &&
+                        lat <= 90 &&
+                        lng >= -180 &&
+                        lng <= 180
+                    ) {
+
+                        var map = L.map("adminOrderMap", {
+                            scrollWheelZoom: true
+                        });
+
+                        L.tileLayer(
+                            "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+                            {
+                                maxZoom: 19,
+
+                                attribution:
+                                    '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap contributors</a>'
+                            }
+                        ).addTo(map);
+
+                        map.setView(
+                            [lat, lng],
+                            17
+                        );
+
+                        var marker = L.marker(
+                            [lat, lng]
+                        ).addTo(map);
+
+                        marker.bindPopup(
+                            "<strong>Vị trí giao hàng</strong><br/>" +
+                            "Đơn hàng #" + maDon
+                        ).openPopup();
+
+                        if (statusElement) {
+
+                            statusElement.textContent =
+                                "Đang hiển thị vị trí ghim thực tế của đơn hàng #" +
+                                maDon + ".";
+
+                        }
+
+                        setTimeout(function () {
+
+                            map.invalidateSize();
+
+                        }, 300);
+
+                    }
+                    else if (statusElement) {
+
+                        statusElement.textContent =
+                            "Tọa độ của đơn hàng không hợp lệ.";
+
+                    }
+
+                }
+
+            }
+
+
+            // =============================================
+            // XAC NHAN HOAN TIEN
+            // =============================================
+
+            var form =
+                document.getElementById("formXacNhanHoanTien");
+
+            var input =
+                document.getElementById("maGiaoDichHoanTien");
+
+            var modalElement =
+                document.getElementById("sportixRefundConfirmModal");
+
+            var buttonConfirm =
+                document.getElementById("btnXacNhanHoanTien");
 
             if (!form || !input || !modalElement || !buttonConfirm) {
                 return;
@@ -556,43 +1109,58 @@
 
             if (typeof bootstrap === "undefined" ||
                 !bootstrap.Modal) {
-                console.error("Bootstrap Modal chưa được tải.");
+
+                console.error(
+                    "Bootstrap Modal chưa được tải."
+                );
+
                 return;
+
             }
 
-            var modal = bootstrap.Modal.getOrCreateInstance(modalElement);
+            var modal =
+                bootstrap.Modal.getOrCreateInstance(modalElement);
 
-            // Thông báo lỗi tiếng Việt khi thiếu mã giao dịch.
             input.addEventListener("invalid", function () {
+
                 if (!input.value.trim()) {
+
                     input.setCustomValidity(
                         "Vui lòng nhập mã giao dịch ngân hàng."
                     );
+
                 }
+
             });
 
             input.addEventListener("input", function () {
+
                 input.setCustomValidity("");
+
             });
 
-            // Kiểm tra dữ liệu rồi mới mở modal.
             form.addEventListener("submit", function (event) {
 
                 if (!form.checkValidity()) {
+
                     event.preventDefault();
+
                     form.reportValidity();
+
                     return;
+
                 }
 
                 event.preventDefault();
 
                 modal.show();
+
             });
 
-            // Chỉ gửi form sau khi Admin xác nhận.
             buttonConfirm.addEventListener("click", function () {
 
                 if (!input.value.trim()) {
+
                     modal.hide();
 
                     input.setCustomValidity(
@@ -602,6 +1170,7 @@
                     input.reportValidity();
 
                     return;
+
                 }
 
                 input.setCustomValidity("");
@@ -613,9 +1182,9 @@
                     'Đang xác nhận...';
 
                 form.submit();
+
             });
 
-            // Khôi phục nút nếu Admin đóng modal.
             modalElement.addEventListener("hidden.bs.modal", function () {
 
                 buttonConfirm.disabled = false;
@@ -623,9 +1192,11 @@
                 buttonConfirm.innerHTML =
                     '<i class="bi bi-check-circle me-1"></i>' +
                     'Đúng, xác nhận đã hoàn tiền';
+
             });
 
         });
+
     </script>
 
 }

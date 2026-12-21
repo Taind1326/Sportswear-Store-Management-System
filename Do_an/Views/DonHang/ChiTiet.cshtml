@@ -1,6 +1,11 @@
 ﻿
 @model Do_an.ViewModels.ChiTietDonHangViewModel
+
+@using System
 @using System.Linq
+@using System.Globalization
+@using System.Collections.Generic
+@using Do_an.Models
 @using Do_an.Services
 
 @{
@@ -8,18 +13,36 @@
 
     ViewBag.Title = "Đơn hàng #" + d.MaDonHang;
 
-    var thanhToanChuyenKhoan = Model.ThanhToans
+    var danhSachThanhToan = Model.ThanhToans
+        ?? new List<ThanhToan>();
+
+    // Thanh toan chuyen khoan moi nhat.
+    var thanhToanChuyenKhoan = danhSachThanhToan
+        .Where(x =>
+            x.PhuongThuc ==
+            TrangThaiThanhToan.PhuongThucChuyenKhoan)
         .OrderByDescending(x => x.MaThanhToan)
-        .FirstOrDefault(x =>
-            x.PhuongThuc == TrangThaiThanhToan.PhuongThucChuyenKhoan);
+        .FirstOrDefault();
 
-    var thanhToanChoHoanTien = Model.ThanhToans.FirstOrDefault(x =>
-        x.TrangThai == TrangThaiThanhToan.ChoHoanTien);
+    // Giao dich dang cho hoan tien.
+    var thanhToanChoHoanTien = danhSachThanhToan
+        .Where(x =>
+            x.TrangThai ==
+            TrangThaiThanhToan.ChoHoanTien)
+        .OrderByDescending(x => x.MaThanhToan)
+        .FirstOrDefault();
 
-    var thanhToanDaHoanTien = Model.ThanhToans.FirstOrDefault(x =>
-        x.TrangThai == TrangThaiThanhToan.DaHoanTien);
+    // Giao dich da hoan tien.
+    var thanhToanDaHoanTien = danhSachThanhToan
+        .Where(x =>
+            x.TrangThai ==
+            TrangThaiThanhToan.DaHoanTien)
+        .OrderByDescending(x => x.MaThanhToan)
+        .FirstOrDefault();
 
+    // Khach da thanh toan chuyen khoan va don van co the huy.
     bool canNhapThongTinHoanTien =
+        d.TrangThai == TrangThaiDonHang.ChoXacNhan &&
         thanhToanChuyenKhoan != null &&
         thanhToanChuyenKhoan.TrangThai ==
             TrangThaiThanhToan.DaThanhToan;
@@ -32,25 +55,88 @@
             thanhToanChoHoanTien.SoTaiKhoanHoanTien) &&
         !string.IsNullOrWhiteSpace(
             thanhToanChoHoanTien.ChuTaiKhoanHoanTien);
+
+    bool laDonDaHuy =
+        d.TrangThai == TrangThaiDonHang.DaHuy;
+
+    bool coToaDo =
+        d.ViDo.HasValue &&
+        d.KinhDo.HasValue;
+
+    decimal tongThanhToan =
+        d.TongTien ??
+        (d.TienHang - d.TienGiam + d.PhiVanChuyen);
+
+    string urlBanDo = null;
+
+    if (coToaDo)
+    {
+        string viDo = d.ViDo.Value.ToString(
+            CultureInfo.InvariantCulture
+        );
+
+        string kinhDo = d.KinhDo.Value.ToString(
+            CultureInfo.InvariantCulture
+        );
+
+        urlBanDo =
+            "https://www.openstreetmap.org/" +
+            "?mlat=" + viDo +
+            "&mlon=" + kinhDo +
+            "#map=18/" + viDo + "/" + kinhDo;
+    }
+
+    string veDonHang = Url.Action(
+        "ChiTiet",
+        "DonHang",
+        new
+        {
+            area = "",
+            id = d.MaDonHang
+        }) + "#danh-gia-don-hang";
 }
 
 <div class="sportix-shopping container py-4">
 
-    <a href="@Url.Action("Index", "DonHang", new { area = "" })">
-        &larr; Đơn hàng của tôi
+    <!-- QUAY LAI -->
+
+    <a href="@Url.Action("Index", "DonHang", new { area = "" })"
+       class="checkout-back-link">
+
+        <i class="bi bi-arrow-left"></i>
+        Đơn hàng của tôi
+
     </a>
 
-    <h1 class="h3 my-3">
-        Đơn hàng #@d.MaDonHang
+    <!-- TIEU DE -->
 
-        <span class="badge @TrangThaiDonHang.LopBadge(d.TrangThai) ms-2">
+    <div class="checkout-detail-heading">
+
+        <div>
+
+            <h1 class="h3 my-3">
+                Đơn hàng #@d.MaDonHang
+            </h1>
+
+            <p class="text-muted mb-0">
+                Ngày đặt:
+                @d.NgayDat.ToString("dd/MM/yyyy HH:mm")
+            </p>
+
+        </div>
+
+        <span class="badge @TrangThaiDonHang.LopBadge(d.TrangThai) checkout-order-badge">
             @TrangThaiDonHang.Ten(d.TrangThai)
         </span>
-    </h1>
+
+    </div>
+
+    <!-- THONG BAO -->
 
     @if (TempData["ThanhCong"] != null)
     {
         <div class="alert alert-success" role="alert">
+            <i class="bi bi-check-circle-fill me-1"></i>
             @TempData["ThanhCong"]
         </div>
     }
@@ -69,49 +155,558 @@
         </div>
     }
 
-    <div class="table-responsive mb-3">
-        <table class="table align-middle">
-            <thead>
-                <tr>
-                    <th>Sản phẩm</th>
-                    <th>Size / Màu</th>
-                    <th class="text-end">SL</th>
-                    <th class="text-end">Đơn giá</th>
-                    <th class="text-end">Thành tiền</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                @foreach (var x in Model.Dong)
-                {
-                    <tr>
-                        <td>@x.TenSanPham</td>
-                        <td>@x.KichThuoc / @x.MauSac</td>
-                        <td class="text-end">@x.SoLuong</td>
-                        <td class="text-end">
-                            @x.DonGia.ToString("N0")đ
-                        </td>
-                        <td class="text-end">
-                            @((x.ThanhTien ?? x.DonGia * x.SoLuong).ToString("N0"))đ
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
-
-    @if (Model.DanhGiaSanPham != null && Model.DanhGiaSanPham.Count > 0)
+    @if (TempData["Loi"] != null)
     {
-        string veDonHang = Url.Action(
-            "ChiTiet",
-            "DonHang",
-            new { area = "", id = d.MaDonHang }) + "#danh-gia-don-hang";
+        <div class="alert alert-danger" role="alert">
+            @TempData["Loi"]
+        </div>
+    }
 
+
+    <!-- SAN PHAM -->
+
+    <section class="checkout-detail-card mb-4">
+
+        <h2 class="checkout-section-title">
+            <i class="bi bi-bag-check me-2"></i>
+            Sản phẩm trong đơn hàng
+        </h2>
+
+        @if (Model.Dong != null && Model.Dong.Count > 0)
+        {
+            <div class="table-responsive">
+
+                <table class="table align-middle checkout-detail-table">
+
+                    <thead>
+                        <tr>
+                            <th>Sản phẩm</th>
+                            <th>Size / Màu</th>
+                            <th class="text-end">SL</th>
+                            <th class="text-end">Đơn giá</th>
+                            <th class="text-end">Thành tiền</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var x in Model.Dong)
+                        {
+                            decimal thanhTien =
+                                x.ThanhTien ?? x.DonGia * x.SoLuong;
+
+                            <tr>
+
+                                <td>
+                                    <strong>
+                                        @x.TenSanPham
+                                    </strong>
+
+                                    @if (!string.IsNullOrWhiteSpace(x.SKU))
+                                    {
+                                        <small class="d-block text-muted">
+                                            SKU: @x.SKU
+                                        </small>
+                                    }
+                                </td>
+
+                                <td>
+                                    @x.KichThuoc / @x.MauSac
+                                </td>
+
+                                <td class="text-end">
+                                    @x.SoLuong
+                                </td>
+
+                                <td class="text-end text-nowrap">
+                                    @x.DonGia.ToString("N0") đ
+                                </td>
+
+                                <td class="text-end fw-bold text-nowrap">
+                                    @thanhTien.ToString("N0") đ
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        }
+        else
+        {
+            <p class="text-muted mb-0">
+                Không tìm thấy sản phẩm trong đơn hàng.
+            </p>
+        }
+
+    </section>
+
+
+    <!-- THONG TIN GIAO HANG -->
+
+    <section class="checkout-detail-card mb-4">
+
+        <h2 class="checkout-section-title">
+            <i class="bi bi-geo-alt-fill me-2"></i>
+            Thông tin giao hàng
+        </h2>
+
+        <div class="checkout-detail-info">
+
+            <div class="checkout-detail-info-row">
+
+                <span>Người nhận</span>
+
+                <strong>
+                    @d.HoTenNguoiNhan
+                </strong>
+
+            </div>
+
+            <div class="checkout-detail-info-row">
+
+                <span>Số điện thoại</span>
+
+                <strong>
+                    @d.SoDienThoai
+                </strong>
+
+            </div>
+
+            <div class="checkout-detail-info-row">
+
+                <span>Tỉnh / Thành phố</span>
+
+                <strong>
+                    @d.TinhThanh
+                </strong>
+
+            </div>
+
+            <div class="checkout-detail-info-row">
+
+                <span>Phường / Xã</span>
+
+                <strong>
+                    @d.PhuongXa
+                </strong>
+
+            </div>
+
+            <div class="checkout-detail-info-row">
+
+                <span>Địa chỉ cụ thể</span>
+
+                <strong>
+                    @d.DiaChiCuThe
+                </strong>
+
+            </div>
+
+        </div>
+
+        <!-- BAN DO OPENSTREETMAP -->
+
+        <div class="checkout-detail-map-panel">
+
+            <h3>
+                <i class="bi bi-map me-2"></i>
+                Vị trí giao hàng
+            </h3>
+
+            @if (coToaDo)
+            {
+                <div class="checkout-coordinate-box">
+
+                    <div>
+                        <span>Vĩ độ</span>
+
+                        <strong>
+                            @d.ViDo.Value.ToString(
+                                     "0.0000000",
+                                     CultureInfo.InvariantCulture
+                                 )
+                        </strong>
+                    </div>
+
+                    <div>
+                        <span>Kinh độ</span>
+
+                        <strong>
+                            @d.KinhDo.Value.ToString(
+                                     "0.0000000",
+                                     CultureInfo.InvariantCulture
+                                 )
+                        </strong>
+                    </div>
+
+                </div>
+
+                <a href="@urlBanDo"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="btn btn-outline-primary mt-3">
+
+                    <i class="bi bi-geo-alt-fill me-1"></i>
+                    Mở vị trí trên OpenStreetMap
+
+                </a>
+            }
+            else
+            {
+                <p class="text-muted mb-0">
+                    Đơn hàng này chưa có tọa độ ghim giao hàng.
+                </p>
+            }
+
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(d.GhiChu))
+        {
+            <div class="checkout-detail-note">
+
+                <strong>
+                    <i class="bi bi-chat-left-text me-1"></i>
+                    Ghi chú đơn hàng
+                </strong>
+
+                <p class="mb-0 mt-2">
+                    @d.GhiChu
+                </p>
+
+            </div>
+        }
+
+        @if (laDonDaHuy &&
+            !string.IsNullOrWhiteSpace(d.LyDoHuy))
+        {
+            <div class="checkout-detail-cancel-reason">
+
+                <strong>
+                    <i class="bi bi-exclamation-circle me-1"></i>
+                    Lý do hủy đơn
+                </strong>
+
+                <p class="mb-0 mt-2">
+                    @d.LyDoHuy
+                </p>
+
+            </div>
+        }
+
+    </section>
+
+
+    <!-- THANH TOAN -->
+
+    <section class="checkout-detail-card mb-4">
+
+        <h2 class="checkout-section-title">
+            <i class="bi bi-credit-card me-2"></i>
+            Thông tin thanh toán
+        </h2>
+
+        @if (danhSachThanhToan.Count > 0)
+        {
+            foreach (var t in danhSachThanhToan.OrderByDescending(x => x.MaThanhToan))
+            {
+                <div class="checkout-payment-item">
+
+                    <div class="checkout-payment-item-heading">
+
+                        <strong>
+                            @(t.PhuongThuc == "COD"
+                                ? "Thanh toán khi nhận hàng (COD)"
+                                : t.PhuongThuc == TrangThaiThanhToan.PhuongThucChuyenKhoan
+                                    ? "Chuyển khoản SePay"
+                                    : t.PhuongThuc)
+                        </strong>
+
+                        <span class="checkout-payment-status">
+
+                            @TrangThaiThanhToan.Ten(t.TrangThai)
+
+                        </span>
+
+                    </div>
+
+                    <div class="checkout-detail-info-row">
+
+                        <span>Số tiền thanh toán</span>
+
+                        <strong>
+                            @t.SoTien.ToString("N0") đ
+                        </strong>
+
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(t.MaThamChieu))
+                    {
+                        <div class="checkout-detail-info-row">
+
+                            <span>Mã tham chiếu</span>
+
+                            <strong class="checkout-reference">
+                                @t.MaThamChieu
+                            </strong>
+
+                        </div>
+                    }
+
+                </div>
+            }
+        }
+        else
+        {
+            <p class="text-muted mb-0">
+                Chưa có thông tin thanh toán.
+            </p>
+        }
+
+
+        <!-- TIEP TUC THANH TOAN SEPAY -->
+
+        @if (
+            !laDonDaHuy &&
+            thanhToanChuyenKhoan != null &&
+            thanhToanChuyenKhoan.TrangThai ==
+                TrangThaiThanhToan.ChuaThanhToan
+        )
+        {
+            <div class="alert alert-warning mt-3 mb-0">
+
+                <strong>
+                    <i class="bi bi-exclamation-circle-fill me-1"></i>
+                    Đơn hàng đang chờ thanh toán
+                </strong>
+
+                <p class="mb-2 mt-2">
+                    Bạn có thể mở lại trang thanh toán để tiếp tục chuyển khoản.
+                </p>
+
+                <a class="btn btn-primary"
+                   href="@Url.Action(
+                       "ThanhToanSePay",
+                       "DonHang",
+                       new
+                       {
+                           area = "",
+                           id = d.MaDonHang
+                       }
+                   )">
+
+                    <i class="bi bi-qr-code me-1"></i>
+                    Tiếp tục thanh toán
+
+                </a>
+
+            </div>
+        }
+
+
+        <!-- DON DA HUY NHUNG CHUA NHAN TIEN -->
+
+        @if (
+            laDonDaHuy &&
+            thanhToanChuyenKhoan != null &&
+            thanhToanChuyenKhoan.TrangThai ==
+                TrangThaiThanhToan.ChuaThanhToan
+        )
+        {
+            <div class="alert alert-warning mt-3 mb-0">
+
+                <strong>
+                    Đơn hàng đã bị hủy.
+                </strong>
+
+                <p class="mb-0 mt-2">
+                    Vui lòng không chuyển khoản vào mã tham chiếu hoặc
+                    tài khoản ảo của đơn hàng này nữa.
+
+                    Nếu bạn đã chuyển tiền trước khi đơn bị hủy,
+                    hãy liên hệ SPORTIX để được hỗ trợ đối soát.
+                </p>
+
+            </div>
+        }
+
+
+        <!-- DON DA NHAN TIEN VA DANG CHO HOAN -->
+
+        @if (
+            laDonDaHuy &&
+            thanhToanChoHoanTien != null
+        )
+        {
+            <div class="alert alert-warning mt-3 mb-0">
+
+                <strong>
+                    <i class="bi bi-arrow-counterclockwise me-1"></i>
+                    Đơn hàng đang chờ hoàn tiền
+                </strong>
+
+                <p class="mt-2">
+                    SPORTIX đã ghi nhận tiền thanh toán cho đơn hàng đã hủy.
+                    Khoản tiền đang chờ Admin thực hiện hoàn trả thực tế.
+                </p>
+
+                @if (daCoThongTinHoanTien)
+                {
+                    <hr />
+
+                    <strong>
+                        Thông tin nhận hoàn tiền
+                    </strong>
+
+                    <div class="mt-2">
+                        Ngân hàng:
+                        <strong>
+                            @thanhToanChoHoanTien.NganHangHoanTien
+                        </strong>
+                    </div>
+
+                    <div class="mt-1">
+                        Số tài khoản:
+                        <strong>
+                            @thanhToanChoHoanTien.SoTaiKhoanHoanTien
+                        </strong>
+                    </div>
+
+                    <div class="mt-1">
+                        Chủ tài khoản:
+                        <strong>
+                            @thanhToanChoHoanTien.ChuTaiKhoanHoanTien
+                        </strong>
+                    </div>
+                }
+                else
+                {
+                    <p class="mb-0">
+                        Chưa có thông tin tài khoản nhận hoàn tiền.
+                        Vui lòng liên hệ SPORTIX để được hỗ trợ.
+                    </p>
+                }
+
+            </div>
+        }
+
+
+        <!-- DON DA HOAN TIEN -->
+
+        @if (
+            laDonDaHuy &&
+            thanhToanDaHoanTien != null
+        )
+        {
+            <div class="alert alert-success mt-3 mb-0">
+
+                <strong>
+                    <i class="bi bi-check-circle-fill me-1"></i>
+                    Đơn hàng đã được hoàn tiền
+                </strong>
+
+                @if (thanhToanDaHoanTien.NgayHoanTien.HasValue)
+                {
+                    <p class="mb-0 mt-2">
+                        Thời gian hoàn tiền:
+                        @thanhToanDaHoanTien.NgayHoanTien.Value.ToString(
+                                 "dd/MM/yyyy HH:mm"
+                             )
+                    </p>
+                }
+
+            </div>
+        }
+
+    </section>
+
+
+    <!-- TONG KET DON HANG -->
+
+    <section class="checkout-detail-card mb-4">
+
+        <h2 class="checkout-section-title">
+            <i class="bi bi-calculator me-2"></i>
+            Tổng kết đơn hàng
+        </h2>
+
+        <div class="checkout-detail-info-row">
+
+            <span>Tổng tiền hàng</span>
+
+            <strong>
+                @d.TienHang.ToString("N0") đ
+            </strong>
+
+        </div>
+
+        <div class="checkout-detail-info-row">
+
+            <span>Giảm giá</span>
+
+            <strong class="text-success">
+                -@d.TienGiam.ToString("N0") đ
+            </strong>
+
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(d.MaCodeDaDung))
+        {
+            <div class="checkout-detail-info-row">
+
+                <span>Mã voucher đã sử dụng</span>
+
+                <strong class="text-success">
+                    @d.MaCodeDaDung
+                </strong>
+
+            </div>
+        }
+
+        <div class="checkout-detail-info-row">
+
+            <span>Phí vận chuyển</span>
+
+            <strong>
+                @d.PhiVanChuyen.ToString("N0") đ
+            </strong>
+
+        </div>
+
+        <hr />
+
+        <div class="checkout-detail-total">
+
+            <span>Tổng thanh toán</span>
+
+            <strong>
+                @tongThanhToan.ToString("N0") đ
+            </strong>
+
+        </div>
+
+    </section>
+
+
+    <!-- DANH GIA SAN PHAM -->
+
+    @if (Model.DanhGiaSanPham != null &&
+         Model.DanhGiaSanPham.Count > 0)
+    {
         <section id="danh-gia-don-hang"
-                 class="mb-4"
+                 class="checkout-detail-card mb-4"
                  aria-labelledby="tieuDeDanhGiaDon">
 
-            <h2 id="tieuDeDanhGiaDon" class="h6">Đánh giá sản phẩm</h2>
+            <h2 id="tieuDeDanhGiaDon"
+                class="checkout-section-title">
+
+                <i class="bi bi-star-fill me-2"></i>
+                Đánh giá sản phẩm
+
+            </h2>
 
             <p class="text-secondary small">
                 Đơn hàng đã được giao. Hãy chia sẻ cảm nhận của bạn
@@ -120,24 +715,43 @@
 
             @foreach (var sp in Model.DanhGiaSanPham)
             {
-                var formDanhGia = new Do_an.ViewModels.FormDanhGiaViewModel
-                {
-                    MaSanPham = sp.MaSanPham,
-                    SoSao = sp.DanhGia == null ? 0 : sp.DanhGia.SoSao,
-                    NoiDung = sp.DanhGia == null ? null : sp.DanhGia.NoiDung,
-                    ReturnUrl = veDonHang,
-                    TenNut = sp.DanhGia == null
-                        ? "Gửi đánh giá"
-                        : "Cập nhật đánh giá"
-                };
+                var formDanhGia =
+                    new Do_an.ViewModels.FormDanhGiaViewModel
+                    {
+                        MaSanPham = sp.MaSanPham,
+
+                        SoSao = sp.DanhGia == null
+                            ? 0
+                            : sp.DanhGia.SoSao,
+
+                        NoiDung = sp.DanhGia == null
+                            ? null
+                            : sp.DanhGia.NoiDung,
+
+                        ReturnUrl = veDonHang,
+
+                        TenNut = sp.DanhGia == null
+                            ? "Gửi đánh giá"
+                            : "Cập nhật đánh giá"
+                    };
 
                 <div class="order-review-item">
 
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
 
                         <a class="fw-semibold text-decoration-none"
-                           href="@Url.Action("ChiTiet", "SanPham", new { area = "", id = sp.MaSanPham })">
+                           href="@Url.Action(
+                               "ChiTiet",
+                               "SanPham",
+                               new
+                               {
+                                   area = "",
+                                   id = sp.MaSanPham
+                               }
+                           )">
+
                             @sp.TenSanPham
+
                         </a>
 
                         @if (sp.DanhGia != null)
@@ -145,27 +759,42 @@
                             <span class="review-stars"
                                   style="--rating:@sp.DanhGia.SoSao"
                                   role="img"
-                                  aria-label="Bạn đã đánh giá @sp.DanhGia.SoSao trên 5 sao">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+                                  aria-label="Bạn đã đánh giá @sp.DanhGia.SoSao trên 5 sao">
+
+                                ★★★★★
+
+                            </span>
                         }
 
                     </div>
 
                     @if (sp.DanhGia != null &&
-                        !string.IsNullOrWhiteSpace(sp.DanhGia.NoiDung))
+                         !string.IsNullOrWhiteSpace(sp.DanhGia.NoiDung))
                     {
-                        <p class="review-text">@sp.DanhGia.NoiDung</p>
+                        <p class="review-text">
+                            @sp.DanhGia.NoiDung
+                        </p>
                     }
 
                     <details class="mt-2">
+
                         <summary class="text-primary fw-semibold">
+
                             @(sp.DanhGia == null
                                 ? "Viết đánh giá"
                                 : "Sửa đánh giá")
+
                         </summary>
 
                         <div class="mt-3">
-                            @Html.Partial("~/Views/DanhGia/_FormDanhGia.cshtml", formDanhGia)
+
+                            @Html.Partial(
+                                     "~/Views/DanhGia/_FormDanhGia.cshtml",
+                                     formDanhGia
+                                 )
+
                         </div>
+
                     </details>
 
                 </div>
@@ -174,205 +803,8 @@
         </section>
     }
 
-    <div class="row g-3">
 
-        <div class="col-md-6">
-
-            <h2 class="h6">Giao tới</h2>
-
-            <p class="mb-0">
-                @d.HoTenNguoiNhan · @d.SoDienThoai
-                <br />
-                @d.DiaChiCuThe, @d.PhuongXa, @d.TinhThanh
-            </p>
-
-            @if (d.TrangThai == TrangThaiDonHang.DaHuy)
-            {
-                <p class="mt-2 mb-0">
-                    <strong>Lý do hủy:</strong> @d.LyDoHuy
-                </p>
-            }
-
-            @foreach (var t in Model.ThanhToans)
-            {
-                <p class="mt-2 mb-0">
-                    Thanh toán @t.PhuongThuc:
-                    @TrangThaiThanhToan.Ten(t.TrangThai)
-                </p>
-            }
-
-
-            @* KHACH QUAY LAI THANH TOAN *@
-
-            @if (
-                d.TrangThai != TrangThaiDonHang.DaHuy &&
-                thanhToanChuyenKhoan != null &&
-                thanhToanChuyenKhoan.TrangThai ==
-                    TrangThaiThanhToan.ChuaThanhToan
-            )
-            {
-                <div class="alert alert-warning mt-3">
-
-                    Đơn hàng đang chờ thanh toán chuyển khoản.
-                    Bạn có thể mở lại mã QR đã tạo trước đó.
-
-                    <div class="mt-2">
-
-                        <a class="btn btn-primary"
-                           href="@Url.Action(
-                               "ThanhToanSePay",
-                               "DonHang",
-                               new
-                               {
-                                   area = "",
-                                   id = d.MaDonHang
-                               }
-                           )">
-
-                            <i class="bi bi-qr-code me-1"></i>
-                            Tiếp tục thanh toán
-
-                        </a>
-
-                    </div>
-                </div>
-            }
-
-
-            @* DON DA HUY NHUNG CHUA NHAN TIEN *@
-
-            @if (
-                d.TrangThai == TrangThaiDonHang.DaHuy &&
-                thanhToanChuyenKhoan != null &&
-                thanhToanChuyenKhoan.TrangThai ==
-                    TrangThaiThanhToan.ChuaThanhToan
-            )
-            {
-                <div class="alert alert-warning mt-3">
-
-                    Đơn hàng đã bị hủy.
-                    Vui lòng không chuyển khoản vào mã/VA của đơn này nữa.
-
-                    Nếu bạn đã chuyển tiền trước khi đơn bị hủy,
-                    hãy liên hệ SPORTIX để được hỗ trợ đối soát.
-
-                </div>
-            }
-
-
-            @* DON DA NHAN TIEN VA DANG CHO HOAN *@
-
-            @if (
-                d.TrangThai == TrangThaiDonHang.DaHuy &&
-                thanhToanChoHoanTien != null
-            )
-            {
-                <div class="alert alert-warning mt-3">
-
-                    SPORTIX đã ghi nhận tiền thanh toán cho đơn hàng đã hủy.
-                    Khoản tiền đang chờ Admin thực hiện hoàn trả thực tế.
-
-                    @if (daCoThongTinHoanTien)
-                    {
-                        <hr />
-
-                        <p class="mb-1">
-                            <strong>Thông tin nhận hoàn tiền:</strong>
-                        </p>
-
-                        <p class="mb-1">
-                            Ngân hàng:
-                            @thanhToanChoHoanTien.NganHangHoanTien
-                        </p>
-
-                        <p class="mb-1">
-                            Số tài khoản:
-                            @thanhToanChoHoanTien.SoTaiKhoanHoanTien
-                        </p>
-
-                        <p class="mb-0">
-                            Chủ tài khoản:
-                            @thanhToanChoHoanTien.ChuTaiKhoanHoanTien
-                        </p>
-                    }
-                    else
-                    {
-                        <p class="mb-0 mt-2">
-                            Chưa có thông tin tài khoản nhận hoàn tiền.
-                            Vui lòng liên hệ SPORTIX để được hỗ trợ.
-                        </p>
-                    }
-
-                </div>
-            }
-
-
-            @* DON DA HOAN TIEN *@
-
-            @if (
-                d.TrangThai == TrangThaiDonHang.DaHuy &&
-                thanhToanDaHoanTien != null
-            )
-            {
-                <div class="alert alert-success mt-3">
-
-                    Khoản thanh toán của đơn hàng này đã được hoàn tiền.
-
-                    @if (thanhToanDaHoanTien.NgayHoanTien.HasValue)
-                    {
-                        <span>
-                            Thời gian hoàn:
-                            @thanhToanDaHoanTien.NgayHoanTien.Value.ToString(
-                                     "dd/MM/yyyy HH:mm"
-                                 ).
-                        </span>
-                    }
-
-                </div>
-            }
-
-        </div>
-
-
-        <div class="col-md-6">
-
-            <dl class="row mb-0">
-
-                <dt class="col-6">Tiền hàng</dt>
-
-                <dd class="col-6 text-end">
-                    @d.TienHang.ToString("N0")đ
-                </dd>
-
-
-                <dt class="col-6">Giảm giá</dt>
-
-                <dd class="col-6 text-end">
-                    -@d.TienGiam.ToString("N0")đ
-                </dd>
-
-
-                <dt class="col-6">Phí vận chuyển</dt>
-
-                <dd class="col-6 text-end">
-                    @d.PhiVanChuyen.ToString("N0")đ
-                </dd>
-
-
-                <dt class="col-6">Tổng thanh toán</dt>
-
-                <dd class="col-6 text-end fw-bold">
-                    @((d.TongTien ?? 0).ToString("N0"))đ
-                </dd>
-
-            </dl>
-
-        </div>
-
-    </div>
-
-
-    @* KHACH CHI DUOC HUY DON CHO XAC NHAN *@
+    <!-- HUY DON HANG -->
 
     @if (d.TrangThai == TrangThaiDonHang.ChoXacNhan)
     {
@@ -383,7 +815,7 @@
             FormMethod.Post,
             new
             {
-                @class = "mt-4",
+                @class = "checkout-cancel-form mt-4",
                 data_cancel_confirm =
                     "Bạn chắc chắn muốn hủy đơn hàng này?"
             }))
@@ -394,36 +826,53 @@
                    name="id"
                    value="@d.MaDonHang" />
 
-            <label for="lyDo" class="form-label">
-                Lý do hủy (tùy chọn)
-            </label>
+            <h2 class="checkout-section-title">
+                <i class="bi bi-x-circle me-2"></i>
+                Hủy đơn hàng
+            </h2>
 
-            <textarea id="lyDo"
-                      name="lyDo"
-                      class="form-control mb-3"
-                      rows="2"
-                      maxlength="500"
-                      placeholder="Nhập lý do hủy đơn (nếu có)"></textarea>
+            <div class="mb-3">
+
+                <label for="lyDo" class="form-label">
+                    Lý do hủy (tùy chọn)
+                </label>
+
+                <textarea id="lyDo"
+                          name="lyDo"
+                          class="form-control"
+                          rows="2"
+                          maxlength="500"
+                          placeholder="Nhập lý do hủy đơn (nếu có)"></textarea>
+
+            </div>
 
 
-            @* CHI HIEN KHI DA THANH TOAN CHUYEN KHOAN *@
+            <!-- THONG TIN NHAN HOAN TIEN -->
 
             if (canNhapThongTinHoanTien)
             {
                 <div class="alert alert-info">
-                    <strong>Thông tin nhận hoàn tiền</strong>
 
-                    <p class="mb-0 mt-1">
+                    <strong>
+                        <i class="bi bi-info-circle-fill me-1"></i>
+                        Thông tin nhận hoàn tiền
+                    </strong>
+
+                    <p class="mb-0 mt-2">
                         Đơn hàng này đã được thanh toán bằng chuyển khoản.
-                        Vui lòng cung cấp thông tin tài khoản để SPORTIX hoàn tiền
-                        sau khi yêu cầu hủy được xử lý.
+                        Vui lòng cung cấp thông tin tài khoản để SPORTIX
+                        hoàn tiền sau khi yêu cầu hủy được xử lý.
                     </p>
+
                 </div>
 
                 <div class="mb-3">
 
-                    <label for="nganHangHoanTien" class="form-label">
+                    <label for="nganHangHoanTien"
+                           class="form-label">
+
                         Ngân hàng nhận hoàn tiền
+
                     </label>
 
                     <input type="text"
@@ -439,8 +888,11 @@
 
                 <div class="mb-3">
 
-                    <label for="soTaiKhoanHoanTien" class="form-label">
+                    <label for="soTaiKhoanHoanTien"
+                           class="form-label">
+
                         Số tài khoản nhận hoàn tiền
+
                     </label>
 
                     <input type="text"
@@ -456,8 +908,11 @@
 
                 <div class="mb-3">
 
-                    <label for="chuTaiKhoanHoanTien" class="form-label">
+                    <label for="chuTaiKhoanHoanTien"
+                           class="form-label">
+
                         Tên chủ tài khoản
+
                     </label>
 
                     <input type="text"
@@ -474,23 +929,18 @@
 
             <button type="submit"
                     class="btn btn-outline-danger">
-                Hủy đơn
+
+                <i class="bi bi-x-circle me-1"></i>
+                Hủy đơn hàng
+
             </button>
         }
-    }
-
-
-    @if (TempData["Loi"] != null)
-    {
-        <div class="shopping-action-error mt-3" role="alert">
-            @TempData["Loi"]
-        </div>
     }
 
 </div>
 
 
-@* MODAL XAC NHAN HUY DON - DUNG CSS SPORTIX CU *@
+<!-- MODAL XAC NHAN HUY DON -->
 
 <div class="modal fade sportix-logout"
      id="sportixCancelOrderModal"
@@ -551,10 +1001,231 @@
 
 
 @section Styles {
+
     <link href="@Url.Content("~/Content/mua-sam.css")"
           rel="stylesheet" />
+
     <link href="@Url.Content("~/Content/danh-gia.css")"
           rel="stylesheet" />
+
+    <style>
+
+        .checkout-back-link {
+            display: inline-block;
+            color: #0875d1;
+            text-decoration: none;
+            font-weight: 650;
+            font-size: 13px;
+        }
+
+            .checkout-back-link:hover {
+                text-decoration: underline;
+            }
+
+        .checkout-detail-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .checkout-order-badge {
+            padding: 9px 13px;
+            font-size: 12px;
+        }
+
+        .checkout-detail-card {
+            padding: 20px;
+            border: 1px solid #e8edf2;
+            border-radius: 12px;
+            background: #fff;
+            box-shadow: 0 3px 14px rgba(24, 48, 72, .04);
+        }
+
+        .checkout-section-title {
+            margin-bottom: 18px;
+            color: #243d56;
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .checkout-detail-table th {
+            color: #718096;
+            font-size: 12px;
+            font-weight: 750;
+            white-space: nowrap;
+        }
+
+        .checkout-detail-table td {
+            font-size: 13px;
+        }
+
+        .checkout-detail-info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+            margin-bottom: 15px;
+            font-size: 13px;
+        }
+
+            .checkout-detail-info-row > span {
+                flex: 1;
+                color: #748397;
+            }
+
+            .checkout-detail-info-row > strong {
+                max-width: 65%;
+                text-align: right;
+                overflow-wrap: anywhere;
+                color: #324a62;
+            }
+
+        .checkout-detail-map-panel {
+            margin-top: 18px;
+            padding: 16px;
+            border-radius: 10px;
+            border: 1px solid #dce9f4;
+            background: #f7fbff;
+        }
+
+            .checkout-detail-map-panel h3 {
+                margin-bottom: 13px;
+                color: #294865;
+                font-size: 14px;
+                font-weight: 800;
+            }
+
+        .checkout-coordinate-box {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+            .checkout-coordinate-box > div {
+                display: flex;
+                flex-direction: column;
+                gap: 5px;
+            }
+
+            .checkout-coordinate-box span {
+                color: #8292a4;
+                font-size: 11px;
+            }
+
+            .checkout-coordinate-box strong {
+                color: #304b65;
+                font-size: 13px;
+            }
+
+        .checkout-detail-note,
+        .checkout-detail-cancel-reason {
+            margin-top: 16px;
+            padding: 14px;
+            border-radius: 9px;
+            background: #f7f9fb;
+            border: 1px solid #e8edf2;
+            color: #52677b;
+            font-size: 13px;
+        }
+
+        .checkout-detail-cancel-reason {
+            background: #fff7f5;
+            border-color: #f6d8d1;
+        }
+
+        .checkout-payment-item {
+            padding: 14px 0;
+            border-bottom: 1px solid #edf0f3;
+        }
+
+            .checkout-payment-item:last-of-type {
+                border-bottom: 0;
+            }
+
+        .checkout-payment-item-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 13px;
+        }
+
+            .checkout-payment-item-heading strong {
+                color: #30485e;
+                font-size: 13px;
+            }
+
+        .checkout-payment-status {
+            padding: 5px 9px;
+            border-radius: 6px;
+            background: #eff5fa;
+            color: #46627c;
+            font-size: 11px;
+            font-weight: 750;
+        }
+
+        .checkout-reference {
+            font-size: 11px;
+        }
+
+        .checkout-detail-total {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+            .checkout-detail-total span {
+                color: #29445d;
+                font-weight: 800;
+            }
+
+            .checkout-detail-total strong {
+                color: #dc3545;
+                font-size: 25px;
+                font-weight: 900;
+            }
+
+        .checkout-cancel-form {
+            padding: 20px;
+            border: 1px solid #f0dede;
+            border-radius: 12px;
+            background: #fffafa;
+        }
+
+        @@media (max-width: 576px) {
+
+            .checkout-detail-card {
+                padding: 14px;
+            }
+
+            .checkout-section-title {
+                font-size: 15px;
+            }
+
+            .checkout-detail-info-row {
+                gap: 8px;
+                font-size: 12px;
+            }
+
+                .checkout-detail-info-row > strong {
+                    max-width: 60%;
+                }
+
+            .checkout-detail-total strong {
+                font-size: 21px;
+            }
+
+            .checkout-coordinate-box {
+                flex-direction: column;
+                gap: 12px;
+            }
+        }
+    </style>
 }
 
 @section Scripts {

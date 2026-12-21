@@ -1,0 +1,864 @@
+﻿/* =========================================================
+   TRANG QUAN LY DIA CHI - SPORTIX
+   ========================================================= */
+
+.tk-dia-chi-page {
+    min-height: 70vh;
+    padding: 35px 0 70px;
+    background: #F4F8FC;
+}
+
+    .tk-dia-chi-page > .container {
+        max-width: 1120px;
+    }
+
+    /* =========================================================
+   THONG BAO
+   ========================================================= */
+
+    /* Thong bao chi hien thi mot lan tu _TaiKhoanMenu.cshtml */
+    .tk-dia-chi-page .tk-alert {
+        max-width: 1120px;
+        margin: 0 auto 18px;
+        border-radius: 11px;
+    }
+
+/* =========================================================
+   HEADER
+   ========================================================= */
+
+.tk-dia-chi-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin: 26px 0 26px;
+}
+
+.tk-dia-chi-eyebrow {
+    display: inline-block;
+    margin-bottom: 7px;
+    color: #0875D1;
+    font-size: .72rem;
+    font-weight: 900;
+    letter-spacing: .12em;
+}
+
+.tk-dia-chi-header h1 {
+    margin: 0;
+    color: #14243A;
+    font-size: clamp(1.55rem, 3vw, 2rem);
+    font-weight: 900;
+    letter-spacing: -.025em;
+}
+
+.tk-dia-chi-header p {
+    margin: 7px 0 0;
+    color: #718096;
+    font-size: .9rem;
+}
+
+.tk-dia-chi-count {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 0 0 auto;
+    min-width: 170px;
+    padding: 13px 17px;
+    border: 1px solid #DCEAF7;
+    border-radius: 15px;
+    background: #fff;
+    box-shadow: 0 7px 22px rgba(20, 60, 100, .05);
+}
+
+.tk-dia-chi-count-icon {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    border-radius: 12px;
+    background: #EAF5FF;
+    color: #0875D1;
+    font-size: 1.2rem;
+}
+
+.tk-dia-chi-count-info strong,
+.tk-dia-chi-count-info small {
+    display: block;
+}
+
+.tk-dia-chi-count-info strong {
+    color: #14243A;
+    font-size: 1.05rem;
+    font-weight: 900;
+}
+
+.tk-dia-chi-count-info small {
+    margin-top: 2px;
+    color: #7B899B;
+    font-size: .75rem;
+}
+
+/* =========================================================
+   SECTION HEADING
+   ========================================================= */
+
+.tk-dia-chi-section {
+    margin-top: 12px;
+}
+
+.tk-dia-chi-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+    .tk-dia-chi-section-heading h2 {
+        margin: 0;
+        color: #15263B;
+        font-size: 1.12rem;
+        font-weight: 900;
+    }
+
+    .tk-dia-chi-section-heading p {
+        margin: 5px 0 0;
+        color: #7A8798;
+        font-size: .82rem;
+    }
+
+.tk-dia-chi-total {
+    flex: 0 0 auto;
+    padding: 6px 11px;
+    border: 1px solid #D8E9F8;
+    border-radius: 999px;
+    background: #F0F8FF;
+    color: #0875D1;
+    font-size: .75rem;
+    font-weight: 850;
+}
+
+/* =========================================================
+   DANH SACH - MOI DIA CHI LA MOT HANG NGANG
+   ========================================================= */
+
+.tk-dia-chi-list {
+    display: grid;
+    gap: 12px;
+}
+
+.tk-dia-chi-item {
+    display: grid;
+    grid-template-columns: minmax(210px, .85fr) minmax(260px, 1.25fr) auto;
+    align-items: center;
+    gap: 20px;
+    padding: 17px 19px;
+    border: 1px solid #DFE8F1;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 7px 20px rgba(20, 60, 100, .04);
+    transition: border-color .18s ease, box-shadow .18s ease;
+}
+
+    .tk-dia-chi-item:hover {
+        border-color: #BBD9F1;
+        box-shadow: 0 10px 25px rgba(20, 60, 100, .07);
+    }
+
+    .tk-dia-chi-item.is-default {
+        border-color: #9CCCF0;
+        background: linear-gradient(100deg, #F3FAFF 0%, #FFFFFF 55%);
+    }
+
+/* =========================================================
+   THONG TIN NGUOI NHAN
+   ========================================================= */
+
+.tk-dia-chi-person {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+}
+
+.tk-dia-chi-avatar {
+    display: grid;
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    border-radius: 12px;
+    background: #EDF6FF;
+    color: #0875D1;
+    font-size: 1.05rem;
+}
+
+.tk-dia-chi-person-info {
+    min-width: 0;
+}
+
+.tk-dia-chi-name-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+}
+
+.tk-dia-chi-person h3 {
+    margin: 0;
+    color: #17283D;
+    font-size: .9rem;
+    font-weight: 900;
+    overflow-wrap: anywhere;
+}
+
+.tk-dia-chi-phone {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin: 5px 0 0;
+    color: #708096;
+    font-size: .8rem;
+    font-weight: 650;
+}
+
+    .tk-dia-chi-phone i {
+        color: #8293A8;
+    }
+
+/* =========================================================
+   BADGE MAC DINH
+   ========================================================= */
+
+.tk-dia-chi-default-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: #E7F4FF;
+    color: #0868B8;
+    font-size: .68rem;
+    font-weight: 900;
+    white-space: nowrap;
+}
+
+/* =========================================================
+   DIA CHI
+   ========================================================= */
+
+.tk-dia-chi-address {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    min-width: 0;
+    color: #4D5F75;
+    font-size: .83rem;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+    .tk-dia-chi-address > i {
+        flex: 0 0 auto;
+        margin-top: 3px;
+        color: #1684D5;
+    }
+
+/* =========================================================
+   CAC NUT THAO TAC
+   ========================================================= */
+
+.tk-dia-chi-actions {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 7px;
+}
+
+.tk-dia-chi-action-form {
+    display: inline-flex;
+    flex: 0 0 auto;
+    margin: 0;
+}
+
+.tk-dia-chi-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 7px 10px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: #fff;
+    font: inherit;
+    font-size: .76rem;
+    font-weight: 850;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background .16s ease, border-color .16s ease, color .16s ease, transform .16s ease;
+}
+
+    .tk-dia-chi-btn:hover {
+        transform: translateY(-1px);
+    }
+
+.tk-dia-chi-btn-edit {
+    border-color: #C7E1F6;
+    background: #F2F8FE;
+    color: #086CC2;
+}
+
+    .tk-dia-chi-btn-edit:hover {
+        border-color: #91C4EB;
+        background: #E5F2FF;
+        color: #0057A6;
+    }
+
+.tk-dia-chi-btn-default {
+    border-color: #DDE5ED;
+    background: #F8FAFC;
+    color: #46566B;
+}
+
+    .tk-dia-chi-btn-default:hover {
+        border-color: #C5D3E0;
+        background: #EEF3F8;
+        color: #25364A;
+    }
+
+.tk-dia-chi-btn-delete {
+    border-color: #F1D1D6;
+    background: #FFF8F8;
+    color: #C6374B;
+}
+
+    .tk-dia-chi-btn-delete:hover {
+        border-color: #E8AAB5;
+        background: #FFF0F2;
+        color: #A51F33;
+    }
+
+/* =========================================================
+   TRANG THAI RONG
+   ========================================================= */
+
+.tk-dia-chi-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 35px 20px;
+    border: 1px dashed #BED7EC;
+    border-radius: 17px;
+    background: #fff;
+    text-align: center;
+}
+
+.tk-dia-chi-empty-icon {
+    display: grid;
+    width: 62px;
+    height: 62px;
+    margin-bottom: 13px;
+    place-items: center;
+    border-radius: 19px;
+    background: #EAF5FF;
+    color: #0875D1;
+    font-size: 1.7rem;
+}
+
+.tk-dia-chi-empty h3 {
+    margin: 0;
+    color: #1A2A3F;
+    font-size: 1rem;
+    font-weight: 900;
+}
+
+.tk-dia-chi-empty p {
+    max-width: 400px;
+    margin: 7px 0 0;
+    color: #738196;
+    font-size: .85rem;
+    line-height: 1.6;
+}
+
+/* =========================================================
+   FORM THEM / SUA - FULL WIDTH BEN DUOI
+   ========================================================= */
+
+.tk-dia-chi-form-section {
+    margin-top: 25px;
+    scroll-margin-top: 25px;
+}
+
+.tk-dia-chi-form-card {
+    padding: 24px;
+    border: 1px solid #DDE8F2;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 12px 30px rgba(20, 60, 100, .06);
+}
+
+.tk-dia-chi-form-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 22px;
+    padding-bottom: 17px;
+    border-bottom: 1px solid #EDF1F5;
+}
+
+.tk-dia-chi-form-icon {
+    display: grid;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border-radius: 13px;
+    background: #EAF5FF;
+    color: #0875D1;
+    font-size: 1.2rem;
+}
+
+.tk-dia-chi-form-heading h2 {
+    margin: 0;
+    color: #15263B;
+    font-size: 1.05rem;
+    font-weight: 900;
+}
+
+.tk-dia-chi-form-heading p {
+    margin: 4px 0 0;
+    color: #7A8798;
+    font-size: .8rem;
+}
+
+.tk-dia-chi-limit-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin-bottom: 17px;
+    padding: 11px 13px;
+    border-radius: 10px;
+    background: #FFF8E8;
+    color: #8A5A12;
+    font-size: .82rem;
+    font-weight: 650;
+    line-height: 1.5;
+}
+
+/* Hai cot input tren man hinh lon */
+
+.tk-dia-chi-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 17px 20px;
+}
+
+.tk-dia-chi-field {
+    position: relative;
+    min-width: 0;
+    margin-bottom: 0;
+}
+
+.tk-dia-chi-field-full {
+    grid-column: 1 / -1;
+}
+
+.tk-dia-chi-field .form-label {
+    display: block;
+    margin-bottom: 7px;
+    color: #34445A;
+    font-size: .83rem;
+    font-weight: 850;
+}
+
+.tk-dia-chi-field .form-control {
+    width: 100%;
+    min-height: 45px;
+    border: 1px solid #D9E3ED;
+    border-radius: 10px;
+    background: #FBFDFF;
+    color: #1D2D42;
+    font-size: .87rem;
+    box-shadow: none;
+}
+
+    .tk-dia-chi-field .form-control::placeholder {
+        color: #9AA7B7;
+    }
+
+    .tk-dia-chi-field .form-control:focus {
+        border-color: #6BB4ED;
+        background: #fff;
+        box-shadow: 0 0 0 3px rgba(8, 117, 209, .1);
+    }
+
+    .tk-dia-chi-field .form-control:disabled {
+        background: #F0F3F6;
+        color: #8794A3;
+        cursor: not-allowed;
+    }
+
+.tk-dia-chi-input-wrap {
+    position: relative;
+}
+
+    .tk-dia-chi-input-wrap > i {
+        position: absolute;
+        top: 50%;
+        left: 13px;
+        z-index: 1;
+        color: #8393A6;
+        transform: translateY(-50%);
+        pointer-events: none;
+    }
+
+    .tk-dia-chi-input-wrap .form-control {
+        padding-left: 38px;
+    }
+
+/* =========================================================
+   DROPDOWN API DIA CHI
+   ========================================================= */
+
+.tk-dia-chi-dropdown-wrap {
+    z-index: 2;
+}
+
+    .tk-dia-chi-dropdown-wrap:focus-within {
+        z-index: 10;
+    }
+
+    .tk-dia-chi-dropdown-wrap .diachi-options {
+        position: absolute;
+        top: calc(100% - 1px);
+        left: 0;
+        right: 0;
+        z-index: 30;
+        display: none;
+        max-height: 250px;
+        overflow-y: auto;
+        border: 1px solid #D6E4F1;
+        border-radius: 0 0 11px 11px;
+        background: #fff;
+        box-shadow: 0 13px 27px rgba(15, 35, 60, .14);
+    }
+
+        .tk-dia-chi-dropdown-wrap .diachi-options.diachi-open {
+            display: block;
+        }
+
+        .tk-dia-chi-dropdown-wrap .diachi-options .list-group-item {
+            padding: 10px 13px;
+            border: 0;
+            border-bottom: 1px solid #F0F3F6;
+            background: #fff;
+            color: #33465D;
+            font-size: .85rem;
+            text-align: left;
+        }
+
+            .tk-dia-chi-dropdown-wrap .diachi-options .list-group-item:hover,
+            .tk-dia-chi-dropdown-wrap .diachi-options .list-group-item:focus {
+                background: #EFF7FF;
+                color: #006FCB;
+            }
+
+/* =========================================================
+   VALIDATION
+   ========================================================= */
+
+.tk-dia-chi-field .field-validation-error {
+    display: block;
+    margin-top: 5px;
+    color: #C6283D;
+    font-size: .78rem;
+    font-weight: 650;
+}
+
+.tk-dia-chi-validation-summary {
+    margin-bottom: 16px;
+    padding: 11px 14px;
+    border: 1px solid #F1C8CE;
+    border-radius: 10px;
+    background: #FFF4F5;
+    color: #B42338;
+    font-size: .84rem;
+}
+
+    .tk-dia-chi-validation-summary:empty {
+        display: none;
+    }
+
+    .tk-dia-chi-validation-summary ul {
+        margin: 0;
+        padding-left: 18px;
+    }
+
+/* =========================================================
+   CHECKBOX MAC DINH
+   ========================================================= */
+
+.tk-dia-chi-default-check {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 20px 0 19px;
+    cursor: pointer;
+}
+
+    .tk-dia-chi-default-check input[type="checkbox"] {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+    }
+
+.tk-dia-chi-check-custom {
+    display: grid;
+    flex: 0 0 20px;
+    width: 20px;
+    height: 20px;
+    margin-top: 1px;
+    place-items: center;
+    border: 1.5px solid #B8C7D6;
+    border-radius: 5px;
+    background: #fff;
+    color: transparent;
+    transition: .15s ease;
+}
+
+.tk-dia-chi-default-check input[type="checkbox"]:checked ~ .tk-dia-chi-check-custom {
+    border-color: #0875D1;
+    background: #0875D1;
+    color: #fff;
+}
+
+.tk-dia-chi-default-check input[type="checkbox"]:focus-visible ~ .tk-dia-chi-check-custom {
+    outline: 3px solid rgba(8, 117, 209, .2);
+    outline-offset: 2px;
+}
+
+.tk-dia-chi-default-text strong,
+.tk-dia-chi-default-text small {
+    display: block;
+}
+
+.tk-dia-chi-default-text strong {
+    color: #304158;
+    font-size: .83rem;
+    font-weight: 850;
+}
+
+.tk-dia-chi-default-text small {
+    margin-top: 3px;
+    color: #8491A1;
+    font-size: .75rem;
+}
+
+/* =========================================================
+   NUT LUU FORM
+   ========================================================= */
+
+.tk-dia-chi-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding-top: 17px;
+    border-top: 1px solid #EDF1F5;
+}
+
+.tk-dia-chi-submit,
+.tk-dia-chi-cancel {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 17px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    font-size: .85rem;
+    font-weight: 900;
+    text-decoration: none;
+    transition: .18s ease;
+}
+
+.tk-dia-chi-submit {
+    background: linear-gradient(135deg, #0D8CE8, #0065C9);
+    color: #fff;
+    box-shadow: 0 7px 17px rgba(0, 101, 201, .18);
+}
+
+    .tk-dia-chi-submit:hover {
+        color: #fff;
+        box-shadow: 0 10px 22px rgba(0, 101, 201, .25);
+        transform: translateY(-1px);
+    }
+
+.tk-dia-chi-cancel {
+    border-color: #D9E2EB;
+    background: #F8FAFC;
+    color: #526176;
+}
+
+    .tk-dia-chi-cancel:hover {
+        border-color: #BECBD8;
+        background: #EEF3F8;
+        color: #26384D;
+    }
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 1000px) {
+    .tk-dia-chi-item {
+        grid-template-columns: minmax(190px, .8fr) minmax(180px, 1fr);
+        gap: 13px 18px;
+    }
+
+    .tk-dia-chi-actions {
+        grid-column: 1 / -1;
+        justify-content: flex-start;
+        padding-top: 12px;
+        border-top: 1px solid #EDF1F5;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .tk-dia-chi-page {
+        padding: 24px 0 50px;
+    }
+
+    .tk-dia-chi-header {
+        align-items: flex-start;
+        flex-direction: column;
+        margin-top: 20px;
+    }
+
+    .tk-dia-chi-count {
+        width: 100%;
+    }
+
+    .tk-dia-chi-section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .tk-dia-chi-item {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+        padding: 15px;
+    }
+
+    .tk-dia-chi-address {
+        padding: 11px 0;
+        border-top: 1px solid #EDF1F5;
+        border-bottom: 1px solid #EDF1F5;
+    }
+
+    .tk-dia-chi-actions {
+        grid-column: auto;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        padding-top: 0;
+        border-top: 0;
+    }
+
+    .tk-dia-chi-btn {
+        min-height: 35px;
+        padding: 7px 9px;
+        font-size: .74rem;
+    }
+
+    .tk-dia-chi-form-card {
+        padding: 17px;
+    }
+
+    .tk-dia-chi-form-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 15px;
+    }
+
+    .tk-dia-chi-field-full {
+        grid-column: auto;
+    }
+
+    .tk-dia-chi-form-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .tk-dia-chi-submit,
+    .tk-dia-chi-cancel {
+        width: 100%;
+    }
+}
+/* =========================================================
+   CAN LE TAB HO SO - DIA CHI - DON HANG VA THONG BAO
+   ========================================================= */
+
+.tk-dia-chi-page > .container > .tk-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100%;
+    max-width: none;
+    margin: 0 0 18px;
+    padding: 0;
+}
+
+    .tk-dia-chi-page > .container > .tk-tabs li {
+        margin: 0;
+        padding: 0;
+    }
+
+    .tk-dia-chi-page > .container > .tk-tabs a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 38px;
+        padding: 8px 16px;
+        white-space: nowrap;
+    }
+
+/* Thong bao can thang voi cung le trai cua noi dung */
+.tk-dia-chi-page > .container > .tk-alert {
+    width: 100%;
+    max-width: none;
+    margin: 0 0 22px;
+    border-radius: 11px;
+}
+
+/* Neu co thong bao success/error */
+.tk-dia-chi-page > .container > .alert {
+    width: 100%;
+    max-width: none;
+    margin-left: 0;
+    margin-right: 0;
+}
+
+/* Khoang cach header sau menu */
+.tk-dia-chi-page .tk-dia-chi-header {
+    margin-top: 0;
+}
+
+/* Mobile */
+@media (max-width: 575.98px) {
+    .tk-dia-chi-page > .container > .tk-tabs {
+        gap: 6px;
+    }
+
+        .tk-dia-chi-page > .container > .tk-tabs a {
+            padding: 8px 12px;
+            font-size: .82rem;
+        }
+}

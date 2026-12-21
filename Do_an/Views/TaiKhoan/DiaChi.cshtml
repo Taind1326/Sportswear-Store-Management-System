@@ -1,146 +1,561 @@
 ﻿@model Do_an.ViewModels.DiaChiViewModel
+@using System.Collections.Generic
+@using Do_an.Models
 
 @{
     ViewBag.Title = "Địa chỉ của tôi";
 
-    var danhSach = ViewBag.DanhSach as System.Collections.Generic.List<Do_an.Models.DiaChi>
-        ?? new System.Collections.Generic.List<Do_an.Models.DiaChi>();
+    var danhSach = ViewBag.DanhSach as List<DiaChi>
+        ?? new List<DiaChi>();
 
-    bool laSua = Model.MaDiaChi > 0;
+    bool laSua = Model != null && Model.MaDiaChi > 0;
+    bool daDuDiaChi = danhSach.Count >= 10;
 }
 
 @section Styles {
     <link href="@Url.Content("~/Content/tai-khoan.css")" rel="stylesheet" />
     <link href="@Url.Content("~/Content/validation.css")" rel="stylesheet" />
+    <link href="@Url.Content("~/Content/dia-chi.css")" rel="stylesheet" />
 }
 
-<section class="tk-page">
+<section class="tk-page tk-dia-chi-page">
     <div class="container">
+
         @Html.Partial("_TaiKhoanMenu", "diachi")
 
-        <div class="row g-4" style="max-width: 960px; margin: 0 auto;">
-            <div class="col-12 col-lg-7">
-                <h2 class="h5 fw-bold mb-3">Địa chỉ đã lưu (@danhSach.Count/10)</h2>
+        <!-- TIEU DE -->
+        <div class="tk-dia-chi-header">
 
-                @if (danhSach.Count == 0)
-                {
-                    <div class="tk-addr text-secondary">Bạn chưa có địa chỉ nào. Hãy thêm địa chỉ nhận hàng.</div>
-                }
+            <div class="tk-dia-chi-header-content">
+                <span class="tk-dia-chi-eyebrow">
+                    TÀI KHOẢN CỦA BẠN
+                </span>
 
-                @foreach (var dc in danhSach)
-                {
-                    <div class="tk-addr @(dc.MacDinh ? "tk-addr-default" : "")">
-                        <div class="d-flex justify-content-between align-items-start gap-2">
-                            <div>
-                                <div class="fw-bold">
-                                    @dc.HoTenNguoiNhan
-                                    <span class="text-secondary fw-normal">· @dc.SoDienThoai</span>
-                                </div>
-                                <div>@dc.DiaChiCuThe, @dc.PhuongXa, @dc.TinhThanh</div>
-                            </div>
+                <h1>Địa chỉ nhận hàng</h1>
 
-                            @if (dc.MacDinh)
-                            {
-                                <span class="tk-badge">Mặc định</span>
-                            }
-                        </div>
-
-                        <div class="d-flex flex-wrap gap-2 mt-3">
-                            <a class="btn btn-outline-primary btn-sm"
-                               href="@Url.Action("DiaChi", "TaiKhoan", new { area = "", sua = dc.MaDiaChi })">Sửa</a>
-
-                            @if (!dc.MacDinh)
-                            {
-                                using (Html.BeginForm("DatMacDinh", "TaiKhoan", new { area = "" },
-                                    FormMethod.Post, new { @class = "m-0" }))
-                                {
-                                    @Html.AntiForgeryToken()
-                                    <input type="hidden" name="id" value="@dc.MaDiaChi" />
-                                    <button type="submit" class="btn btn-outline-secondary btn-sm">Đặt mặc định</button>
-                                }
-                            }
-
-                            @using (Html.BeginForm("XoaDiaChi", "TaiKhoan", new { area = "" },
-                                FormMethod.Post, new
-                                {
-                                    @class = "m-0",
-                                    onsubmit = "return confirm('Xóa địa chỉ này?');"
-                                }))
-                            {
-                                @Html.AntiForgeryToken()
-                                <input type="hidden" name="id" value="@dc.MaDiaChi" />
-                                <button type="submit" class="btn btn-outline-danger btn-sm">Xóa</button>
-                            }
-                        </div>
-                    </div>
-                }
+                <p>
+                    Quản lý địa chỉ giao hàng để đặt hàng nhanh và chính xác hơn.
+                </p>
             </div>
 
-            <div class="col-12 col-lg-5">
-                <div class="tk-card" style="max-width: none; padding: 24px;">
-                    <h2 class="h5 fw-bold mb-3">@(laSua ? "Sửa địa chỉ" : "Thêm địa chỉ mới")</h2>
+            <div class="tk-dia-chi-count">
 
-                    @using (Html.BeginForm("LuuDiaChi", "TaiKhoan", new { area = "" },
-                        FormMethod.Post, new { novalidate = "novalidate" }))
+                <span class="tk-dia-chi-count-icon">
+                    <i class="bi bi-geo-alt" aria-hidden="true"></i>
+                </span>
+
+                <span class="tk-dia-chi-count-info">
+                    <strong>@danhSach.Count/10</strong>
+                    <small>Địa chỉ đã lưu</small>
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- DANH SACH DIA CHI -->
+        <section class="tk-dia-chi-section"
+                 aria-labelledby="tieuDeDanhSachDiaChi">
+
+            <div class="tk-dia-chi-section-heading">
+
+                <div>
+                    <h2 id="tieuDeDanhSachDiaChi">
+                        Địa chỉ đã lưu
+                    </h2>
+
+                    <p>
+                        Bạn có thể chỉnh sửa, xóa hoặc đặt một địa chỉ làm mặc định.
+                    </p>
+                </div>
+
+                <span class="tk-dia-chi-total">
+                    @danhSach.Count địa chỉ
+                </span>
+
+            </div>
+
+
+            @if (danhSach.Count == 0)
+            {
+                <div class="tk-dia-chi-empty">
+
+                    <div class="tk-dia-chi-empty-icon">
+                        <i class="bi bi-house-add" aria-hidden="true"></i>
+                    </div>
+
+                    <h3>Bạn chưa có địa chỉ nào</h3>
+
+                    <p>
+                        Hãy thêm địa chỉ nhận hàng đầu tiên ở biểu mẫu bên dưới.
+                    </p>
+
+                </div>
+            }
+            else
+            {
+                <div class="tk-dia-chi-list">
+
+                    @foreach (var dc in danhSach)
                     {
-                        @Html.AntiForgeryToken()
-                        @Html.HiddenFor(m => m.MaDiaChi)
-                        @Html.ValidationSummary(true, "", new { @class = "text-danger mb-3" })
+                        <article class="tk-dia-chi-item @(dc.MacDinh ? "is-default" : "")">
 
-                        <div class="mb-3">
-                            @Html.LabelFor(m => m.HoTenNguoiNhan, new { @class = "form-label" })
-                            @Html.TextBoxFor(m => m.HoTenNguoiNhan, new { @class = "form-control", maxlength = "100" })
-                            @Html.ValidationMessageFor(m => m.HoTenNguoiNhan, "", new { @class = "text-danger" })
+                            <!-- THONG TIN NGUOI NHAN -->
+                            <div class="tk-dia-chi-person">
+
+                                <span class="tk-dia-chi-avatar">
+                                    <i class="bi bi-person-fill"
+                                       aria-hidden="true"></i>
+                                </span>
+
+                                <div class="tk-dia-chi-person-info">
+
+                                    <div class="tk-dia-chi-name-row">
+
+                                        <h3>@dc.HoTenNguoiNhan</h3>
+
+                                        @if (dc.MacDinh)
+                                        {
+                                            <span class="tk-dia-chi-default-badge">
+                                                <i class="bi bi-check-circle-fill"
+                                                   aria-hidden="true"></i>
+                                                Mặc định
+                                            </span>
+                                        }
+
+                                    </div>
+
+                                    <p class="tk-dia-chi-phone">
+                                        <i class="bi bi-telephone"
+                                           aria-hidden="true"></i>
+                                        @dc.SoDienThoai
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- DIA CHI -->
+                            <div class="tk-dia-chi-address">
+
+                                <i class="bi bi-geo-alt-fill"
+                                   aria-hidden="true"></i>
+
+                                <span>
+                                    @dc.DiaChiCuThe,
+                                    @dc.PhuongXa,
+                                    @dc.TinhThanh
+                                </span>
+
+                            </div>
+
+
+                            <!-- CAC NUT -->
+                            <div class="tk-dia-chi-actions">
+
+                                <a class="tk-dia-chi-btn tk-dia-chi-btn-edit"
+                                   href="@Url.Action(
+                                       "DiaChi",
+                                       "TaiKhoan",
+                                       new
+                                       {
+                                           area = "",
+                                           sua = dc.MaDiaChi
+                                       })">
+
+                                    <i class="bi bi-pencil-square"
+                                       aria-hidden="true"></i>
+
+                                    Sửa
+                                </a>
+
+
+                                @if (!dc.MacDinh)
+                                {
+                                    using (Html.BeginForm(
+                                        "DatMacDinh",
+                                        "TaiKhoan",
+                                        new { area = "" },
+                                        FormMethod.Post,
+                                        new
+                                        {
+                                            @class = "tk-dia-chi-action-form"
+                                        }))
+                                    {
+                                        @Html.AntiForgeryToken()
+
+                                        <input type="hidden"
+                                               name="id"
+                                               value="@dc.MaDiaChi" />
+
+                                        <button type="submit"
+                                                class="tk-dia-chi-btn tk-dia-chi-btn-default">
+
+                                            <i class="bi bi-star"
+                                               aria-hidden="true"></i>
+
+                                            Đặt mặc định
+                                        </button>
+                                    }
+                                }
+
+
+                                @using (Html.BeginForm(
+                                    "XoaDiaChi",
+                                    "TaiKhoan",
+                                    new { area = "" },
+                                    FormMethod.Post,
+                                    new
+                                    {
+                                        @class = "tk-dia-chi-action-form",
+                                        onsubmit = "return confirm('Bạn có chắc chắn muốn xóa địa chỉ này?');"
+                                    }))
+                                {
+                                    @Html.AntiForgeryToken()
+
+                                    <input type="hidden"
+                                           name="id"
+                                           value="@dc.MaDiaChi" />
+
+                                    <button type="submit"
+                                            class="tk-dia-chi-btn tk-dia-chi-btn-delete">
+
+                                        <i class="bi bi-trash3"
+                                           aria-hidden="true"></i>
+
+                                        Xóa
+                                    </button>
+                                }
+
+                            </div>
+
+                        </article>
+                    }
+
+                </div>
+            }
+
+        </section>
+
+
+        <!-- FORM THEM / SUA DIA CHI -->
+        <section class="tk-dia-chi-form-section"
+                 id="formDiaChiCard"
+                 aria-labelledby="tieuDeFormDiaChi">
+
+            <div class="tk-dia-chi-form-card">
+
+                <div class="tk-dia-chi-form-heading">
+
+                    <span class="tk-dia-chi-form-icon">
+                        <i class="bi @(laSua ? "bi-pencil-square" : "bi-plus-circle")"
+                           aria-hidden="true"></i>
+                    </span>
+
+                    <div>
+                        <h2 id="tieuDeFormDiaChi">
+                            @(laSua ? "Chỉnh sửa địa chỉ" : "Thêm địa chỉ mới")
+                        </h2>
+
+                        <p>
+                            @(laSua
+                                ? "Cập nhật thông tin địa chỉ nhận hàng của bạn."
+                                : "Nhập thông tin để lưu địa chỉ nhận hàng mới.")
+                        </p>
+                    </div>
+
+                </div>
+
+
+                @if (!laSua && daDuDiaChi)
+                {
+                    <div class="tk-dia-chi-limit-note">
+                        <i class="bi bi-info-circle-fill"
+                           aria-hidden="true"></i>
+
+                        Bạn đã lưu tối đa 10 địa chỉ. Hãy xóa một địa chỉ cũ trước khi thêm địa chỉ mới.
+                    </div>
+                }
+
+
+                @using (Html.BeginForm(
+                    "LuuDiaChi",
+                    "TaiKhoan",
+                    new { area = "" },
+                    FormMethod.Post,
+                    new
+                    {
+                        id = "formDiaChi",
+                        @class = "tk-dia-chi-form",
+                        novalidate = "novalidate"
+                    }))
+                {
+                    @Html.AntiForgeryToken()
+
+                    @Html.HiddenFor(m => m.MaDiaChi)
+
+                    @Html.ValidationSummary(
+                             true,
+                             "",
+                             new { @class = "tk-dia-chi-validation-summary" })
+
+
+                    <div id="sportixDiaChiPicker"
+                         data-api-tinh="@Url.Content("~/api/diachi/tinh-thanh")"
+                         data-api-phuong-xa="@Url.Content("~/api/diachi/phuong-xa/")">
+
+
+                        <!-- NGUOI NHAN -->
+                        <div class="tk-dia-chi-form-grid">
+
+                            <div class="tk-dia-chi-field">
+
+                                @Html.LabelFor(
+                                         m => m.HoTenNguoiNhan,
+                                         new { @class = "form-label" })
+
+                                <div class="tk-dia-chi-input-wrap">
+
+                                    <i class="bi bi-person"
+                                       aria-hidden="true"></i>
+
+                                    @Html.TextBoxFor(
+                                             m => m.HoTenNguoiNhan,
+                                             new
+                                             {
+                                                 @class = "form-control",
+                                                 maxlength = "100",
+                                                 placeholder = "Ví dụ: Nguyễn Văn A",
+                                                 autocomplete = "name",
+                                                 required = "required"
+                                             })
+
+                                </div>
+
+                                @Html.ValidationMessageFor(
+                                         m => m.HoTenNguoiNhan,
+                                         "",
+                                         new { @class = "field-validation-error" })
+
+                            </div>
+
+
+                            <!-- SO DIEN THOAI -->
+                            <div class="tk-dia-chi-field">
+
+                                @Html.LabelFor(
+                                         m => m.SoDienThoai,
+                                         new { @class = "form-label" })
+
+                                <div class="tk-dia-chi-input-wrap">
+
+                                    <i class="bi bi-telephone"
+                                       aria-hidden="true"></i>
+
+                                    @Html.TextBoxFor(
+                                             m => m.SoDienThoai,
+                                             new
+                                             {
+                                                 @class = "form-control",
+                                                 maxlength = "20",
+                                                 type = "tel",
+                                                 inputmode = "tel",
+                                                 placeholder = "Ví dụ: 0912345678",
+                                                 autocomplete = "tel",
+                                                 required = "required"
+                                             })
+
+                                </div>
+
+                                @Html.ValidationMessageFor(
+                                         m => m.SoDienThoai,
+                                         "",
+                                         new { @class = "field-validation-error" })
+
+                            </div>
+
+
+                            <!-- TINH THANH -->
+                            <div class="tk-dia-chi-field tk-dia-chi-dropdown-wrap">
+
+                                @Html.LabelFor(
+                                         m => m.TinhThanh,
+                                         new { @class = "form-label" })
+
+                                <div class="tk-dia-chi-input-wrap">
+
+                                    <i class="bi bi-map"
+                                       aria-hidden="true"></i>
+
+                                    @Html.TextBoxFor(
+                                             m => m.TinhThanh,
+                                             new
+                                             {
+                                                 @class = "form-control",
+                                                 id = "TinhThanh",
+                                                 maxlength = "100",
+                                                 placeholder = "Nhập để tìm tỉnh/thành phố...",
+                                                 autocomplete = "off",
+                                                 required = "required",
+                                                 aria_autocomplete = "list",
+                                                 aria_expanded = "false",
+                                                 aria_controls = "DanhSachTinhThanh"
+                                             })
+
+                                </div>
+
+                                <div id="DanhSachTinhThanh"
+                                     class="list-group diachi-options"
+                                     role="listbox">
+                                </div>
+
+                                @Html.ValidationMessageFor(
+                                         m => m.TinhThanh,
+                                         "",
+                                         new { @class = "field-validation-error" })
+
+                            </div>
+
+
+                            <!-- PHUONG XA -->
+                            <div class="tk-dia-chi-field tk-dia-chi-dropdown-wrap">
+
+                                @Html.LabelFor(
+                                         m => m.PhuongXa,
+                                         new { @class = "form-label" })
+
+                                <div class="tk-dia-chi-input-wrap">
+
+                                    <i class="bi bi-geo"
+                                       aria-hidden="true"></i>
+
+                                    @Html.TextBoxFor(
+                                             m => m.PhuongXa,
+                                             new
+                                             {
+                                                 @class = "form-control",
+                                                 id = "PhuongXa",
+                                                 maxlength = "100",
+                                                 placeholder = "Vui lòng chọn tỉnh/thành trước",
+                                                 autocomplete = "off",
+                                                 required = "required",
+                                                 disabled = "disabled",
+                                                 aria_autocomplete = "list",
+                                                 aria_expanded = "false",
+                                                 aria_controls = "DanhSachPhuongXa"
+                                             })
+
+                                </div>
+
+                                <div id="DanhSachPhuongXa"
+                                     class="list-group diachi-options"
+                                     role="listbox">
+                                </div>
+
+                                @Html.ValidationMessageFor(
+                                         m => m.PhuongXa,
+                                         "",
+                                         new { @class = "field-validation-error" })
+
+                            </div>
+
+
+                            <!-- DIA CHI CU THE -->
+                            <div class="tk-dia-chi-field tk-dia-chi-field-full">
+
+                                @Html.LabelFor(
+                                         m => m.DiaChiCuThe,
+                                         new { @class = "form-label" })
+
+                                <div class="tk-dia-chi-input-wrap">
+
+                                    <i class="bi bi-house-door"
+                                       aria-hidden="true"></i>
+
+                                    @Html.TextBoxFor(
+                                             m => m.DiaChiCuThe,
+                                             new
+                                             {
+                                                 @class = "form-control",
+                                                 maxlength = "255",
+                                                 placeholder = "Số nhà, tên đường, tòa nhà...",
+                                                 autocomplete = "street-address",
+                                                 required = "required"
+                                             })
+
+                                </div>
+
+                                @Html.ValidationMessageFor(
+                                         m => m.DiaChiCuThe,
+                                         "",
+                                         new { @class = "field-validation-error" })
+
+                            </div>
+
                         </div>
 
-                        <div class="mb-3">
-                            @Html.LabelFor(m => m.SoDienThoai, new { @class = "form-label" })
-                            @Html.TextBoxFor(m => m.SoDienThoai, new { @class = "form-control", maxlength = "20" })
-                            @Html.ValidationMessageFor(m => m.SoDienThoai, "", new { @class = "text-danger" })
-                        </div>
 
-                        <div class="mb-3">
-                            @Html.LabelFor(m => m.TinhThanh, new { @class = "form-label" })
-                            @Html.TextBoxFor(m => m.TinhThanh, new { @class = "form-control", maxlength = "100" })
-                            @Html.ValidationMessageFor(m => m.TinhThanh, "", new { @class = "text-danger" })
-                        </div>
+                        <!-- DIA CHI MAC DINH -->
+                        <label class="tk-dia-chi-default-check">
 
-                        <div class="mb-3">
-                            @Html.LabelFor(m => m.PhuongXa, new { @class = "form-label" })
-                            @Html.TextBoxFor(m => m.PhuongXa, new { @class = "form-control", maxlength = "100" })
-                            @Html.ValidationMessageFor(m => m.PhuongXa, "", new { @class = "text-danger" })
-                        </div>
+                            @Html.CheckBoxFor(m => m.MacDinh)
 
-                        <div class="mb-3">
-                            @Html.LabelFor(m => m.DiaChiCuThe, new { @class = "form-label" })
-                            @Html.TextBoxFor(m => m.DiaChiCuThe, new
-                            {
-                                @class = "form-control",
-                                maxlength = "255",
-                                placeholder = "Số nhà, tên đường..."
-                            })
-                            @Html.ValidationMessageFor(m => m.DiaChiCuThe, "", new { @class = "text-danger" })
-                        </div>
+                            <span class="tk-dia-chi-check-custom"
+                                  aria-hidden="true">
+                                <i class="bi bi-check"></i>
+                            </span>
 
-                        <div class="form-check mb-4">
-                            @Html.CheckBoxFor(m => m.MacDinh, new { @class = "form-check-input" })
-                            @Html.LabelFor(m => m.MacDinh, new { @class = "form-check-label" })
-                        </div>
+                            <span class="tk-dia-chi-default-text">
+                                <strong>Đặt làm địa chỉ mặc định</strong>
 
-                        <div class="d-flex flex-wrap gap-2">
-                            <button type="submit" class="tk-btn tk-btn-auto">
+                                <small>
+                                    Địa chỉ này sẽ được ưu tiên khi bạn đặt hàng.
+                                </small>
+                            </span>
+
+                        </label>
+
+
+                        <!-- NUT LUU -->
+                        <div class="tk-dia-chi-form-actions">
+
+                            <button type="submit"
+                                    class="tk-dia-chi-submit">
+
+                                <i class="bi @(laSua ? "bi-check2-circle" : "bi-plus-circle")"
+                                   aria-hidden="true"></i>
+
                                 @(laSua ? "Lưu thay đổi" : "Thêm địa chỉ")
                             </button>
 
                             @if (laSua)
                             {
-                                <a class="btn btn-outline-secondary"
-                                   href="@Url.Action("DiaChi", "TaiKhoan", new { area = "" })">Hủy sửa</a>
+                                <a class="tk-dia-chi-cancel"
+                                   href="@Url.Action(
+                                       "DiaChi",
+                                       "TaiKhoan",
+                                       new { area = "" })">
+
+                                    <i class="bi bi-x-circle"
+                                       aria-hidden="true"></i>
+
+                                    Hủy chỉnh sửa
+                                </a>
                             }
+
                         </div>
-                    }
-                </div>
+
+                    </div>
+                }
+
             </div>
-        </div>
+        </section>
+
     </div>
 </section>
+
+@section Scripts {
+    <script src="@Url.Content("~/Scripts/dia-chi.js")"></script>
+}

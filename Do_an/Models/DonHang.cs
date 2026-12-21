@@ -39,6 +39,8 @@ namespace Do_an.Models
         public string GhiChu { get; set; }
         public string LyDoHuy { get; set; }
         public Nullable<System.DateTime> NgayCapNhat { get; set; }
+        public Nullable<decimal> ViDo { get; set; }
+        public Nullable<decimal> KinhDo { get; set; }
     
         public virtual ICollection<ChiTietDonHang> ChiTietDonHangs { get; set; }
         public virtual MaGiamGia MaGiamGia1 { get; set; }
