@@ -3,7 +3,15 @@
     "use strict";
 
     var trang = document.getElementById("chiTietSanPham");
+
     if (!trang) return;
+
+    // Tranh gan su kien hai lan neu script bi nap trung.
+    if (trang.dataset.chiTietScriptInitialized === "true") {
+        return;
+    }
+
+    trang.dataset.chiTietScriptInitialized = "true";
 
     var anhLon = document.getElementById("anhSanPham");
     var gia = document.getElementById("giaSanPham");
@@ -14,9 +22,12 @@
     var soLuong = document.getElementById("soLuongSanPham");
     var maBienThe = document.getElementById("maBienTheDangChon");
 
-    var formThemGioHang = document.getElementById("formThemGioHang");
+    var formThemGioHang =
+        document.getElementById("formThemGioHang");
 
-    var btnMuaNgay = document.getElementById("btnMuaNgay");
+    var btnMuaNgay =
+        document.getElementById("btnMuaNgay");
+
     var thongBaoThemGioHang =
         document.getElementById("thongBaoThemGioHang");
 
@@ -38,6 +49,11 @@
     var noiDungNutMuaBanDau = btnMuaNgay
         ? btnMuaNgay.innerHTML
         : "";
+
+    // Luu action them gio hang ban dau.
+    var actionThemGioHangBanDau = formThemGioHang
+        ? formThemGioHang.getAttribute("action")
+        : null;
 
     // =========================================================
     // THONG BAO
@@ -115,6 +131,7 @@
         if (!vungSoLuong || !soLuong || !maBienThe) return;
 
         vungSoLuong.hidden = true;
+
         soLuong.disabled = true;
         soLuong.value = 1;
 
@@ -168,18 +185,6 @@
     }
 
     // =========================================================
-    // CAP NHAT SO LUONG TREN BIEU TUONG GIO HANG
-    // =========================================================
-
-    function capNhatSoLuongGioHang(tong) {
-        var badge = document.getElementById("szCartCount");
-
-        if (badge && typeof tong === "number") {
-            badge.textContent = String(tong);
-        }
-    }
-
-    // =========================================================
     // TRANG THAI NUT MUA NGAY
     // =========================================================
 
@@ -191,96 +196,8 @@
         btnMuaNgay.disabled = dangTai;
 
         btnMuaNgay.innerHTML = dangTai
-            ? '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Đang xử lý...'
+            ? '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Đang chuyển đến đặt hàng...'
             : noiDungNutMuaBanDau;
-    }
-
-    // =========================================================
-    // THEM SAN PHAM VAO GIO HANG QUA AJAX
-    // =========================================================
-
-    async function themSanPhamVaoGioHang() {
-        if (!formThemGioHang || !kiemTraThongTinDatHang()) {
-            return false;
-        }
-
-        var urlThemAjax =
-            formThemGioHang.getAttribute("data-url-them-ajax");
-
-        if (!urlThemAjax) {
-            hienThiThongBao(
-                "Không tìm thấy địa chỉ xử lý giỏ hàng. Vui lòng tải lại trang.",
-                false
-            );
-
-            return false;
-        }
-
-        var duLieu = new FormData(formThemGioHang);
-
-        try {
-            var response = await fetch(urlThemAjax, {
-                method: "POST",
-                credentials: "same-origin",
-                headers: {
-                    "X-Requested-With": "XMLHttpRequest",
-                    "Accept": "application/json"
-                },
-                body: duLieu
-            });
-
-            if (response.redirected) {
-                window.location.assign(response.url);
-                return false;
-            }
-
-            if (response.status === 401) {
-                var urlDangNhap =
-                    formThemGioHang.getAttribute("data-url-dang-nhap");
-
-                if (urlDangNhap) {
-                    window.location.assign(urlDangNhap);
-                }
-
-                return false;
-            }
-
-            var contentType =
-                response.headers.get("content-type") || "";
-
-            if (!contentType.toLowerCase().includes("application/json")) {
-                throw new Error(
-                    "Máy chủ không trả về dữ liệu hợp lệ. Vui lòng đăng nhập lại hoặc tải lại trang."
-                );
-            }
-
-            var ketQua = await response.json();
-
-            if (!response.ok || !ketQua || ketQua.ok !== true) {
-                hienThiThongBao(
-                    ketQua && ketQua.message
-                        ? ketQua.message
-                        : "Không thể thêm sản phẩm vào giỏ hàng.",
-                    false
-                );
-
-                return false;
-            }
-
-            capNhatSoLuongGioHang(ketQua.tong);
-
-            return true;
-        }
-        catch (error) {
-            hienThiThongBao(
-                error && error.message
-                    ? error.message
-                    : "Không thể kết nối máy chủ. Vui lòng thử lại.",
-                false
-            );
-
-            return false;
-        }
     }
 
     // =========================================================
@@ -288,63 +205,139 @@
     // =========================================================
 
     if (soLuong) {
-        soLuong.addEventListener("input", xoaLoiChonPhanLoai);
-        soLuong.addEventListener("change", xoaLoiChonPhanLoai);
+        soLuong.addEventListener(
+            "input",
+            xoaLoiChonPhanLoai
+        );
+
+        soLuong.addEventListener(
+            "change",
+            xoaLoiChonPhanLoai
+        );
     }
 
     // =========================================================
-    // MUA NGAY: THEM VAO GIO ROI CHUYEN DEN TRANG GIO HANG
+    // MUA NGAY
+    //
+    // POST TRUC TIEP DEN DonHang/MuaNgay.
+    // KHONG GOI AJAX THEM GIO HANG.
+    // KHONG CHUYEN DEN URL GIO HANG.
     // =========================================================
 
     if (btnMuaNgay) {
-        btnMuaNgay.addEventListener("click", async function () {
+        btnMuaNgay.addEventListener("click", function () {
+
             if (dangMuaNgay) return;
 
-            if (!kiemTraThongTinDatHang()) return;
+            if (!formThemGioHang) {
+                hienThiThongBao(
+                    "Không tìm thấy biểu mẫu đặt hàng. Vui lòng tải lại trang.",
+                    false
+                );
 
-            datTrangThaiMuaNgay(true);
+                return;
+            }
 
+            if (!kiemTraThongTinDatHang()) {
+                return;
+            }
+
+            var urlMuaNgay =
+                formThemGioHang.getAttribute("data-url-mua-ngay");
+
+            if (!urlMuaNgay) {
+                hienThiThongBao(
+                    "Không tìm thấy đường dẫn đặt hàng. Vui lòng tải lại trang.",
+                    false
+                );
+
+                return;
+            }
+
+            // Kiem tra URL cung trang web.
             try {
-                var thanhCong = await themSanPhamVaoGioHang();
+                var urlHopLe = new URL(
+                    urlMuaNgay,
+                    window.location.href
+                );
 
-                if (!thanhCong) return;
-
-                var urlGioHang =
-                    formThemGioHang.getAttribute("data-url-gio-hang");
-
-                if (!urlGioHang) {
+                if (urlHopLe.origin !== window.location.origin) {
                     hienThiThongBao(
-                        "Đã thêm sản phẩm nhưng không tìm thấy đường dẫn giỏ hàng.",
+                        "Đường dẫn đặt hàng không hợp lệ.",
                         false
                     );
 
                     return;
                 }
 
-                // Chuyen thang den gio hang.
-                // Khong chuyen sang DatHang.
-                window.location.assign(urlGioHang);
+                urlMuaNgay = urlHopLe.href;
             }
-            finally {
-                datTrangThaiMuaNgay(false);
+            catch (error) {
+                hienThiThongBao(
+                    "Đường dẫn đặt hàng không hợp lệ.",
+                    false
+                );
+
+                return;
             }
+
+            datTrangThaiMuaNgay(true);
+
+            // Chuyen action sang DonHang/MuaNgay.
+            formThemGioHang.setAttribute(
+                "action",
+                urlMuaNgay
+            );
+
+            // Native submit:
+            // - Gui maBienThe.
+            // - Gui soLuong.
+            // - Gui AntiForgeryToken.
+            // - Bo qua submit handler AJAX cua gio-hang-popup.js.
+            // - Khong goi ThemAjax.
+            HTMLFormElement.prototype.submit.call(
+                formThemGioHang
+            );
         });
     }
 
     // =========================================================
     // FORM THEM VAO GIO
-    // gio-hang-popup.js se xu ly submit bang AJAX.
-    // Neu khong co mini-cart, form van POST ve action Them.
+    //
+    // Khong chan submit neu du lieu hop le.
+    // gio-hang-popup.js tiep tuc xu ly AJAX.
     // =========================================================
 
     if (formThemGioHang) {
-        formThemGioHang.addEventListener("submit", function (event) {
-            if (!kiemTraThongTinDatHang()) {
-                event.preventDefault();
-                event.stopPropagation();
+        formThemGioHang.addEventListener(
+            "submit",
+            function (event) {
+
+                if (!kiemTraThongTinDatHang()) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
             }
-        });
+        );
     }
+
+    // =========================================================
+    // KHOI PHUC ACTION KHI QUAY LAI TRANG
+    // =========================================================
+
+    window.addEventListener("pageshow", function () {
+
+        if (!formThemGioHang) return;
+
+        if (actionThemGioHangBanDau !== null) {
+            formThemGioHang.setAttribute(
+                "action",
+                actionThemGioHangBanDau
+            );
+        }
+
+        datTrangThaiMuaNgay(false);
+    });
 
     // =========================================================
     // ANH THU NHO
@@ -361,12 +354,16 @@
     // =========================================================
 
     cacMau.forEach(function (nut) {
+
         nut.addEventListener("click", function () {
+
             lanChon++;
 
             xoaLuaChonSoLuong();
 
-            mauDangChon = mauDangChon === nut ? null : nut;
+            mauDangChon = mauDangChon === nut
+                ? null
+                : nut;
 
             cacMau.forEach(function (mau) {
                 mau.setAttribute(
@@ -376,12 +373,17 @@
             });
 
             cacNhomSize.forEach(function (nhom) {
-                nhom.hidden = !mauDangChon ||
-                    nhom.dataset.nhomSize !== mauDangChon.dataset.mau;
+                nhom.hidden =
+                    !mauDangChon ||
+                    nhom.dataset.nhomSize !==
+                    mauDangChon.dataset.mau;
             });
 
             cacSize.forEach(function (size) {
-                size.setAttribute("aria-pressed", "false");
+                size.setAttribute(
+                    "aria-pressed",
+                    "false"
+                );
             });
 
             if (huongDan) {
@@ -411,7 +413,9 @@
     // =========================================================
 
     cacSize.forEach(function (nut) {
+
         nut.addEventListener("click", async function () {
+
             var yeuCau = ++lanChon;
 
             xoaLuaChonSoLuong();
@@ -454,7 +458,8 @@
 
                 if (response.status === 404) {
                     if (ton) {
-                        ton.textContent = "Phân loại này không còn bán.";
+                        ton.textContent =
+                            "Phân loại này không còn bán.";
                     }
 
                     nut.disabled = true;
@@ -463,7 +468,9 @@
                 }
 
                 if (!response.ok) {
-                    throw new Error("Không tải được phân loại.");
+                    throw new Error(
+                        "Không tải được phân loại."
+                    );
                 }
 
                 var bienThe = await response.json();
@@ -472,20 +479,29 @@
 
                 if (gia) {
                     gia.textContent =
-                        dinhDang.format(bienThe.GiaSauGiam) + " đ";
+                        dinhDang.format(
+                            bienThe.GiaSauGiam
+                        ) + " đ";
                 }
 
                 if (ton) {
                     ton.textContent = bienThe.ConHang
                         ? "Còn " +
-                        dinhDang.format(bienThe.SoLuongTon) +
+                        dinhDang.format(
+                            bienThe.SoLuongTon
+                        ) +
                         " sản phẩm"
                         : "Hết hàng";
                 }
 
-                if (!soLuong || !maBienThe || !vungSoLuong) return;
+                if (!soLuong || !maBienThe || !vungSoLuong) {
+                    return;
+                }
 
-                if (bienThe.ConHang && bienThe.SoLuongTon > 0) {
+                if (
+                    bienThe.ConHang &&
+                    bienThe.SoLuongTon > 0
+                ) {
                     soLuong.max = bienThe.SoLuongTon;
                     soLuong.value = 1;
                     soLuong.disabled = false;
@@ -499,6 +515,7 @@
                 }
             }
             catch (error) {
+
                 if (yeuCau === lanChon && ton) {
                     ton.textContent =
                         "Chưa tải được giá và tồn kho. Vui lòng chọn lại kích cỡ.";
@@ -512,9 +529,12 @@
     // =========================================================
 
     async function taiThongTinSanPham() {
+
         if (!trang.dataset.api) return;
 
-        var thongTin = trang.querySelector(".detail-info");
+        var thongTin =
+            trang.querySelector(".detail-info");
+
         if (!thongTin) return;
 
         var loi = document.createElement("p");
@@ -531,9 +551,15 @@
                 window.location.href
             );
 
-            if (!/\/phanloai\/?$/.test(url.pathname)) return;
+            if (!/\/phanloai\/?$/.test(url.pathname)) {
+                return;
+            }
 
-            url.pathname = url.pathname.replace(/\/phanloai\/?$/, "");
+            url.pathname = url.pathname.replace(
+                /\/phanloai\/?$/,
+                ""
+            );
+
             url.search = "";
             url.hash = "";
 
@@ -546,17 +572,20 @@
             });
 
             if (!response.ok) {
-                throw new Error(response.status === 404
-                    ? "Sản phẩm không còn được bán. Vui lòng quay lại danh sách."
-                    : "Chưa tải được thông tin mới nhất. Vui lòng tải lại trang.");
+                throw new Error(
+                    response.status === 404
+                        ? "Sản phẩm không còn được bán. Vui lòng quay lại danh sách."
+                        : "Chưa tải được thông tin mới nhất. Vui lòng tải lại trang."
+                );
             }
 
             var sanPham = await response.json();
 
-            if (!sanPham ||
+            if (
+                !sanPham ||
                 typeof sanPham.TenSanPham !== "string" ||
-                !Array.isArray(sanPham.PhanLoais)) {
-
+                !Array.isArray(sanPham.PhanLoais)
+            ) {
                 throw new Error(
                     "Thông tin sản phẩm chưa hợp lệ. Vui lòng tải lại trang."
                 );
@@ -573,15 +602,19 @@
             }
 
             var thuongHieu =
-                thongTin.querySelector("p.text-secondary.mb-3");
+                thongTin.querySelector(
+                    "p.text-secondary.mb-3"
+                );
 
-            if (!thuongHieu &&
+            if (
+                !thuongHieu &&
                 sanPham.TenThuongHieu &&
-                ten) {
-
+                ten
+            ) {
                 thuongHieu = document.createElement("p");
 
-                thuongHieu.className = "text-secondary mb-3";
+                thuongHieu.className =
+                    "text-secondary mb-3";
 
                 ten.insertAdjacentElement(
                     "afterend",
@@ -603,7 +636,8 @@
             if (!moTa && sanPham.MoTa) {
                 moTa = document.createElement("section");
 
-                moTa.className = "detail-description mt-4";
+                moTa.className =
+                    "detail-description mt-4";
 
                 moTa.setAttribute(
                     "aria-labelledby",
@@ -617,13 +651,16 @@
                 tieuDe.textContent = "Thông tin sản phẩm";
 
                 moTa.appendChild(tieuDe);
-                moTa.appendChild(document.createElement("p"));
+                moTa.appendChild(
+                    document.createElement("p")
+                );
 
                 trang.appendChild(moTa);
             }
 
             if (moTa) {
-                var noiDungMoTa = moTa.querySelector("p");
+                var noiDungMoTa =
+                    moTa.querySelector("p");
 
                 if (noiDungMoTa) {
                     noiDungMoTa.textContent =
@@ -631,34 +668,46 @@
                 }
 
                 moTa.hidden =
-                    !sanPham.MoTa || !sanPham.MoTa.trim();
+                    !sanPham.MoTa ||
+                    !sanPham.MoTa.trim();
             }
 
-            var cacGia = sanPham.PhanLoais.map(function (phanLoai) {
-                return phanLoai.GiaSauGiam;
-            });
+            var cacGia = sanPham.PhanLoais.map(
+                function (phanLoai) {
+                    return phanLoai.GiaSauGiam;
+                }
+            );
 
-            if (cacGia.every(function (giaBan) {
-                return typeof giaBan === "number" &&
-                    Number.isFinite(giaBan) &&
-                    giaBan >= 0;
-            })) {
-                var giaBanDau = "Chưa có phân loại đang bán";
+            if (
+                cacGia.every(function (giaBan) {
+                    return typeof giaBan === "number" &&
+                        Number.isFinite(giaBan) &&
+                        giaBan >= 0;
+                })
+            ) {
+                var giaBanDau =
+                    "Chưa có phân loại đang bán";
 
                 if (cacGia.length) {
-                    var thapNhat = Math.min.apply(null, cacGia);
-                    var caoNhat = Math.max.apply(null, cacGia);
+                    var thapNhat =
+                        Math.min.apply(null, cacGia);
+
+                    var caoNhat =
+                        Math.max.apply(null, cacGia);
 
                     giaBanDau =
                         dinhDang.format(thapNhat) + " đ";
 
                     if (thapNhat !== caoNhat) {
                         giaBanDau +=
-                            " – " + dinhDang.format(caoNhat) + " đ";
+                            " – " +
+                            dinhDang.format(caoNhat) +
+                            " đ";
                     }
                 }
 
-                trang.dataset.giaBanDau = giaBanDau;
+                trang.dataset.giaBanDau =
+                    giaBanDau;
 
                 if (gia && lanChon === 0) {
                     gia.textContent = giaBanDau;
@@ -666,8 +715,10 @@
             }
         }
         catch (error) {
+
             loi.textContent =
-                error.message || "Chưa tải được thông tin sản phẩm.";
+                error.message ||
+                "Chưa tải được thông tin sản phẩm.";
 
             loi.hidden = false;
         }
@@ -678,19 +729,29 @@
     // =========================================================
 
     try {
-        var urlCu = sessionStorage.getItem("dsSanPham");
+        var urlCu =
+            sessionStorage.getItem("dsSanPham");
 
         var linkDanhSach =
-            trang.querySelector('nav[aria-label="Đường dẫn"] a');
+            trang.querySelector(
+                'nav[aria-label="Đường dẫn"] a'
+            );
 
         if (urlCu && linkDanhSach) {
+
             var urlHopLe = new URL(
                 urlCu,
                 window.location.href
             );
 
-            if (urlHopLe.origin === window.location.origin) {
-                linkDanhSach.setAttribute("href", urlHopLe.href);
+            if (
+                urlHopLe.origin ===
+                window.location.origin
+            ) {
+                linkDanhSach.setAttribute(
+                    "href",
+                    urlHopLe.href
+                );
             }
         }
     }
@@ -698,6 +759,7 @@
         // Bo qua neu trinh duyet chan sessionStorage.
     }
 
+    // Tai thong tin san pham khi mo trang.
     taiThongTinSanPham();
 
 })();
