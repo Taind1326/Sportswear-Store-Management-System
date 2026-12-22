@@ -47,6 +47,24 @@
             <a href="@Url.Action("Index", "DonHang", new { area = "Admin" })"
                class="btn btn-outline-secondary">Đặt lại</a>
         </div>
+        <div class="col-6 col-md-3">
+            <label class="form-label">Xuất từ ngày</label>
+            <input type="date" name="tuNgay" class="form-control" />
+        </div>
+        <div class="col-6 col-md-3">
+            <label class="form-label">Đến ngày</label>
+            <input type="date" name="denNgay" class="form-control" />
+        </div>
+        <div class="col-12 col-md-6 d-flex gap-2">
+            <button type="submit" class="btn btn-success"
+                    formaction="@Url.Action("XuatCsv", "DonHang", new { area = "Admin" })">
+                Xuất CSV
+            </button>
+            <button type="submit" class="btn btn-outline-danger" formtarget="_blank"
+                    formaction="@Url.Action("BaoCao", "DonHang", new { area = "Admin" })">
+                In / PDF
+            </button>
+        </div>
     }
 
     <div class="table-responsive">
@@ -88,6 +106,8 @@
                                href="@Url.Action("ChiTiet", "DonHang", new { area = "Admin", id = d.MaDonHang })">
                                 Chi tiết
                             </a>
+                            <a class="btn btn-outline-secondary btn-sm" target="_blank"
+                               href="@Url.Action("Phieu", "DonHang", new { area = "Admin", id = d.MaDonHang })">In phiếu</a>
                         </td>
                     </tr>
                 }

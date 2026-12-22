@@ -9,6 +9,27 @@ namespace Do_an.Services
 {
     public class CanhBaoTonKhoService
     {
+        private class DongNguong
+        {
+            public int MaSanPham { get; set; }
+            public int TonToiThieu { get; set; }
+        }
+
+        public static Dictionary<int, int> LayNguong(SPORTIXEntities db)
+        {
+            return db.Database
+                .SqlQuery<DongNguong>("SELECT MaSanPham, TonToiThieu FROM dbo.SanPham")
+                .ToDictionary(x => x.MaSanPham, x => x.TonToiThieu);
+        }
+
+        public static int LayTonToiThieu(int maSanPham)
+        {
+            using (var db = new SPORTIXEntities())
+            {
+                int nguong;
+                return LayNguong(db).TryGetValue(maSanPham, out nguong) ? nguong : NguongSapHet;
+            }
+        }
         public const int NguongSapHet = 5;
 
         [DisableConcurrentExecution(60)]
@@ -19,17 +40,14 @@ namespace Do_an.Services
             {
                 var thoiDiem = Do_an.Services.DongHoHeThong.BayGio;
 
+                var nguong = LayNguong(db);
+
                 var phanLoaiCanNhap = db.BienTheSanPhams
                     .AsNoTracking()
-                    .Where(x =>
-                        x.DangBan &&
-                        x.SanPham.DangBan &&
-                        x.SoLuongTon <= NguongSapHet)
-                    .Select(x => new
-                    {
-                        x.MaBienThe,
-                        x.SoLuongTon
-                    })
+                    .Where(x => x.DangBan && x.SanPham.DangBan)
+                    .Select(x => new { x.MaBienThe, x.MaSanPham, x.SoLuongTon })
+                    .ToList()
+                    .Where(x => x.SoLuongTon == 0 || x.SoLuongTon <= nguong[x.MaSanPham])
                     .ToList();
 
                 var canhBaos = db.CanhBaoTonKhoes

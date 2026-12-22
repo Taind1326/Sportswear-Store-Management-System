@@ -73,13 +73,17 @@ namespace Do_an.Areas.Admin.Controllers
                 .Where(x =>
                     x.DangCanhBao &&
                     x.BienTheSanPham.DangBan &&
-                    x.BienTheSanPham.SanPham.DangBan &&
-                    x.BienTheSanPham.SoLuongTon <= CanhBaoTonKhoService.NguongSapHet)
+                    x.BienTheSanPham.SanPham.DangBan
+                    )
                 .OrderBy(x => x.BienTheSanPham.SoLuongTon)
                 .ThenBy(x => x.BienTheSanPham.SanPham.TenSanPham)
                 .ThenBy(x => x.MaBienThe)
                 .ToList();
-
+            var nguong = CanhBaoTonKhoService.LayNguong(db);
+            canhBaos = canhBaos
+                .Where(x => x.BienTheSanPham.SoLuongTon == 0 ||
+                            x.BienTheSanPham.SoLuongTon <= nguong[x.BienTheSanPham.MaSanPham])
+                .ToList();
             var donHang = db.DonHangs.AsNoTracking();
 
             var model = new DashboardViewModel

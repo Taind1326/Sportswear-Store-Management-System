@@ -8,12 +8,12 @@
     ViewBag.Title = "Chi tiết sản phẩm";
 
     var vi = CultureInfo.GetCultureInfo("vi-VN");
-
+    int tonToiThieu = CanhBaoTonKhoService.LayTonToiThieu(Model.MaSanPham);
     var danhSachAnh = Model.HinhAnhSanPhams
-        .OrderByDescending(x => x.AnhDaiDien)
-        .ThenBy(x => x.ThuTu)
-        .ThenBy(x => x.MaHinhAnh)
-        .ToList();
+.OrderByDescending(x => x.AnhDaiDien)
+.ThenBy(x => x.ThuTu)
+.ThenBy(x => x.MaHinhAnh)
+.ToList();
 
     var anhChinh = danhSachAnh.FirstOrDefault();
 
@@ -236,6 +236,22 @@
         </a>
     </div>
 
+    @if (TempData["Loi"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Loi"]</div>
+    }
+
+    @using (Html.BeginForm("CapNhatTonToiThieu", "SanPham",
+        new { area = "Admin", id = Model.MaSanPham }, FormMethod.Post,
+        new { @class = "d-flex align-items-center gap-2 mb-3" }))
+    {
+        @Html.AntiForgeryToken()
+        <label for="tonToiThieu" class="form-label mb-0">Tồn tối thiểu</label>
+        <input type="number" id="tonToiThieu" name="tonToiThieu" value="@tonToiThieu"
+               min="0" max="100000" required class="form-control" style="width:120px" />
+        <button type="submit" class="btn btn-primary btn-sm">Lưu</button>
+    }
+
     <div class="table-responsive">
         <table class="table table-hover product-table">
             <thead>
@@ -309,7 +325,7 @@
                                         Hết hàng
                                     </span>
                                 }
-                                else if (item.SoLuongTon <= 5)
+                                else if (item.SoLuongTon <= tonToiThieu)
                                 {
                                     <span class="status-pill status-low">
                                         Sắp hết

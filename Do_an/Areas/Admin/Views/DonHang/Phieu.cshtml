@@ -1,0 +1,62 @@
+﻿@model Do_an.ViewModels.ChiTietDonHangViewModel
+@using Do_an.Services
+@{ Layout = null; }
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <title>Phiếu đơn hàng #@Model.Don.MaDonHang</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 13px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            border: 1px solid #999;
+            padding: 6px;
+        }
+
+        .so {
+            text-align: right;
+        }
+    </style>
+</head>
+<body onload="window.print()">
+    <h2>SPORTIX - PHIẾU ĐƠN HÀNG #@Model.Don.MaDonHang</h2>
+    <p>
+        Ngày đặt: @Model.Don.NgayDat.ToString("dd/MM/yyyy HH:mm")<br />
+        Người nhận: @Model.Don.HoTenNguoiNhan - @Model.Don.SoDienThoai<br />
+        Địa chỉ: @Model.Don.DiaChiCuThe, @Model.Don.PhuongXa, @Model.Don.TinhThanh<br />
+        Trạng thái: @TrangThaiDonHang.Ten(Model.Don.TrangThai)
+        @foreach (var t in Model.ThanhToans)
+        {
+            <br />@:Thanh toán: @t.PhuongThuc - @TrangThaiThanhToan.Ten(t.TrangThai)
+        }
+    </p>
+    <table>
+        <tr><th>Sản phẩm</th><th>Phân loại</th><th>SL</th><th>Đơn giá</th><th>Thành tiền</th></tr>
+        @foreach (var c in Model.Dong)
+        {
+            <tr>
+                <td>@c.TenSanPham</td>
+                <td>@c.MauSac / @c.KichThuoc</td>
+                <td class="so">@c.SoLuong</td>
+                <td class="so">@c.DonGia.ToString("N0")đ</td>
+                <td class="so">@((c.SoLuong * c.DonGia).ToString("N0"))đ</td>
+            </tr>
+        }
+    </table>
+    <p class="so">
+        Tiền hàng: @Model.Don.TienHang.ToString("N0")đ<br />
+        Giảm giá: @Model.Don.TienGiam.ToString("N0")đ<br />
+        Phí vận chuyển: @Model.Don.PhiVanChuyen.ToString("N0")đ<br />
+        <b>Tổng cộng: @((Model.Don.TongTien ?? 0).ToString("N0"))đ</b>
+    </p>
+</body>
+</html>

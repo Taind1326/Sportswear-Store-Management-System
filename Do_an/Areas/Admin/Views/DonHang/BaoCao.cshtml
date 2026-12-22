@@ -1,0 +1,53 @@
+﻿@model List<Do_an.Models.DonHang>
+@using Do_an.Services
+@{ Layout = null; }
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <title>Báo cáo đơn hàng</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 13px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            border: 1px solid #999;
+            padding: 6px;
+        }
+
+        .so {
+            text-align: right;
+        }
+    </style>
+</head>
+<body onload="window.print()">
+    <h2>SPORTIX - BÁO CÁO ĐƠN HÀNG</h2>
+    <p>Ngày lập: @DateTime.Now.ToString("dd/MM/yyyy HH:mm")</p>
+    <table>
+        <tr><th>Mã đơn</th><th>Ngày đặt</th><th>Người nhận</th><th>Trạng thái</th><th>Tổng tiền</th></tr>
+        @foreach (var d in Model)
+        {
+            <tr>
+                <td>#@d.MaDonHang</td>
+                <td>@d.NgayDat.ToString("dd/MM/yyyy")</td>
+                <td>@d.HoTenNguoiNhan</td>
+                <td>@TrangThaiDonHang.Ten(d.TrangThai)</td>
+                <td class="so">@((d.TongTien ?? 0).ToString("N0"))đ</td>
+            </tr>
+        }
+    </table>
+    <p class="so">
+        <b>
+            Số đơn: @Model.Count | Tổng giá trị (không tính đơn hủy):
+            @Model.Where(x => x.TrangThai != TrangThaiDonHang.DaHuy).Sum(x => x.TongTien ?? 0).ToString("N0")đ
+        </b>
+    </p>
+</body>
+</html>

@@ -16,6 +16,7 @@ using System.Web;
 
 namespace Do_an.Areas.Admin.Controllers
 {
+    [YeuCauAdmin]
     public class SanPhamController : Controller
     {
         private readonly SPORTIXEntities db = new SPORTIXEntities();
@@ -62,6 +63,27 @@ namespace Do_an.Areas.Admin.Controllers
             ViewBag.TongSanPham = tongSanPham;
 
             return View(danhSach);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult CapNhatTonToiThieu(int id, int? tonToiThieu)
+        {
+            if (!tonToiThieu.HasValue || tonToiThieu < 0 || tonToiThieu > 100000)
+            {
+                TempData["Loi"] = "Tồn tối thiểu phải từ 0 đến 100000.";
+                return RedirectToAction("ChiTiet", new { id });
+            }
+
+            db.Database.ExecuteSqlCommand(
+                "UPDATE dbo.SanPham SET TonToiThieu = @ton WHERE MaSanPham = @id",
+                new SqlParameter("@ton", tonToiThieu.Value),
+                new SqlParameter("@id", id));
+
+            new CanhBaoTonKhoService().KiemTra();
+
+            TempData["ThanhCong"] = "Đã cập nhật tồn tối thiểu.";
+            return RedirectToAction("ChiTiet", new { id });
         }
 
         [HttpGet]
