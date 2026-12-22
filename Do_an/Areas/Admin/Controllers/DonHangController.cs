@@ -102,42 +102,30 @@ namespace Do_an.Areas.Admin.Controllers
         }
         [HttpGet]
         public ActionResult Index(
-            string trangThai,
-            string tuKhoa,
-            int trang = 1)
+                            string trangThai,
+                            string tuKhoa,
+                            DateTime? tuNgay,
+                            DateTime? denNgay,
+                            int trang = 1)
         {
             using (var db = new SPORTIXEntities())
             {
-                var q = dichVu.TruyVan(
-                    db,
-                    null,
-                    trangThai,
-                    tuKhoa
-                );
+                var q = LocDon(db, trangThai, tuKhoa, tuNgay, denNgay);
 
                 int tong = q.Count();
-
-                int tongTrang = Math.Max(
-                    1,
-                    (int)Math.Ceiling(
-                        tong / (double)DonHangService.KichThuocTrang
-                    )
-                );
-
-                trang = Math.Max(
-                    1,
-                    Math.Min(trang, tongTrang)
-                );
+                int tongTrang = Math.Max(1,
+                    (int)Math.Ceiling(tong / (double)DonHangService.KichThuocTrang));
+                trang = Math.Max(1, Math.Min(trang, tongTrang));
 
                 var ds = q
                     .OrderByDescending(x => x.NgayDat)
                     .ThenByDescending(x => x.MaDonHang)
-                    .Skip(
-                        (trang - 1) *
-                        DonHangService.KichThuocTrang
-                    )
+                    .Skip((trang - 1) * DonHangService.KichThuocTrang)
                     .Take(DonHangService.KichThuocTrang)
                     .ToList();
+
+                ViewBag.TuNgay = tuNgay.HasValue ? tuNgay.Value.ToString("yyyy-MM-dd") : null;
+                ViewBag.DenNgay = denNgay.HasValue ? denNgay.Value.ToString("yyyy-MM-dd") : null;
 
                 return View(new DanhSachDonHangViewModel
                 {

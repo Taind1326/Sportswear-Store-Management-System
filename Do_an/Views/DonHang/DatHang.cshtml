@@ -152,14 +152,14 @@
                             maxlength = "100",
                             required = "required",
                             data_msg_maxlength =
-                                     "Thông tin không được vượt quá 100 ký tự."
+                                          "Thông tin không được vượt quá 100 ký tự."
                         })
 
                         @Html.ValidationMessageFor(
-                                 m => m.HoTenNguoiNhan,
-                                 "",
-                                 new { @class = "checkout-validation" }
-                             )
+                                      m => m.HoTenNguoiNhan,
+                                      "",
+                                      new { @class = "checkout-validation" }
+                                  )
 
                     </div>
 
@@ -178,14 +178,14 @@
                             maxlength = "20",
                             required = "required",
                             data_msg_maxlength =
-                                     "Số điện thoại không được vượt quá 20 ký tự."
+                                          "Số điện thoại không được vượt quá 20 ký tự."
                         })
 
                         @Html.ValidationMessageFor(
-                                 m => m.SoDienThoai,
-                                 "",
-                                 new { @class = "checkout-validation" }
-                             )
+                                      m => m.SoDienThoai,
+                                      "",
+                                      new { @class = "checkout-validation" }
+                                  )
 
                     </div>
 
@@ -215,10 +215,10 @@
                         </div>
 
                         @Html.ValidationMessageFor(
-                                 m => m.TinhThanh,
-                                 "",
-                                 new { @class = "checkout-validation" }
-                             )
+                                      m => m.TinhThanh,
+                                      "",
+                                      new { @class = "checkout-validation" }
+                                  )
 
                         <small class="checkout-muted">
                             Nhập tên hoặc chọn tỉnh/thành trong danh sách.
@@ -253,10 +253,10 @@
                         </div>
 
                         @Html.ValidationMessageFor(
-                                 m => m.PhuongXa,
-                                 "",
-                                 new { @class = "checkout-validation" }
-                             )
+                                      m => m.PhuongXa,
+                                      "",
+                                      new { @class = "checkout-validation" }
+                                  )
 
                         <small class="checkout-muted">
                             Chọn tỉnh/thành trước để tải danh sách phường/xã.
@@ -278,14 +278,14 @@
                             maxlength = "255",
                             required = "required",
                             data_msg_maxlength =
-                                     "Địa chỉ không được vượt quá 255 ký tự."
+                                          "Địa chỉ không được vượt quá 255 ký tự."
                         })
 
                         @Html.ValidationMessageFor(
-                                 m => m.DiaChiCuThe,
-                                 "",
-                                 new { @class = "checkout-validation" }
-                             )
+                                      m => m.DiaChiCuThe,
+                                      "",
+                                      new { @class = "checkout-validation" }
+                                  )
 
                     </div>
 
@@ -407,14 +407,14 @@
                             placeholder = "Ghi chú cho người bán...",
                             maxlength = "1000",
                             data_msg_maxlength =
-                                     "Ghi chú không được vượt quá 1000 ký tự."
+                                          "Ghi chú không được vượt quá 1000 ký tự."
                         })
 
                         @Html.ValidationMessageFor(
-                                 m => m.GhiChu,
-                                 "",
-                                 new { @class = "checkout-validation" }
-                             )
+                                      m => m.GhiChu,
+                                      "",
+                                      new { @class = "checkout-validation" }
+                                  )
 
                     </div>
 
@@ -429,10 +429,10 @@
                     <label class="payment-choice">
 
                         @Html.RadioButtonFor(
-                                 m => m.PhuongThucThanhToan,
-                                 "COD",
-                                 new { id = "thanhToanCOD" }
-                             )
+                                      m => m.PhuongThucThanhToan,
+                                      "COD",
+                                      new { id = "thanhToanCOD" }
+                                  )
 
                         <span>
                             <strong>Thanh toán khi nhận hàng (COD)</strong>
@@ -447,10 +447,10 @@
                     <label class="payment-choice">
 
                         @Html.RadioButtonFor(
-                                 m => m.PhuongThucThanhToan,
-                                 "ChuyenKhoan",
-                                 new { id = "thanhToanSePay" }
-                             )
+                                      m => m.PhuongThucThanhToan,
+                                      "ChuyenKhoan",
+                                      new { id = "thanhToanSePay" }
+                                  )
 
                         <span>
                             <strong>Chuyển khoản ngân hàng qua SePay</strong>
@@ -464,10 +464,10 @@
                     </label>
 
                     @Html.ValidationMessageFor(
-                             m => m.PhuongThucThanhToan,
-                             "",
-                             new { @class = "checkout-validation" }
-                         )
+                                  m => m.PhuongThucThanhToan,
+                                  "",
+                                  new { @class = "checkout-validation" }
+                              )
 
                 </div>
 
@@ -677,10 +677,10 @@
                          aria-live="polite">
 
                         @Html.ValidationSummary(
-                                 true,
-                                 "",
-                                 new { @class = "shopping-error-summary" }
-                             )
+                                      true,
+                                      "",
+                                      new { @class = "shopping-error-summary" }
+                                  )
 
                     </div>
 

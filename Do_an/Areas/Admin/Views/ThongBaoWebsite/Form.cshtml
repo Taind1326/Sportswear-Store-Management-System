@@ -17,136 +17,250 @@
     </a>
 </div>
 
-@using (Html.BeginForm(
-    laSua ? "Sua" : "Them",
-    "ThongBaoWebsite",
-    new
+
+<style>
+    .notice-editor-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(340px, .85fr);
+        gap: 24px;
+        align-items: start;
+    }
+
+        .notice-editor-grid > form {
+            min-width: 0;
+        }
+
+    .notice-preview-panel {
+        position: sticky;
+        top: 20px;
+        min-width: 0;
+        padding: 20px;
+        border: 1px solid #d8e8f5;
+        border-radius: 20px;
+        background: #fff;
+        box-shadow: 0 10px 30px rgba(0, 111, 230, .07);
+    }
+
+    .notice-preview-heading {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 8px;
+    }
+
+        .notice-preview-heading i {
+            color: #006fe6;
+            font-size: 24px;
+        }
+
+        .notice-preview-heading h2 {
+            margin: 0;
+            color: #173655;
+            font-size: 20px;
+            font-weight: 800;
+        }
+
+    .notice-preview-help {
+        margin: 0 0 12px;
+        color: #60778c;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .notice-preview-status {
+        display: block;
+        margin: 0 0 12px;
+        color: #315975;
+        font-size: 13px;
+    }
+
+    .notice-preview-viewport {
+        width: 100%;
+        overflow: hidden;
+        border-radius: 16px;
+        background: #edf5fc;
+    }
+
+    .notice-preview-panel iframe {
+        display: block;
+        width: 760px;
+        max-width: none;
+        height: 580px;
+        transform-origin: top left;
+        border: 0;
+        border-radius: 16px;
+        background: #edf5fc;
+    }
+
+    .notice-preview-draft {
+        margin: 12px 0 0;
+        color: #855900;
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    @@media (max-width: 1100px) {
+        .notice-editor-grid {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .notice-preview-panel {
+            position: static;
+        }
+    }
+</style>
+<div class="notice-editor-grid">
+    @using (Html.BeginForm(
+        laSua ? "Sua" : "Them",
+        "ThongBaoWebsite",
+        new
+        {
+            area = "Admin",
+            id = laSua ? (int?)Model.MaThongBaoWebsite : null
+        },
+        FormMethod.Post,
+        new { @class = "product-panel" }))
     {
-        area = "Admin",
-        id = laSua ? (int?)Model.MaThongBaoWebsite : null
-    },
-    FormMethod.Post,
-    new { @class = "product-panel" }))
-{
-    @Html.AntiForgeryToken()
-    @Html.ValidationSummary(true, "", new { @class = "text-danger mb-3" })
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true, "", new { @class = "text-danger mb-3" })
 
-    <div class="mb-3">
-        @Html.LabelFor(m => m.TieuDe, new { @class = "form-label" })
-        @Html.TextBoxFor(m => m.TieuDe, new
-        {
-            @class = "form-control",
-            maxlength = "200",
-            placeholder = "Ví dụ: Ưu đãi chào hè"
-        })
-        @Html.ValidationMessageFor(m => m.TieuDe, "", new { @class = "text-danger" })
-    </div>
-
-    <div class="row g-4 mb-4">
-        <div class="col-md-6">
-            <fieldset class="border rounded-3 p-3 h-100">
-                <legend class="float-none w-auto px-2 fs-6 fw-bold">
-                    Cột bên trái
-                </legend>
-
-                <div class="mb-3">
-                    @Html.LabelFor(m => m.NhanTrai, new { @class = "form-label" })
-                    @Html.TextBoxFor(m => m.NhanTrai, new
-                    {
-                        @class = "form-control",
-                        maxlength = "40",
-                        placeholder = "Ví dụ: Giảm"
-                    })
-                    @Html.ValidationMessageFor(m => m.NhanTrai, "", new { @class = "text-danger" })
-                </div>
-
-                <div class="mb-3">
-                    @Html.LabelFor(m => m.GiaTriTrai, new { @class = "form-label" })
-                    @Html.TextBoxFor(m => m.GiaTriTrai, new
-                    {
-                        @class = "form-control",
-                        maxlength = "30",
-                        placeholder = "Ví dụ: 30%"
-                    })
-                    @Html.ValidationMessageFor(m => m.GiaTriTrai, "", new { @class = "text-danger" })
-                </div>
-
-                <div>
-                    @Html.LabelFor(m => m.MoTaTrai, new { @class = "form-label" })
-                    @Html.TextBoxFor(m => m.MoTaTrai, new
-                    {
-                        @class = "form-control",
-                        maxlength = "160",
-                        placeholder = "Ví dụ: Cho một số mẫu giày chạy bộ"
-                    })
-                    @Html.ValidationMessageFor(m => m.MoTaTrai, "", new { @class = "text-danger" })
-                </div>
-            </fieldset>
+        <div class="mb-3">
+            @Html.LabelFor(m => m.TieuDe, new { @class = "form-label" })
+            @Html.TextBoxFor(m => m.TieuDe, new
+            {
+                @class = "form-control",
+                maxlength = "200",
+                placeholder = "Ví dụ: Ưu đãi chào hè"
+            })
+            @Html.ValidationMessageFor(m => m.TieuDe, "", new { @class = "text-danger" })
         </div>
 
-        <div class="col-md-6">
-            <fieldset class="border rounded-3 p-3 h-100">
-                <legend class="float-none w-auto px-2 fs-6 fw-bold">
-                    Cột bên phải
-                </legend>
+        <div class="row g-4 mb-4">
+            <div class="col-md-6">
+                <fieldset class="border rounded-3 p-3 h-100">
+                    <legend class="float-none w-auto px-2 fs-6 fw-bold">
+                        Cột bên trái
+                    </legend>
 
-                <div class="mb-3">
-                    @Html.LabelFor(m => m.NhanPhai, new { @class = "form-label" })
-                    @Html.TextBoxFor(m => m.NhanPhai, new
-                    {
-                        @class = "form-control",
-                        maxlength = "40",
-                        placeholder = "Ví dụ: Freeship"
-                    })
-                    @Html.ValidationMessageFor(m => m.NhanPhai, "", new { @class = "text-danger" })
-                </div>
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.NhanTrai, new { @class = "form-label" })
+                        @Html.TextBoxFor(m => m.NhanTrai, new
+                        {
+                            @class = "form-control",
+                            maxlength = "40",
+                            placeholder = "Ví dụ: Giảm"
+                        })
+                        @Html.ValidationMessageFor(m => m.NhanTrai, "", new { @class = "text-danger" })
+                    </div>
 
-                <div class="mb-3">
-                    @Html.LabelFor(m => m.GiaTriPhai, new { @class = "form-label" })
-                    @Html.TextBoxFor(m => m.GiaTriPhai, new
-                    {
-                        @class = "form-control",
-                        maxlength = "30",
-                        placeholder = "Ví dụ: 0đ"
-                    })
-                    @Html.ValidationMessageFor(m => m.GiaTriPhai, "", new { @class = "text-danger" })
-                </div>
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.GiaTriTrai, new { @class = "form-label" })
+                        @Html.TextBoxFor(m => m.GiaTriTrai, new
+                        {
+                            @class = "form-control",
+                            maxlength = "30",
+                            placeholder = "Ví dụ: 30%"
+                        })
+                        @Html.ValidationMessageFor(m => m.GiaTriTrai, "", new { @class = "text-danger" })
+                    </div>
 
-                <div>
-                    @Html.LabelFor(m => m.MoTaPhai, new { @class = "form-label" })
-                    @Html.TextBoxFor(m => m.MoTaPhai, new
-                    {
-                        @class = "form-control",
-                        maxlength = "160",
-                        placeholder = "Ví dụ: Đơn từ 2.000.000đ"
-                    })
-                    @Html.ValidationMessageFor(m => m.MoTaPhai, "", new { @class = "text-danger" })
-                </div>
-            </fieldset>
+                    <div>
+                        @Html.LabelFor(m => m.MoTaTrai, new { @class = "form-label" })
+                        @Html.TextBoxFor(m => m.MoTaTrai, new
+                        {
+                            @class = "form-control",
+                            maxlength = "160",
+                            placeholder = "Ví dụ: Cho một số mẫu giày chạy bộ"
+                        })
+                        @Html.ValidationMessageFor(m => m.MoTaTrai, "", new { @class = "text-danger" })
+                    </div>
+                </fieldset>
+            </div>
+
+            <div class="col-md-6">
+                <fieldset class="border rounded-3 p-3 h-100">
+                    <legend class="float-none w-auto px-2 fs-6 fw-bold">
+                        Cột bên phải
+                    </legend>
+
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.NhanPhai, new { @class = "form-label" })
+                        @Html.TextBoxFor(m => m.NhanPhai, new
+                        {
+                            @class = "form-control",
+                            maxlength = "40",
+                            placeholder = "Ví dụ: Freeship"
+                        })
+                        @Html.ValidationMessageFor(m => m.NhanPhai, "", new { @class = "text-danger" })
+                    </div>
+
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.GiaTriPhai, new { @class = "form-label" })
+                        @Html.TextBoxFor(m => m.GiaTriPhai, new
+                        {
+                            @class = "form-control",
+                            maxlength = "30",
+                            placeholder = "Ví dụ: 0đ"
+                        })
+                        @Html.ValidationMessageFor(m => m.GiaTriPhai, "", new { @class = "text-danger" })
+                    </div>
+
+                    <div>
+                        @Html.LabelFor(m => m.MoTaPhai, new { @class = "form-label" })
+                        @Html.TextBoxFor(m => m.MoTaPhai, new
+                        {
+                            @class = "form-control",
+                            maxlength = "160",
+                            placeholder = "Ví dụ: Đơn từ 2.000.000đ"
+                        })
+                        @Html.ValidationMessageFor(m => m.MoTaPhai, "", new { @class = "text-danger" })
+                    </div>
+                </fieldset>
+            </div>
         </div>
-    </div>
 
-    <p class="text-secondary small">
-        Nhập đủ hai cột để dùng bố cục ưu đãi.
-        Có thể bỏ trống cả hai cột nếu chỉ cần thông báo văn bản.
-    </p>
+        <p class="text-secondary small">
+            Nhập đủ hai cột để dùng bố cục ưu đãi.
+            Có thể bỏ trống cả hai cột nếu chỉ cần thông báo văn bản.
+        </p>
 
-    <div class="mb-3">
-        @Html.LabelFor(m => m.NoiDung, new { @class = "form-label" })
-        @Html.TextAreaFor(m => m.NoiDung, 4, 60, new
-        {
-            @class = "form-control",
-            maxlength = "2000"
-        })
-        @Html.ValidationMessageFor(m => m.NoiDung, "", new { @class = "text-danger" })
-    </div>
+        <div class="mb-3">
+            @Html.LabelFor(m => m.NoiDung, new { @class = "form-label" })
+            @Html.TextAreaFor(m => m.NoiDung, 4, 60, new
+            {
+                @class = "form-control",
+                maxlength = "2000"
+            })
+            @Html.ValidationMessageFor(m => m.NoiDung, "", new { @class = "text-danger" })
+        </div>
 
-    <div class="form-check mb-4">
-        @Html.CheckBoxFor(m => m.HienThi, new { @class = "form-check-input" })
-        @Html.LabelFor(m => m.HienThi, new { @class = "form-check-label" })
-    </div>
+        <div class="form-check mb-4">
+            @Html.CheckBoxFor(m => m.HienThi, new { @class = "form-check-input" })
+            @Html.LabelFor(m => m.HienThi, new { @class = "form-check-label" })
+        </div>
 
-    <button type="submit" class="btn btn-primary">
-        @(laSua ? "Lưu thay đổi" : "Tạo thông báo")
-    </button>
+        <button type="submit" class="btn btn-primary">
+            @(laSua ? "Lưu thay đổi" : "Tạo thông báo")
+        </button>
+    }
+    <aside class="notice-preview-panel" aria-labelledby="noticePreviewHeading">
+        <div class="notice-preview-heading">
+            <i class="bi bi-eye" aria-hidden="true"></i>
+            <h2 id="noticePreviewHeading">Xem trước thông báo</h2>
+        </div>
+        <p class="notice-preview-help">Nội dung cập nhật ngay khi nhập, theo mẫu popup trên trang chủ. Đây là bản xem trước, chưa được lưu.</p>
+        <span id="noticePreviewStatus" class="notice-preview-status" role="status"></span>
+        <div id="noticePreviewViewport" class="notice-preview-viewport">
+            <iframe id="noticePreviewFrame" title="Xem trước popup thông báo SPORTIX"
+                    sandbox="allow-same-origin"
+                    data-bootstrap-css="@Url.Content("~/Content/bootstrap.min.css")"
+                    data-promotion-css="@Url.Content("~/Content/khuyen-mai-popup.css")"></iframe>
+        </div>
+        <p id="noticePreviewDraft" class="notice-preview-draft" hidden>Đang xem bản nháp hai cột. Cần nhập đủ nhãn, giá trị và mô tả của cả hai cột trước khi lưu.</p>
+        <noscript><p>Vui lòng bật JavaScript để xem trước nội dung khi nhập.</p></noscript>
+    </aside>
+</div>
+
+@section Scripts {
+    <script src="@Url.Content("~/Scripts/thong-bao-preview.js")"></script>
 }

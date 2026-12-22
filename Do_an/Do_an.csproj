@@ -313,6 +313,7 @@
     <Content Include="Scripts\danh-gia.js" />
     <Content Include="Scripts\gio-hang-popup.js" />
     <Content Include="Scripts\gio-hang.js" />
+    <Content Include="Scripts\thong-bao-preview.js" />
     <Content Include="Views\DanhGia\_DanhSachDanhGia.cshtml" />
     <Content Include="Views\DanhGia\_FormDanhGia.cshtml" />
     <Content Include="Areas\Admin\Views\Dashboard\Index.cshtml" />

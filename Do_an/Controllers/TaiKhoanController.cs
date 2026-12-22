@@ -53,7 +53,13 @@ namespace Do_an.Controllers
 
             if (ModelState.IsValid && db.TaiKhoans.Any(x => x.Email == email))
                 ModelState.AddModelError("Email", "Email đã được sử dụng.");
-
+            
+            if (ModelState.IsValidField("SoDienThoai")
+                && !string.IsNullOrWhiteSpace(model.SoDienThoai)
+                && TrungSoDienThoai(model.SoDienThoai))
+            {
+                ModelState.AddModelError("SoDienThoai", "Số điện thoại đã được sử dụng.");
+            }
             if (!ModelState.IsValid) return View(model);
 
             var tk = new TaiKhoan
@@ -86,6 +92,17 @@ namespace Do_an.Controllers
             TempData["ThanhCong"] = "Đăng ký thành công. Chào mừng " + tk.HoTen + " đến với SPORTIX!";
 
             return RedirectToAction("DangNhap", new { returnUrl = model.ReturnUrl });
+        }
+        // 0987654321 và +84987654321 là cùng một số
+        private bool TrungSoDienThoai(string soDienThoai, int boQuaMaTaiKhoan = 0)
+        {
+            string so = soDienThoai.Trim();
+            if (so.StartsWith("+84")) so = "0" + so.Substring(3);
+            string soQuocTe = "+84" + so.Substring(1);
+
+            return db.TaiKhoans.Any(x =>
+                (x.SoDienThoai == so || x.SoDienThoai == soQuocTe)
+                && x.MaTaiKhoan != boQuaMaTaiKhoan);
         }
 
         // Sinh tên đăng nhập duy nhất từ phần trước @ của email.
@@ -588,6 +605,13 @@ namespace Do_an.Controllers
                 ModelState.AddModelError("Email", "Email đã được sử dụng bởi tài khoản khác.");
             }
 
+            if (ModelState.IsValidField("SoDienThoai")
+                && !string.IsNullOrWhiteSpace(model.SoDienThoai)
+                && TrungSoDienThoai(model.SoDienThoai, ma))
+            {
+                ModelState.AddModelError("SoDienThoai",
+                    "Số điện thoại đã được sử dụng bởi tài khoản khác.");
+            }
             if (!ModelState.IsValid) return View(model);
 
             tk.HoTen = model.HoTen.Trim();

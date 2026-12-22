@@ -48,12 +48,12 @@
                class="btn btn-outline-secondary">Đặt lại</a>
         </div>
         <div class="col-6 col-md-3">
-            <label class="form-label">Xuất từ ngày</label>
-            <input type="date" name="tuNgay" class="form-control" />
+            <label for="tuNgay" class="form-label">Từ ngày</label>
+            <input type="date" id="tuNgay" name="tuNgay" value="@ViewBag.TuNgay" class="form-control" />
         </div>
         <div class="col-6 col-md-3">
-            <label class="form-label">Đến ngày</label>
-            <input type="date" name="denNgay" class="form-control" />
+            <label for="denNgay" class="form-label">Đến ngày</label>
+            <input type="date" id="denNgay" name="denNgay" value="@ViewBag.DenNgay" class="form-control" />
         </div>
         <div class="col-12 col-md-6 d-flex gap-2">
             <button type="submit" class="btn btn-success"
@@ -124,13 +124,13 @@
                 @if (Model.Trang > 1)
                 {
                     <li class="page-item">
-                        <a class="page-link" href="@Url.Action("Index", "DonHang", new { area = "Admin", tuKhoa = Model.TuKhoa, trangThai = Model.TrangThai, trang = Model.Trang - 1 })">Trang trước</a>
+                        <a class="page-link" href="@Url.Action("Index", "DonHang", new { area = "Admin", tuKhoa = Model.TuKhoa, trangThai = Model.TrangThai, tuNgay = ViewBag.TuNgay, denNgay = ViewBag.DenNgay, trang = Model.Trang - 1 })">Trang trước</a>
                     </li>
                 }
                 @if (Model.Trang < Model.TongTrang)
                 {
                     <li class="page-item">
-                        <a class="page-link" href="@Url.Action("Index", "DonHang", new { area = "Admin", tuKhoa = Model.TuKhoa, trangThai = Model.TrangThai, trang = Model.Trang + 1 })">Trang sau</a>
+                        <a class="page-link" href="@Url.Action("Index", "DonHang", new { area = "Admin", tuKhoa = Model.TuKhoa, trangThai = Model.TrangThai, tuNgay = ViewBag.TuNgay, denNgay = ViewBag.DenNgay, trang = Model.Trang + 1 })">Trang sau</a>
                     </li>
                 }
             </ul>
