@@ -538,7 +538,7 @@
                                 <strong>Mã giảm giá</strong>
 
                                 <small>
-                                    Nhập mã voucher để nhận ưu đãi.
+                                    Mỗi đơn áp dụng một mã. Mỗi tài khoản chỉ dùng mỗi mã một lần; đơn đã hủy được dùng lại.
                                 </small>
                             </div>
 
@@ -569,6 +569,8 @@
                             </button>
 
                         </div>
+
+                        @Html.ValidationMessageFor(m => m.MaCode, "", new { @class = "text-danger d-block", role = "alert" })
 
                         <div id="voucherStatus"
                              class="checkout-voucher-status"

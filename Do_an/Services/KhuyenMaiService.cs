@@ -15,13 +15,15 @@ namespace Do_an.Services
     }
 
     // Hàm kiểm tra + tính tiền giảm DÙNG CHUNG toàn hệ thống.
-    // TV3 gọi KhuyenMaiService.KiemTraVaTinh(maCode, tienHang) cả khi khách nhập mã
-    // lẫn khi đặt hàng; không tự tính ở trình duyệt.
+    // Kiểm tra cả lúc áp mã và lúc đặt đơn theo tài khoản đang đăng nhập.
     public class KhuyenMaiService
     {
         public static KetQuaMaGiamGia KiemTraVaTinh(
-            SPORTIXEntities db, string maCode, decimal tienHang)
+            SPORTIXEntities db, string maCode, decimal tienHang, int maTaiKhoan)
         {
+            if (maTaiKhoan <= 0)
+                return Loi("Vui lòng đăng nhập lại để sử dụng mã giảm giá.");
+
             maCode = (maCode ?? "").Trim().ToUpperInvariant();
 
             if (maCode.Length == 0)
@@ -34,14 +36,28 @@ namespace Do_an.Services
                 .AsNoTracking()
                 .FirstOrDefault(x => x.MaCode == maCode);
 
-            return KiemTra(ma, tienHang, Do_an.Services.DongHoHeThong.BayGio);
+            var ketQua = KiemTra(ma, tienHang, Do_an.Services.DongHoHeThong.BayGio);
+            if (!ketQua.HopLe)
+                return ketQua;
+
+            // Đơn chờ thanh toán/đang xử lý/đã giao đều giữ lượt.
+            // Chỉ đơn đã hủy mới trả lại quyền sử dụng mã cho tài khoản.
+            bool daSuDung = db.DonHangs.AsNoTracking().Any(d =>
+                d.MaTaiKhoan == maTaiKhoan &&
+                d.TrangThai != TrangThaiDonHang.DaHuy &&
+                (d.MaGiamGia == ketQua.MaGiamGia || d.MaCodeDaDung == ketQua.MaCode));
+
+            if (daSuDung)
+                return Loi("Bạn đã sử dụng mã này trong một đơn hàng chưa hủy. Mỗi tài khoản chỉ được dùng mỗi mã một lần.");
+
+            return ketQua;
         }
 
-        public static KetQuaMaGiamGia KiemTraVaTinh(string maCode, decimal tienHang)
+        public static KetQuaMaGiamGia KiemTraVaTinh(string maCode, decimal tienHang, int maTaiKhoan)
         {
             using (var db = new SPORTIXEntities())
             {
-                return KiemTraVaTinh(db, maCode, tienHang);
+                return KiemTraVaTinh(db, maCode, tienHang, maTaiKhoan);
             }
         }
 

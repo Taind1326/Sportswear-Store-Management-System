@@ -642,7 +642,8 @@ namespace Do_an.Controllers
                     KhuyenMaiService.KiemTraVaTinh(
                         db,
                         maCode,
-                        tienHangThucTe
+                        tienHangThucTe,
+                        maTaiKhoan.Value
                     );
 
                 if (!kq.HopLe)
@@ -860,6 +861,19 @@ namespace Do_an.Controllers
                 using (var db = new SPORTIXEntities())
                 using (var giaoDich = TV3TaoGiaoDichSerializable(db))
                 {
+                    if (!string.IsNullOrWhiteSpace(model.MaCode))
+                    {
+                        // Giữ khóa tài khoản đến khi commit/rollback trước khi đọc giỏ.
+                        // Hai yêu cầu có voucher của cùng tài khoản phải xử lý lần lượt.
+                        int taiKhoanDaKhoa = db.Database.SqlQuery<int>(
+                            @"SELECT MaTaiKhoan FROM dbo.TaiKhoan WITH (UPDLOCK, HOLDLOCK)
+                              WHERE MaTaiKhoan = @p0",
+                            maTaiKhoan.Value).SingleOrDefault();
+
+                        if (taiKhoanDaKhoa == 0)
+                            throw new InvalidOperationException("Không tìm thấy tài khoản đặt hàng.");
+                    }
+
                     // Lay danh sach theo dung luong dang thuc hien.
                     // Mua ngay khong doc ChiTietGioHang.
                     var danhSachDatHang = TV3LayDanhSachDongHang(
@@ -936,14 +950,16 @@ namespace Do_an.Controllers
                             KhuyenMaiService.KiemTraVaTinh(
                                 db,
                                 maCode,
-                                tienHang
+                                tienHang,
+                                maTaiKhoan.Value
                             );
 
                         if (!kq.HopLe)
                         {
-                            throw new InvalidOperationException(
-                                kq.LoiHienThi
-                            );
+                            giaoDich.Rollback();
+                            ModelState.AddModelError("MaCode", kq.LoiHienThi);
+                            TV3NapLaiDanhSach(db, maTaiKhoan.Value, model);
+                            return View("DatHang", model);
                         }
 
                         tienGiam = kq.TienGiam;
@@ -959,10 +975,19 @@ namespace Do_an.Controllers
                                     AND SoLuotDaDung < SoLuotToiDa
                                     AND NgayBatDau <= @p1
                                     AND NgayKetThuc >= @p1
-                                    AND DonToiThieu <= @p2",
+                                    AND DonToiThieu <= @p2
+                                    AND NOT EXISTS (
+                                        SELECT 1 FROM dbo.DonHang AS d
+                                        WHERE d.MaTaiKhoan = @p3
+                                          AND d.TrangThai <> @p4
+                                          AND (d.MaGiamGia = @p0 OR d.MaCodeDaDung = @p5)
+                                    )",
                                 maGiamGia.Value,
                                 Do_an.Services.DongHoHeThong.BayGio,
-                                tienHang
+                                tienHang,
+                                maTaiKhoan.Value,
+                                TrangThaiDonHang.DaHuy,
+                                maCodeDaDung
                             );
 
                         if (soDongCapNhat != 1)
@@ -1609,7 +1634,8 @@ namespace Do_an.Controllers
                     KhuyenMaiService.KiemTraVaTinh(
                         db,
                         model.MaCode,
-                        model.TienHang
+                        model.TienHang,
+                        maTaiKhoan
                     );
 
                 if (kq.HopLe)
