@@ -7,9 +7,11 @@
 
 @{
     ViewBag.Title = Model.TenSanPham;
+
     var vi = CultureInfo.GetCultureInfo("vi-VN");
 
     bool laAdmin;
+
     using (var db = new Do_an.Models.SPORTIXEntities())
     {
         laAdmin = XacThucService.LaAdmin(db);
@@ -84,6 +86,7 @@
      data-anh-mac-dinh="@anhMacDinh"
      data-gia-ban-dau="@giaBanDau">
 
+    <!-- DUONG DAN -->
     <nav class="detail-breadcrumb mb-3" aria-label="Đường dẫn">
         <a href="@Url.Action("Index", "SanPham", new { area = "" })"
            class="text-decoration-none">
@@ -138,7 +141,7 @@
             }
         </div>
 
-        <!-- THONG TIN / LUA CHON SAN PHAM -->
+        <!-- THONG TIN SAN PHAM -->
         <div class="detail-info">
 
             <div class="detail-heading">
@@ -154,6 +157,7 @@
 
             </div>
 
+            <!-- GIA SAN PHAM -->
             <div id="giaSanPham"
                  class="detail-price"
                  aria-live="polite">
@@ -168,6 +172,7 @@
                 </span>
             }
 
+            <!-- LUA CHON MAU VA KICH CO -->
             @if (nhomMau.Count > 0)
             {
                 <div class="detail-choice-block mt-4">
@@ -217,6 +222,7 @@
                     </div>
                 </div>
 
+                <!-- KICH CO -->
                 <div class="detail-choice-block mt-4">
 
                     <h2 class="detail-section-title">
@@ -275,11 +281,13 @@
 
                 </div>
 
+                <!-- TON KHO -->
                 <p id="tonSanPham"
                    class="detail-stock mt-3 mb-2"
                    aria-live="polite">
                 </p>
 
+                <!-- FORM MUA HANG -->
                 if (!laAdmin)
                 {
                     using (Html.BeginForm(
@@ -297,10 +305,9 @@
                                 "GioHang",
                                 new { area = "" }),
 
-                            // MUA NGAY CHUYEN DEN TRANG GIO HANG
-                            data_url_gio_hang = Url.Action(
-                                "Index",
-                                "GioHang",
+                            data_url_mua_ngay = Url.Action(
+                                "MuaNgay",
+                                "DonHang",
                                 new { area = "" }),
 
                             data_url_dang_nhap = urlDangNhap
@@ -312,6 +319,7 @@
                              class="detail-buy-panel"
                              hidden>
 
+                            <!-- SO LUONG -->
                             <div class="detail-quantity-group">
 
                                 <label for="soLuongSanPham"
@@ -334,14 +342,15 @@
                                       aria-live="polite">
                                 </span>
 
+                                <!-- MA BIEN THE -->
                                 <input id="maBienTheDangChon"
                                        name="maBienThe"
                                        type="hidden" />
                             </div>
 
+                            <!-- CAC NUT MUA HANG -->
                             <div class="detail-purchase-actions">
 
-                                <!-- THEM VAO GIO -->
                                 <button type="submit"
                                         id="btnThemGioHang"
                                         class="detail-btn-add">
@@ -352,7 +361,6 @@
                                     <span>Thêm vào giỏ hàng</span>
                                 </button>
 
-                                <!-- MUA NGAY -->
                                 <button type="button"
                                         id="btnMuaNgay"
                                         class="detail-btn-buy">
@@ -374,7 +382,7 @@
 
                             <p class="detail-purchase-note">
                                 Thêm vào giỏ để tiếp tục mua sắm hoặc chọn
-                                Mua ngay để chuyển đến giỏ hàng.
+                                Mua ngay để chuyển thẳng đến trang đặt hàng.
                             </p>
 
                         </div>
@@ -394,6 +402,7 @@
         </div>
     </div>
 
+    <!-- MO TA SAN PHAM -->
     @if (!string.IsNullOrWhiteSpace(Model.MoTa))
     {
         <section class="detail-description mt-4"
@@ -409,12 +418,15 @@
         </section>
     }
 
+    <!-- DANH GIA -->
     @Html.Partial("_DanhGiaSanPham", Model)
+
+    <!-- SAN PHAM LIEN QUAN -->
     @Html.Partial("_SanPhamLienQuan", Model)
 
 </div>
 
 @section Scripts {
     <script src="@Url.Content("~/Scripts/danh-gia.js")"></script>
-    <script src="@Url.Content("~/Scripts/chi-tiet-san-pham.js")"></script>
+    <script src="@Url.Content("~/Scripts/chi-tiet-san-pham.js")?v=20261222-2"></script>
 }
